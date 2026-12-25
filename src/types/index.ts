@@ -52,6 +52,12 @@ export type DonationCategory =
 import type { DailyIqamaConfig } from "@/lib/prayer-iqama";
 import type { DailyAdhanConfig } from "@/lib/prayer-adhan";
 
+export interface MosqueEidSettingsRecord {
+  date: string | null;
+  live: boolean;
+  prayers: Array<{ index: number; time: string }>;
+}
+
 export interface MosquePrayerConfigRecord {
   id: string;
   adhanConfig: DailyAdhanConfig;
@@ -59,6 +65,7 @@ export interface MosquePrayerConfigRecord {
   eidType: "FITR" | "ADHA" | null;
   eidDate: string | null;
   eidPrayers: Array<{ index: number; time: string }>;
+  eids: Record<"FITR" | "ADHA", MosqueEidSettingsRecord>;
   jumuah: Array<{
     id?: string;
     index: number;

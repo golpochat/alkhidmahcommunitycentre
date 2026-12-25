@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveNow } from "@/hooks/useLiveNow";
+import { resolveDisplayCalendarDates } from "@/lib/display-timezone";
 import {
   findNextPrayer,
   formatCountdown,
@@ -13,21 +14,30 @@ import {
 interface PrayerTimesClockHeaderProps {
   englishDate: string | null;
   hijriDate: string | null;
+  schedule?: PrayerTimesResponse;
 }
 
 export function PrayerTimesClockHeader({
   englishDate,
   hijriDate,
+  schedule,
 }: PrayerTimesClockHeaderProps) {
   const now = useLiveNow();
+  const dates = schedule
+    ? resolveDisplayCalendarDates(schedule, now)
+    : { englishDate, hijriDate };
 
   return (
     <div className="prayer-times-clock-header">
-      {englishDate && <p className="prayer-times-english-date">{englishDate}</p>}
+      {dates.englishDate && (
+        <p className="prayer-times-english-date">{dates.englishDate}</p>
+      )}
       <p className="prayer-times-live-clock" aria-live="off">
         {now ? formatLiveClock(now) : "--:--:--"}
       </p>
-      {hijriDate && <p className="prayer-times-hijri-date">{hijriDate}</p>}
+      {dates.hijriDate && (
+        <p className="prayer-times-hijri-date">{dates.hijriDate}</p>
+      )}
     </div>
   );
 }
@@ -36,7 +46,9 @@ interface PrayerTimesCountdownFooterProps {
   schedule: PrayerTimesResponse;
 }
 
-export function PrayerTimesCountdownFooter({ schedule }: PrayerTimesCountdownFooterProps) {
+export function PrayerTimesCountdownFooter({
+  schedule,
+}: PrayerTimesCountdownFooterProps) {
   const now = useLiveNow();
   if (!now) return null;
 
@@ -51,7 +63,9 @@ export function PrayerTimesCountdownFooter({ schedule }: PrayerTimesCountdownFoo
       <p className="prayer-times-countdown-label">
         {formatNextPrayerCountdownLabel(nextPrayer)}
       </p>
-      <p className="prayer-times-countdown-timer">{formatCountdown(countdownSeconds)}</p>
+      <p className="prayer-times-countdown-timer">
+        {formatCountdown(countdownSeconds)}
+      </p>
     </div>
   );
 }

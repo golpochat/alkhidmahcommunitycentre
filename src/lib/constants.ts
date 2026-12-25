@@ -31,6 +31,13 @@ export const ADMIN_EDUCATION_PATH = "/admin/education";
 export const DISPLAY_ADMIN_NAV_LABEL = "Screen & Announcements";
 export const DISPLAY_ADMIN_PATH = "/admin/display";
 
+export const DISPLAY_RECOMMENDED_SCREENS = {
+  landscape:
+    "Landscape: 55–65 inch 16:9 TV, Full HD 1920×1080 or 4K, mounted horizontally.",
+  portrait:
+    "Portrait: 43–55 inch 16:9 TV rotated to 9:16, 1080×1920 or 4K, mounted vertically.",
+} as const;
+
 /** @deprecated Use About CMS settings — visibility controlled in admin */
 export const ABOUT_PAGE_VISIBILITY = {
   values: false,

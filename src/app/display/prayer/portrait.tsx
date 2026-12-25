@@ -4,10 +4,9 @@ import type { DisplayLayoutProps } from "@/components/display/display-layout-pro
 import { DisplayBottomBar } from "@/components/display/display-bottom-bar";
 import { DisplayFullscreenButton } from "@/components/display/display-fullscreen-button";
 import { DisplayTopBar } from "@/components/display/display-top-bar";
-import { PrayerTimesStack } from "@/components/display/prayer-times-stack";
+import { PrayerTimesPanel } from "@/components/display/prayer-times-panel";
 import { RotationContainer } from "@/components/display/rotation-container";
 import { SeasonalModeWrapper } from "@/components/display/seasonal-mode-wrapper";
-import { EidPrayerBanner } from "@/components/prayer-times/eid-prayer-banner";
 import { isAyatHadithEnabled, isWeatherEnabled } from "@/lib/display-settings-types";
 
 export function PortraitDisplayLayout({
@@ -24,17 +23,15 @@ export function PortraitDisplayLayout({
   return (
     <div className="display-portrait-root">
       <div className="display-portrait-padded">
-        <DisplayTopBar schedule={schedule} now={now} variant="landscape" />
+        <DisplayTopBar schedule={schedule} now={now} variant="portrait" />
 
         <div className="display-portrait-main display-portrait-section">
           <SeasonalModeWrapper seasonal={seasonal} schedule={schedule} now={now}>
-            {schedule.eid.type ? (
-              <div className="display-portrait-eid-banner display-portrait-section">
-                <EidPrayerBanner eid={schedule.eid} compact />
-              </div>
-            ) : null}
-
-            <PrayerTimesStack schedule={schedule} now={now} />
+            <PrayerTimesPanel
+              schedule={schedule}
+              now={now}
+              variant="portrait"
+            />
           </SeasonalModeWrapper>
         </div>
 
@@ -44,7 +41,7 @@ export function PortraitDisplayLayout({
             ayat={ayat}
             ayatEnabled={isAyatHadithEnabled(settings.enabledPanels)}
             ayatRotationSpeed={settings.rotationSpeed}
-            variant="landscape"
+            variant="portrait"
             fillStage
           />
         </div>

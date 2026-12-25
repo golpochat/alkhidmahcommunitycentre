@@ -62,11 +62,17 @@ export function JumuahFridayRow({
     <TableRow
       className={cn(
         "prayer-times-table-row",
-        isNext && "prayer-times-table-row-next"
+        isNext && "prayer-times-table-row-next",
+        activeIndex !== null && "prayer-times-table-row-active"
       )}
     >
       <TableCell className="prayer-times-table-cell prayer-times-table-cell-name">
-        Jumu&apos;ah
+        <span>Jumu&apos;ah</span>
+        {activeIndex !== null || isNext ? (
+          <span className="prayer-times-table-status">
+            {activeIndex !== null ? "Now" : "Next"}
+          </span>
+        ) : null}
       </TableCell>
       <TableCell className="prayer-times-table-cell jumuah-friday-adhan-cell text-right">
         <div className="jumuah-friday-adhan-list">

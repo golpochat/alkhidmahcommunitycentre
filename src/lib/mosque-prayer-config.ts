@@ -20,26 +20,118 @@ export const MOSQUE_PRAYER_CONFIG_ID = "default";
 
 const configInclude = {
   jumuahSlots: { orderBy: { index: "asc" as const } },
-  eidSlots: { orderBy: { index: "asc" as const } },
+  eidSlots: { orderBy: [{ eidType: "asc" as const }, { index: "asc" as const }] },
 };
 
 export type MosquePrayerConfigWithRelations = Prisma.MosquePrayerConfigGetPayload<{
   include: typeof configInclude;
 }>;
 
+export type MosqueEidType = "FITR" | "ADHA";
+
+export interface MosqueEidSettingsRecord {
+  date: string | null;
+  live: boolean;
+  prayers: Array<{ index: number; time: string }>;
+}
+
 export interface MosquePrayerConfigRecord {
   id: string;
   adhanConfig: DailyAdhanConfig;
   iqamaConfig: DailyIqamaConfig;
-  eidType: "FITR" | "ADHA" | null;
+  eidType: MosqueEidType | null;
   eidDate: string | null;
   eidPrayers: Array<{ index: number; time: string }>;
+  eids: Record<MosqueEidType, MosqueEidSettingsRecord>;
   jumuah: Array<{
     id?: string;
     index: number;
     adhan: string | null;
     iqama: string | null;
   }>;
+}
+
+function formatDateKey(value: Date | null | undefined) {
+  return value ? format(value, "yyyy-MM-dd") : null;
+}
+
+function prayersForEidType(
+  config: MosquePrayerConfigWithRelations,
+  eidType: MosqueEidType,
+) {
+  const typedSlots = config.eidSlots.filter((slot) => slot.eidType === eidType);
+  const slots =
+    typedSlots.length > 0
+      ? typedSlots
+      : config.eidType === eidType
+        ? config.eidSlots
+        : [];
+
+  return slots.map((slot) => ({
+    index: slot.index,
+    time: slot.time || "",
+  }));
+}
+
+export function getMosqueEidSettings(
+  config: MosquePrayerConfigWithRelations,
+  eidType: MosqueEidType,
+): MosqueEidSettingsRecord {
+  if (eidType === "FITR") {
+    const date = formatDateKey(config.eidFitrDate) ??
+      (config.eidType === "FITR" ? formatDateKey(config.eidDate) : null);
+    return {
+      date,
+      live: config.eidFitrLive || (config.eidType === "FITR" && Boolean(date) && !config.eidFitrDate),
+      prayers: prayersForEidType(config, "FITR"),
+    };
+  }
+
+  const date = formatDateKey(config.eidAdhaDate) ??
+    (config.eidType === "ADHA" ? formatDateKey(config.eidDate) : null);
+  return {
+    date,
+    live: config.eidAdhaLive || (config.eidType === "ADHA" && Boolean(date) && !config.eidAdhaDate),
+    prayers: prayersForEidType(config, "ADHA"),
+  };
+}
+
+export function getPublishedMosqueEid(
+  config: MosquePrayerConfigWithRelations | null,
+): (MosqueEidSettingsRecord & { type: MosqueEidType }) | null {
+  if (!config) return null;
+
+  const liveEids = (["FITR", "ADHA"] as const)
+    .map((type) => ({ type, ...getMosqueEidSettings(config, type) }))
+    .filter(
+      (eid) =>
+        eid.live &&
+        eid.date &&
+        eid.prayers.some((prayer) => Boolean(prayer.time)),
+    );
+
+  if (liveEids.length === 1) return liveEids[0];
+  if (liveEids.length > 1) {
+    return liveEids.slice().sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))[0];
+  }
+
+  if (
+    (config.eidType === "FITR" || config.eidType === "ADHA") &&
+    config.eidDate &&
+    !config.eidFitrDate &&
+    !config.eidAdhaDate
+  ) {
+    const prayers = prayersForEidType(config, config.eidType);
+    if (!prayers.some((prayer) => Boolean(prayer.time))) return null;
+    return {
+      type: config.eidType,
+      date: formatDateKey(config.eidDate),
+      live: true,
+      prayers,
+    };
+  }
+
+  return null;
 }
 
 function mergeConfigJson<T extends Record<string, unknown>>(
@@ -77,16 +169,20 @@ export function serializeMosquePrayerConfig(
     parseDailyIqamaConfig(config.dailyIqamaConfig) ?? undefined,
   );
 
+  const published = getPublishedMosqueEid(config);
+  const eids = {
+    FITR: getMosqueEidSettings(config, "FITR"),
+    ADHA: getMosqueEidSettings(config, "ADHA"),
+  };
+
   return {
     id: config.id,
     adhanConfig,
     iqamaConfig,
-    eidType: (config.eidType as "FITR" | "ADHA" | null) ?? null,
-    eidDate: config.eidDate ? format(config.eidDate, "yyyy-MM-dd") : null,
-    eidPrayers: config.eidSlots.map((slot) => ({
-      index: slot.index,
-      time: slot.time || "",
-    })),
+    eidType: published?.type ?? null,
+    eidDate: published?.date ?? null,
+    eidPrayers: published?.prayers ?? [],
+    eids,
     jumuah: config.jumuahSlots.map((slot) => ({
       id: slot.id,
       index: slot.index,
@@ -159,23 +255,44 @@ export async function saveMosqueJumuahSlots(
 }
 
 export async function saveMosqueEidConfig(input: {
-  eidType: "FITR" | "ADHA";
+  eidType: MosqueEidType;
   eidDate: string;
   eidPrayers?: Array<{ index: number; time?: string | null }>;
+  live?: boolean;
 }) {
   const config = await ensureMosquePrayerConfig();
   const eidDate = new Date(`${input.eidDate}T00:00:00.000Z`);
+  const current = getMosqueEidSettings(config, input.eidType);
+  const live = input.live ?? current.live;
+  const otherType: MosqueEidType = input.eidType === "FITR" ? "ADHA" : "FITR";
+  const other = getMosqueEidSettings(config, otherType);
+  const otherLive = live ? false : other.live;
 
   await db.mosquePrayerConfig.update({
     where: { id: config.id },
     data: {
-      eidType: input.eidType,
-      eidDate,
+      ...(input.eidType === "FITR"
+        ? { eidFitrDate: eidDate, eidFitrLive: live }
+        : { eidAdhaDate: eidDate, eidAdhaLive: live }),
+      ...(live
+        ? input.eidType === "FITR"
+          ? { eidAdhaLive: false }
+          : { eidFitrLive: false }
+        : {}),
+      eidType: live ? input.eidType : otherLive ? otherType : null,
+      eidDate: live
+        ? eidDate
+        : otherLive && other.date
+          ? new Date(`${other.date}T00:00:00.000Z`)
+          : null,
     },
   });
 
   await db.mosqueEidSlot.deleteMany({
-    where: { mosquePrayerConfigId: config.id },
+    where: {
+      mosquePrayerConfigId: config.id,
+      eidType: input.eidType,
+    },
   });
 
   const prayers = input.eidPrayers?.filter((item) => item.time?.trim()) ?? [];
@@ -183,6 +300,7 @@ export async function saveMosqueEidConfig(input: {
     await db.mosqueEidSlot.createMany({
       data: prayers.map((item) => ({
         mosquePrayerConfigId: config.id,
+        eidType: input.eidType,
         index: item.index,
         time: item.time ?? null,
       })),
@@ -190,6 +308,27 @@ export async function saveMosqueEidConfig(input: {
   }
 
   return getMosquePrayerConfig();
+}
+
+export async function setMosqueEidLive(eidType: MosqueEidType, live: boolean) {
+  const config = await ensureMosquePrayerConfig();
+  const current = getMosqueEidSettings(config, eidType);
+
+  if (live) {
+    if (!current.date) {
+      throw new Error("Eid date is required before going live");
+    }
+    if (!current.prayers.some((prayer) => prayer.time.trim())) {
+      throw new Error("Add at least one Eid prayer time before going live");
+    }
+  }
+
+  return saveMosqueEidConfig({
+    eidType,
+    eidDate: current.date ?? format(new Date(), "yyyy-MM-dd"),
+    eidPrayers: current.prayers,
+    live,
+  });
 }
 
 export async function resetMosquePrayerSection(section: "daily" | "jumuah" | "eid") {
@@ -223,6 +362,10 @@ export async function resetMosquePrayerSection(section: "daily" | "jumuah" | "ei
       data: {
         eidType: null,
         eidDate: null,
+        eidFitrDate: null,
+        eidFitrLive: false,
+        eidAdhaDate: null,
+        eidAdhaLive: false,
       },
     }),
   ]);

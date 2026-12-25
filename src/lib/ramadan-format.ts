@@ -1,4 +1,81 @@
 import { format, parseISO } from "date-fns";
+import {
+  addMinutesToTime,
+  normalizeTime,
+  parseTimeToMinutes,
+} from "@/lib/prayer-times-pure";
+
+export interface RamadanPrayerSlotLike {
+  adhan?: string | null;
+  iqama?: string | null;
+  adhanDisplay?: string | null;
+  iqamaDisplay?: string | null;
+}
+
+export interface RamadanIshaReferenceRow {
+  maghrib?: string;
+  isha?: string;
+}
+
+function isClockTime(value?: string | null): boolean {
+  if (!value?.trim()) return false;
+  return /^\d{1,2}:\d{2}/.test(value.trim());
+}
+
+function pickClockTime(...values: Array<string | null | undefined>): string {
+  for (const value of values) {
+    const normalized = normalizeTime(value);
+    if (normalized && isClockTime(normalized)) {
+      return formatRamadanTime(normalized);
+    }
+  }
+
+  return "";
+}
+
+export function resolveRamadanIshaTime(
+  ishaSlot: RamadanPrayerSlotLike | null | undefined,
+  maghribTime: string,
+  apiFallback?: string | null,
+  referenceRow?: RamadanIshaReferenceRow,
+): string {
+  const fromCongregation = pickClockTime(
+    ishaSlot?.iqama,
+    ishaSlot?.iqamaDisplay,
+  );
+  if (fromCongregation) return fromCongregation;
+
+  if (referenceRow?.maghrib && referenceRow.isha && maghribTime) {
+    const offset =
+      parseTimeToMinutes(referenceRow.isha) -
+      parseTimeToMinutes(referenceRow.maghrib);
+    if (offset > 0) {
+      return formatRamadanTime(addMinutesToTime(maghribTime, offset));
+    }
+  }
+
+  return (
+    pickClockTime(ishaSlot?.adhan, ishaSlot?.adhanDisplay, apiFallback) ||
+    formatRamadanTime(normalizeTime(apiFallback) ?? "")
+  );
+}
+
+export function shouldRefreshRamadanIsha(
+  row: RamadanIshaReferenceRow,
+  referenceRow?: RamadanIshaReferenceRow,
+): boolean {
+  if (!referenceRow?.maghrib || !referenceRow.isha || !row.maghrib || !row.isha) {
+    return false;
+  }
+
+  const expectedOffset =
+    parseTimeToMinutes(referenceRow.isha) -
+    parseTimeToMinutes(referenceRow.maghrib);
+  const actualOffset =
+    parseTimeToMinutes(row.isha) - parseTimeToMinutes(row.maghrib);
+
+  return Math.abs(actualOffset - expectedOffset) > 10;
+}
 
 export function formatRamadanTime(value?: string | null): string {
   if (!value?.trim()) return "";

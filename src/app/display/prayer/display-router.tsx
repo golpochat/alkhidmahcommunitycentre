@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLiveNow } from "@/hooks/useLiveNow";
 import { useDisplayBrightness } from "@/hooks/useDisplayBrightness";
 import { LandscapeDisplayLayout } from "@/app/display/prayer/landscape";
@@ -10,26 +10,46 @@ import { DisplayPinGate } from "@/components/display/display-pin-gate";
 import type { DisplayTodayResponse } from "@/components/display/display-layout-props";
 import type { CachedAyah } from "@/lib/display-cache";
 import type { WeatherPayload } from "@/lib/display-types";
-import type { SerializedDisplaySettings } from "@/lib/display-settings-types";
+import {
+  FALLBACK_DISPLAY_SETTINGS,
+  type SerializedDisplaySettings,
+} from "@/lib/display-settings-types";
 import type { SerializedEvent } from "@/lib/events";
 import { rotationClient, type RotationMessage } from "@/lib/rotation-client";
 import { rotationMessagesKey } from "@/lib/display-bottom-slides";
 import { resolveDisplayOrientation } from "@/lib/display-orientation";
 import { useOrientation } from "@/hooks/useOrientation";
 import { isAfterIsha } from "@/lib/seasonal-client";
+import type { SeasonalFlags } from "@/lib/seasonal-types";
+import type { PrayerTimesResponse } from "@/lib/prayer-times-client";
+import {
+  dublinDateKey,
+  markDisplayPayloadSaved,
+  promoteDisplayPayloadToToday,
+  readCachedDisplaySettings,
+  readCachedDisplayToday,
+  writeCachedDisplaySettings,
+  writeCachedDisplayToday,
+} from "@/lib/display-today-cache";
 
 interface DisplayRouterProps {
-  initialToday: DisplayTodayResponse;
+  initialToday: DisplayTodayResponse | null;
   initialRotationMessages: RotationMessage[];
   initialEvents: SerializedEvent[];
   initialAyat: CachedAyah[];
   initialWeather: WeatherPayload;
-  initialSettings: SerializedDisplaySettings;
+  initialSettings: SerializedDisplaySettings | null;
 }
 
 function rotationQueueKey(messages: RotationMessage[]) {
   return rotationMessagesKey(messages);
 }
+
+const EMPTY_SEASONAL: SeasonalFlags = {
+  isRamadan: false,
+  isEid: false,
+  isJumuah: false,
+};
 
 export function DisplayRouter({
   initialToday,
@@ -40,16 +60,62 @@ export function DisplayRouter({
   initialSettings,
 }: DisplayRouterProps) {
   const detectedOrientation = useOrientation();
-  const [schedule, setSchedule] = useState(initialToday.schedule);
-  const [seasonal, setSeasonal] = useState(initialToday.seasonal);
+  const [schedule, setSchedule] = useState<PrayerTimesResponse | null>(
+    initialToday?.schedule ?? null,
+  );
+  const [seasonal, setSeasonal] = useState<SeasonalFlags>(
+    initialToday?.seasonal ?? EMPTY_SEASONAL,
+  );
+  const [tomorrowSchedule, setTomorrowSchedule] =
+    useState<PrayerTimesResponse | null>(initialToday?.tomorrowSchedule ?? null);
   const [rotationMessages, setRotationMessages] = useState(
     initialRotationMessages,
   );
   const [events, setEvents] = useState(initialEvents);
   const [ayat, setAyat] = useState(initialAyat);
   const [weather, setWeather] = useState(initialWeather);
-  const [settings, setSettings] = useState(initialSettings);
+  const [settings, setSettings] = useState<SerializedDisplaySettings>(
+    initialSettings ?? FALLBACK_DISPLAY_SETTINGS,
+  );
+  const lastRolloverAttempt = useRef<string | null>(null);
   const now = useLiveNow();
+
+  const applyTodayPayload = useCallback((payload: DisplayTodayResponse) => {
+    setSchedule(payload.schedule);
+    setSeasonal(payload.seasonal);
+    setWeather(payload.weather);
+    setTomorrowSchedule(payload.tomorrowSchedule ?? null);
+  }, []);
+
+  const persistTodayPayload = useCallback((payload: DisplayTodayResponse) => {
+    writeCachedDisplayToday(payload);
+    applyTodayPayload(payload);
+  }, [applyTodayPayload]);
+
+  useEffect(() => {
+    if (initialToday) {
+      writeCachedDisplayToday(initialToday);
+    }
+    if (initialSettings) {
+      writeCachedDisplaySettings(initialSettings);
+    }
+
+    if (!initialToday) {
+      const cached = readCachedDisplayToday();
+      if (cached) {
+        const todayKey = dublinDateKey();
+        const promoted = promoteDisplayPayloadToToday(cached, todayKey);
+        applyTodayPayload(promoted ?? markDisplayPayloadSaved(cached));
+      }
+    }
+
+    if (!initialSettings) {
+      const cachedSettings = readCachedDisplaySettings();
+      if (cachedSettings) {
+        setSettings(cachedSettings);
+      }
+    }
+  }, [applyTodayPayload, initialSettings, initialToday]);
 
   const orientation = resolveDisplayOrientation(
     settings.orientationOverride,
@@ -66,17 +132,40 @@ export function DisplayRouter({
 
       if (todayRes.ok) {
         const data: DisplayTodayResponse = await todayRes.json();
-        setSchedule(data.schedule);
-        setSeasonal(data.seasonal);
-        setWeather(data.weather);
+        persistTodayPayload(data);
+      } else {
+        const cached = readCachedDisplayToday();
+        if (cached) {
+          const promoted = promoteDisplayPayloadToToday(
+            cached,
+            dublinDateKey(),
+          );
+          applyTodayPayload(promoted ?? markDisplayPayloadSaved(cached));
+        } else {
+          setSchedule((current) =>
+            current
+              ? {
+                  ...current,
+                  degraded: true,
+                  warning:
+                    current.warning ??
+                    "Using saved times. Live AlAdhan data is temporarily unavailable.",
+                }
+              : current,
+          );
+        }
       }
 
       if (eventsRes.ok) setEvents(await eventsRes.json());
       if (ayatRes.ok) setAyat(await ayatRes.json());
     } catch {
-      // Keep showing last good data on TV screens
+      const cached = readCachedDisplayToday();
+      if (cached) {
+        const promoted = promoteDisplayPayloadToToday(cached, dublinDateKey());
+        applyTodayPayload(promoted ?? markDisplayPayloadSaved(cached));
+      }
     }
-  }, []);
+  }, [applyTodayPayload, persistTodayPayload]);
 
   useEffect(() => {
     const fetchRotation = async () => {
@@ -105,7 +194,9 @@ export function DisplayRouter({
           cache: "no-store",
         });
         if (settingsRes.ok) {
-          setSettings(await settingsRes.json());
+          const nextSettings = (await settingsRes.json()) as SerializedDisplaySettings;
+          setSettings(nextSettings);
+          writeCachedDisplaySettings(nextSettings);
         }
       } catch {
         // Keep last good settings on TV screens
@@ -121,6 +212,40 @@ export function DisplayRouter({
     const dataInterval = setInterval(refreshData, 60_000);
     return () => clearInterval(dataInterval);
   }, [refreshData]);
+
+  useEffect(() => {
+    if (!now || !schedule) return;
+    const todayKey = dublinDateKey(now);
+    if (schedule.date === todayKey) {
+      lastRolloverAttempt.current = null;
+      return;
+    }
+    if (lastRolloverAttempt.current === todayKey) return;
+    lastRolloverAttempt.current = todayKey;
+
+    const cached = readCachedDisplayToday();
+    const source = cached ?? {
+      schedule,
+      seasonal,
+      weather,
+      fetchedAt: new Date().toISOString(),
+      tomorrowSchedule,
+    };
+    const promoted = promoteDisplayPayloadToToday(source, todayKey);
+    if (promoted) {
+      persistTodayPayload(promoted);
+    }
+
+    void refreshData();
+  }, [
+    now,
+    persistTodayPayload,
+    refreshData,
+    schedule,
+    seasonal,
+    tomorrowSchedule,
+    weather,
+  ]);
 
   useEffect(() => {
     function sendHeartbeat() {
@@ -150,37 +275,53 @@ export function DisplayRouter({
   const themeClass = useMemo(() => {
     const base = `display-theme-${settings.theme}`;
     const night =
-      settings.theme === "hybrid" && now && isAfterIsha(schedule, now)
+      settings.theme === "hybrid" &&
+      now &&
+      schedule &&
+      isAfterIsha(schedule, now)
         ? " display-theme-night"
         : "";
     return `${base}${night}`;
   }, [settings.theme, schedule, now]);
 
-  const layoutProps = {
-    schedule,
-    seasonal,
-    rotationMessages,
-    events,
-    ayat,
-    weather,
-    settings,
-    now,
-  };
+  const layoutProps = schedule
+    ? {
+        schedule,
+        seasonal,
+        rotationMessages,
+        events,
+        ayat,
+        weather,
+        settings,
+        now,
+      }
+    : null;
 
   const viewportClass =
     orientation === "portrait"
       ? "display-viewport display-viewport-portrait"
       : "display-viewport display-viewport-landscape";
 
+  const showSavedTimesNotice = Boolean(schedule?.degraded);
+
   return (
     <DisplayPinGate pinCode={settings.pinCode}>
       <div className={`display-prayer-screen ${themeClass}`}>
         <BackgroundPattern />
+        {showSavedTimesNotice ? (
+          <p className="display-saved-times-banner">Using saved times</p>
+        ) : null}
         <div className={viewportClass}>
-          {orientation === "portrait" ? (
-            <PortraitDisplayLayout {...layoutProps} />
+          {layoutProps ? (
+            orientation === "portrait" ? (
+              <PortraitDisplayLayout {...layoutProps} />
+            ) : (
+              <LandscapeDisplayLayout {...layoutProps} />
+            )
           ) : (
-            <LandscapeDisplayLayout {...layoutProps} />
+            <div className="display-offline-waiting">
+              Waiting for prayer times
+            </div>
           )}
         </div>
       </div>

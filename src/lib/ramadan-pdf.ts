@@ -49,7 +49,6 @@ import {
   type RamadanSettingsData,
 } from "@/lib/ramadan-settings-types";
 import {
-  ensureThirtyRamadanRows,
   type RamadanDayRow,
 } from "@/lib/ramadan-timetable";
 import { generateQrPngBytes } from "@/lib/qr";
@@ -918,7 +917,7 @@ export async function renderRamadanTimetablePdf(input: {
 }) {
   const branding = await getDonationStatementBranding();
   const logoPng = await loadStatementLogoPng(branding.logoPath);
-  const rows = ensureThirtyRamadanRows(input.rows);
+  const rows = input.rows;
   const paymentItems =
     input.paymentQrs ??
     activeRamadanPaymentQrs(

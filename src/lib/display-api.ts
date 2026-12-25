@@ -5,6 +5,7 @@ import { addDays, format, parseISO } from "date-fns";
 import { db } from "@/lib/db";
 import { serializeEvent } from "@/lib/events";
 import { getPrayerTimesForDisplay } from "@/lib/prayer-times";
+import { ensurePrayerTimingCachePrefetched } from "@/lib/prayer-timing-cache";
 import {
   ensureDisplaySettings,
   serializeDisplaySettings,
@@ -34,9 +35,15 @@ export const getCachedPrayerTimesForDisplay = unstable_cache(
 );
 
 export async function getDisplayTodayPayload() {
+  void ensurePrayerTimingCachePrefetched().catch(() => undefined);
+
   const schedule = await getCachedPrayerTimesForDisplay();
   const tomorrowKey = format(addDays(parseISO(schedule.date), 1), "yyyy-MM-dd");
-  const tomorrowSchedule = await getPrayerTimesForDisplay(tomorrowKey);
+  const dayAfterKey = format(addDays(parseISO(schedule.date), 2), "yyyy-MM-dd");
+  const [tomorrowSchedule, dayAfterSchedule] = await Promise.all([
+    getPrayerTimesForDisplay(tomorrowKey),
+    getPrayerTimesForDisplay(dayAfterKey),
+  ]);
 
   schedule.tomorrow = {
     date: tomorrowSchedule.date,
@@ -44,6 +51,14 @@ export async function getDisplayTodayPayload() {
     hijriDate: tomorrowSchedule.hijriDate,
     sunrise: tomorrowSchedule.sunrise,
     dhuhr: tomorrowSchedule.prayers.dhuhr,
+  };
+
+  tomorrowSchedule.tomorrow = {
+    date: dayAfterSchedule.date,
+    englishDate: dayAfterSchedule.englishDate,
+    hijriDate: dayAfterSchedule.hijriDate,
+    sunrise: dayAfterSchedule.sunrise,
+    dhuhr: dayAfterSchedule.prayers.dhuhr,
   };
 
   const [seasonal, weather] = await Promise.all([
@@ -56,6 +71,7 @@ export async function getDisplayTodayPayload() {
     seasonal,
     weather,
     fetchedAt: new Date().toISOString(),
+    tomorrowSchedule,
   };
 }
 

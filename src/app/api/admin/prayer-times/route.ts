@@ -15,6 +15,7 @@ import {
   saveMosqueEidConfig,
   saveMosqueJumuahSlots,
   serializeMosquePrayerConfig,
+  setMosqueEidLive,
 } from "@/lib/mosque-prayer-config";
 import { toDateKey } from "@/lib/prayer-times-pure";
 import type { DailyAdhanConfig } from "@/lib/prayer-adhan";
@@ -90,14 +91,25 @@ export async function POST(request: NextRequest) {
     } else if (section === "jumuah") {
       await saveMosqueJumuahSlots(validated.jumuah ?? []);
     } else if (section === "eid") {
-      if (!validated.eidType || !validated.eidDate) {
-        return NextResponse.json({ error: "Eid type and date are required" }, { status: 400 });
+      if (!validated.eidType) {
+        return NextResponse.json({ error: "Eid type is required" }, { status: 400 });
       }
-      await saveMosqueEidConfig({
-        eidType: validated.eidType,
-        eidDate: validated.eidDate,
-        eidPrayers: validated.eidPrayers,
-      });
+
+      if (validated.eidAction === "takeOffline") {
+        await setMosqueEidLive(validated.eidType, false);
+      } else {
+        if (!validated.eidDate) {
+          return NextResponse.json({ error: "Eid type and date are required" }, { status: 400 });
+        }
+        await saveMosqueEidConfig({
+          eidType: validated.eidType,
+          eidDate: validated.eidDate,
+          eidPrayers: validated.eidPrayers,
+        });
+        if (validated.eidAction === "goLive") {
+          await setMosqueEidLive(validated.eidType, true);
+        }
+      }
     } else {
       await saveMosqueDailyConfig({
         adhanConfig: validated.adhanConfig as DailyAdhanConfig | undefined,

@@ -62,7 +62,7 @@ import { AdminRamadanTimetableTab } from "@/components/admin/admin-ramadan-timet
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import type { PrayerTimesResponse } from "@/lib/prayer-times-client";
-import type { MosquePrayerConfigRecord } from "@/types";
+import type { MosqueEidSettingsRecord, MosquePrayerConfigRecord } from "@/types";
 
 type OverrideSection = "daily" | "jumuah" | "eid";
 
@@ -181,18 +181,42 @@ function defaultEidPrayersForType(eidType: "FITR" | "ADHA") {
   return source.map((item) => ({ index: item.index, time: item.iqama }));
 }
 
-function eidPrayersFromRecord(
-  record: MosquePrayerConfigRecord | null,
-  eidType: "FITR" | "ADHA",
-) {
-  if (record?.eidPrayers?.length && record.eidType === eidType) {
-    return record.eidPrayers.map((item) => ({
-      index: item.index,
-      time: item.time || "",
-    }));
-  }
+type EidFormState = {
+  date: string;
+  live: boolean;
+  prayers: Array<{ index: number; time: string }>;
+};
 
-  return defaultEidPrayersForType(eidType);
+function emptyEidForm(eidType: "FITR" | "ADHA"): EidFormState {
+  return {
+    date: todayDateKey(),
+    live: false,
+    prayers: defaultEidPrayersForType(eidType),
+  };
+}
+
+function eidFormFromSettings(
+  settings: MosqueEidSettingsRecord | undefined,
+  eidType: "FITR" | "ADHA",
+): EidFormState {
+  if (!settings) return emptyEidForm(eidType);
+
+  return {
+    date: settings.date ?? todayDateKey(),
+    live: settings.live,
+    prayers: settings.prayers.length
+      ? settings.prayers.map((item) => ({
+          index: item.index,
+          time: item.time || "",
+        }))
+      : defaultEidPrayersForType(eidType),
+  };
+}
+
+function eidStatusLabel(form: EidFormState) {
+  if (!form.live) return "Draft";
+  if (form.date < todayDateKey()) return "Ended";
+  return "Live";
 }
 
 function apiAdhanFromDefaults(
@@ -270,29 +294,18 @@ function mergeDailyFormWithDefaults(
   };
 }
 
-function applyEidType(
-  eidType: "FITR" | "ADHA",
-  currentPrayers: Array<{ index: number; time: string }>,
-  previousType: "FITR" | "ADHA",
-) {
-  writeLastEidType(eidType);
-
-  return {
-    eidType,
-    eidPrayers:
-      currentPrayers.length > 0 && previousType === eidType
-        ? currentPrayers
-        : defaultEidPrayersForType(eidType),
-  };
-}
-
 export function AdminPrayerTimesManager() {
   const [previewDate, setPreviewDate] = useState(() => todayDateKey());
-  const [eidDate, setEidDate] = useState(() => todayDateKey());
   const [eidType, setEidType] = useState<"FITR" | "ADHA">("ADHA");
-  const [eidPrayers, setEidPrayers] = useState<
-    Array<{ index: number; time: string }>
-  >(() => defaultEidPrayersForType("ADHA"));
+  const [eidForms, setEidForms] = useState<Record<"FITR" | "ADHA", EidFormState>>(
+    () => ({
+      FITR: emptyEidForm("FITR"),
+      ADHA: emptyEidForm("ADHA"),
+    }),
+  );
+  const eidDate = eidForms[eidType].date;
+  const eidPrayers = eidForms[eidType].prayers;
+  const eidLive = eidForms[eidType].live;
   const [form, setForm] = useState<AdminFormState>(emptyForm);
   const [jumuahSlots, setJumuahSlots] = useState<JumuahAdminSlot[]>(
     defaultJumuahAdminSlots,
@@ -330,15 +343,23 @@ export function AdminPrayerTimesManager() {
         jumuahSlotsFromRecord(config ? { jumuah: config.jumuah } : null),
       );
 
+      const nextForms = {
+        FITR: eidFormFromSettings(config?.eids?.FITR, "FITR"),
+        ADHA: eidFormFromSettings(config?.eids?.ADHA, "ADHA"),
+      };
+      setEidForms(nextForms);
+
       if (config?.eidType) {
         setEidType(config.eidType);
-        setEidDate(config.eidDate ?? todayDateKey());
-        setEidPrayers(eidPrayersFromRecord(config, config.eidType));
         writeLastEidType(config.eidType);
+      } else if (nextForms.FITR.live) {
+        setEidType("FITR");
+        writeLastEidType("FITR");
+      } else if (nextForms.ADHA.live) {
+        setEidType("ADHA");
+        writeLastEidType("ADHA");
       } else {
-        const lastType = readLastEidType();
-        setEidType(lastType);
-        setEidPrayers(defaultEidPrayersForType(lastType));
+        setEidType(readLastEidType());
       }
 
       if (!options?.silent) {
@@ -402,25 +423,37 @@ export function AdminPrayerTimesManager() {
     );
   }
 
-  function addEidPrayer() {
-    setEidPrayers((current) => [
+  function updateSelectedEidForm(
+    updater: (current: EidFormState) => EidFormState,
+  ) {
+    setEidForms((current) => ({
       ...current,
-      { index: current.length + 1, time: "" },
-    ]);
+      [eidType]: updater(current[eidType]),
+    }));
+  }
+
+  function addEidPrayer() {
+    updateSelectedEidForm((current) => ({
+      ...current,
+      prayers: [
+        ...current.prayers,
+        { index: current.prayers.length + 1, time: "" },
+      ],
+    }));
   }
 
   function removeEidPrayer(index: number) {
-    setEidPrayers((current) =>
-      current
+    updateSelectedEidForm((current) => ({
+      ...current,
+      prayers: current.prayers
         .filter((item) => item.index !== index)
         .map((item, idx) => ({ ...item, index: idx + 1 })),
-    );
+    }));
   }
 
   function selectEidType(nextType: "FITR" | "ADHA") {
-    const next = applyEidType(nextType, eidPrayers, eidType);
-    setEidType(next.eidType);
-    setEidPrayers(next.eidPrayers);
+    writeLastEidType(nextType);
+    setEidType(nextType);
   }
 
   async function postOverride(payload: Record<string, unknown>) {
@@ -479,16 +512,62 @@ export function AdminPrayerTimesManager() {
       if (section === "eid") {
         await postOverride({
           section: "eid",
+          eidAction: "save",
           eidDate,
           eidType,
           eidPrayers,
         });
-        toast.success("Eid prayer times saved");
+        toast.success(
+          eidLive
+            ? "Eid prayer times saved"
+            : "Eid prayer times saved as draft",
+        );
       }
 
       setReloadKey((key) => key + 1);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to save");
+    } finally {
+      setSavingSection(null);
+    }
+  }
+
+  async function publishSelectedEid(live: boolean) {
+    if (!eidDate) {
+      toast.error("Please select an Eid date");
+      return;
+    }
+
+    if (live && !eidPrayers.some((prayer) => prayer.time.trim())) {
+      toast.error("Add at least one Eid prayer time before going live");
+      return;
+    }
+
+    const eidName = eidType === "FITR" ? "Eid-ul-Fitr" : "Eid-ul-Adha";
+    const otherLive =
+      eidType === "FITR" ? eidForms.ADHA.live : eidForms.FITR.live;
+    const confirmed = live
+      ? confirm(
+          otherLive
+            ? `Publish ${eidName} now? The other Eid will be taken offline.`
+            : `Publish ${eidName} on the homepage and TV?`,
+        )
+      : confirm(`Take ${eidName} offline?`);
+    if (!confirmed) return;
+
+    setSavingSection("eid");
+    try {
+      await postOverride({
+        section: "eid",
+        eidAction: live ? "goLive" : "takeOffline",
+        eidDate,
+        eidType,
+        eidPrayers,
+      });
+      toast.success(live ? `${eidName} is live` : `${eidName} is offline`);
+      setReloadKey((key) => key + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update Eid");
     } finally {
       setSavingSection(null);
     }
@@ -500,8 +579,6 @@ export function AdminPrayerTimesManager() {
       jumuah: "Jumu'ah overrides",
       eid: "Eid overrides",
     };
-
-    if (section === "eid" && !eidDate) return;
 
     if (!confirm(`Reset ${labels[section]} to defaults?`)) return;
 
@@ -830,7 +907,12 @@ export function AdminPrayerTimesManager() {
                       id="eid-date"
                       type="date"
                       value={eidDate}
-                      onChange={(event) => setEidDate(event.target.value)}
+                      onChange={(event) =>
+                        updateSelectedEidForm((current) => ({
+                          ...current,
+                          date: event.target.value,
+                        }))
+                      }
                       required
                     />
                   </div>
@@ -861,6 +943,16 @@ export function AdminPrayerTimesManager() {
                     </div>
                   </div>
                 </div>
+
+                <p className="text-sm text-muted-foreground">
+                  Status:{" "}
+                  <span className="font-medium text-foreground">
+                    {eidStatusLabel(eidForms[eidType])}
+                  </span>
+                  {". "}
+                  Save keeps this Eid as a draft. Confirm & Go Live publishes it
+                  on the homepage and TV until the last Eid prayer.
+                </p>
 
                 <div
                   className={cn(
@@ -908,8 +1000,9 @@ export function AdminPrayerTimesManager() {
                                   type="time"
                                   value={prayer.time}
                                   onChange={(event) =>
-                                    setEidPrayers((current) =>
-                                      current.map((item) =>
+                                    updateSelectedEidForm((current) => ({
+                                      ...current,
+                                      prayers: current.prayers.map((item) =>
                                         item.index === prayer.index
                                           ? {
                                               ...item,
@@ -917,7 +1010,7 @@ export function AdminPrayerTimesManager() {
                                             }
                                           : item,
                                       ),
-                                    )
+                                    }))
                                   }
                                 />
                               </TableCell>
@@ -942,11 +1035,38 @@ export function AdminPrayerTimesManager() {
               </div>
             </div>
 
-            <TabActions
-              saving={savingSection === "eid"}
-              disabled={formLoading}
-              onSave={() => saveSection("eid")}
-            />
+            <div className="admin-prayer-times-tab-actions">
+              <Button
+                type="button"
+                className="btn-gold"
+                disabled={savingSection === "eid" || formLoading}
+                onClick={() => saveSection("eid")}
+              >
+                {savingSection === "eid" && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                <Save className="mr-2 h-4 w-4" />
+                Save
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={savingSection === "eid" || formLoading}
+                onClick={() => publishSelectedEid(true)}
+              >
+                Confirm & Go Live
+              </Button>
+              {eidLive && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={savingSection === "eid" || formLoading}
+                  onClick={() => publishSelectedEid(false)}
+                >
+                  Take Offline
+                </Button>
+              )}
+            </div>
           </TabsContent>
         </Tabs>
       </TabsContent>

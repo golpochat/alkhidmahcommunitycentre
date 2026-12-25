@@ -1,5 +1,9 @@
-const CACHE_NAME = "alkhidmah-prayer-v1";
-const PRAYER_URL = "/api/prayer-times";
+const CACHE_NAME = "alkhidmah-prayer-v2";
+const PRAYER_PATHS = ["/api/prayer-times", "/api/display/today"];
+
+function isPrayerRequest(url) {
+  return PRAYER_PATHS.includes(url.pathname);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -19,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (!url.pathname.startsWith(PRAYER_URL)) return;
+  if (!isPrayerRequest(url)) return;
 
   event.respondWith(
     fetch(request)

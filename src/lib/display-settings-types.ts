@@ -35,6 +35,24 @@ export interface SerializedDisplaySettings {
   lastOrientation: string | null;
 }
 
+export const FALLBACK_DISPLAY_SETTINGS: SerializedDisplaySettings = {
+  id: "fallback",
+  rotationSpeed: 10,
+  enabledPanels: [
+    "weather",
+    "priority-messages",
+    "normal-messages",
+    "ayat-hadith",
+  ],
+  theme: "hybrid",
+  pinCode: null,
+  brightnessSchedule: null,
+  orientationOverride: null,
+  autoFullscreen: false,
+  lastSeenAt: null,
+  lastOrientation: null,
+};
+
 export function isWeatherEnabled(enabledPanels: string[]) {
   return enabledPanels.includes(DISPLAY_PANEL_WEATHER);
 }

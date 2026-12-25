@@ -8,6 +8,7 @@ import { getCachedPrayerTimesForDisplay } from "@/lib/display-api";
 import { runRamadanAutomation } from "@/lib/ramadan-cron";
 import { runScheduledPublish } from "@/lib/scheduled-publish";
 import { isValidCronRequest } from "@/lib/cron-auth";
+import { refreshPrayerTimingCache } from "@/lib/prayer-timing-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    let prayerTimingCache: { saved: number; error?: string } = { saved: 0 };
+    try {
+      prayerTimingCache = await refreshPrayerTimingCache();
+    } catch (error) {
+      prayerTimingCache = {
+        saved: 0,
+        error: error instanceof Error ? error.message : "Prayer cache refresh failed",
+      };
+    }
+
     const schedule = await getCachedPrayerTimesForDisplay();
     const seasonal = await getSeasonalFlags(schedule);
     const expired = await expireDisplayNotices();
@@ -41,6 +52,7 @@ export async function GET(request: NextRequest) {
       ayatCount: ayat.length,
       scheduledPublish,
       ramadan,
+      prayerTimingCache,
       ranAt: new Date().toISOString(),
     });
   } catch (error) {

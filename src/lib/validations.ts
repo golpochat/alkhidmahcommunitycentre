@@ -304,6 +304,7 @@ export const prayerTimesOverrideSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   eidDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   eidType: z.enum(["FITR", "ADHA"]).nullable().optional(),
+  eidAction: z.enum(["save", "goLive", "takeOffline"]).optional(),
   iqamaConfig: z
     .record(
       z.enum(["fajr", "dhuhr", "asr", "maghrib", "isha"]),

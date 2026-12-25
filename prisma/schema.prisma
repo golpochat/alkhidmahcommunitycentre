@@ -334,6 +334,10 @@ model MosquePrayerConfig {
   dailyIqamaConfig Json?
   eidType          String?
   eidDate          DateTime? @db.Date
+  eidFitrDate      DateTime? @db.Date
+  eidFitrLive      Boolean   @default(false)
+  eidAdhaDate      DateTime? @db.Date
+  eidAdhaLive      Boolean   @default(false)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -357,13 +361,14 @@ model MosqueJumuahSlot {
 model MosqueEidSlot {
   id                   String             @id @default(cuid())
   mosquePrayerConfigId String             @default("default")
+  eidType              String
   index                Int
   time                 String?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   mosquePrayerConfig   MosquePrayerConfig @relation(fields: [mosquePrayerConfigId], references: [id], onDelete: Cascade)
 
-  @@unique([mosquePrayerConfigId, index])
+  @@unique([mosquePrayerConfigId, eidType, index])
 }
 
 model ContactMessage {
@@ -459,6 +464,20 @@ model MonthlyTimetable {
 
   @@unique([month, year, date])
   @@index([month, year])
+}
+
+model PrayerTimingCache {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  fajr      String
+  sunrise   String
+  dhuhr     String
+  asr       String
+  maghrib   String
+  isha      String
+  hijriJson Json?
+  fetchedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum MessageState {

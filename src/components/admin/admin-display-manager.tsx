@@ -21,6 +21,7 @@ import {
 } from "@/components/admin/display/admin-display-settings-tab";
 import { AdminMessagesCentre } from "@/components/admin/messages/admin-messages-centre";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DISPLAY_RECOMMENDED_SCREENS } from "@/lib/constants";
 import type { SerializedDisplaySettings } from "@/lib/display-settings-types";
 import {
   DISPLAY_PANEL_AYAT_HADITH,
@@ -313,6 +314,18 @@ export function AdminDisplayManager() {
         </div>
 
         <TabsContent value="content" className="admin-display-content-tab">
+          <div className="admin-display-card">
+            <div className="admin-display-card-body">
+              <h2 className="admin-prayer-times-tab-title">Recommended TV size</h2>
+              <p className="text-sm text-muted-foreground">
+                {DISPLAY_RECOMMENDED_SCREENS.landscape}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {DISPLAY_RECOMMENDED_SCREENS.portrait}
+              </p>
+            </div>
+          </div>
+
           <AdminMessagesCentre
             ayat={enabledAyat}
             rotationSpeed={settingsForm?.rotationSpeed ?? 10}

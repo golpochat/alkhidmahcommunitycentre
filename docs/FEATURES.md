@@ -18,7 +18,7 @@
 | Gallery | `/gallery` | Live — photos from published albums |
 | Donations | `/donations` | Live — Stripe, PayPal, bank transfer |
 | Contact | `/contact` | Live — form + site contact info |
-| Eid | `/eid` | Live — homepage banner when Eid overrides active |
+| Eid | homepage timetable + TV priority message | Live — separate Fitr/Adha drafts; published with Confirm & Go Live |
 
 ### Home sections
 

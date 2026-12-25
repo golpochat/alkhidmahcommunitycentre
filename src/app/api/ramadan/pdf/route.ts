@@ -21,10 +21,8 @@ async function buildRamadanPdfPayload(year: number) {
     throw new Error("Only the upcoming Ramadan timetable can be exported.");
   }
 
-  let rows = await listRamadanTimetable(year);
-  if (rows.length === 0) {
-    rows = upcoming.rows;
-  }
+  const savedRows = await listRamadanTimetable(year);
+  const rows = savedRows.length > 0 ? savedRows : upcoming.rows;
 
   const settings = await getRamadanSettings(year);
   const paymentQrs = await listRamadanPaymentQrs(year, settings.qrSlotCount);

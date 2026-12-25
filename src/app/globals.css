@@ -191,11 +191,27 @@
 
   .header-logo img,
   .header-logo-image {
-    height: 90px;
-    min-height: 90px;
+    height: 64px;
+    min-height: 64px;
     width: auto;
     max-height: none;
     object-fit: contain;
+  }
+
+  @media (max-width: 767px) {
+    .header-logo img,
+    .header-logo-image {
+      height: 56px;
+      min-height: 56px;
+    }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    .header-logo img,
+    .header-logo-image {
+      height: 48px;
+      min-height: 48px;
+    }
   }
 
   .footer-brand-text {
@@ -654,7 +670,25 @@
   }
 
   .prayer-times-table {
-    @apply w-full min-w-[320px] text-sm;
+    @apply w-full min-w-0 text-sm;
+  }
+
+  .prayer-times-table-wrap .prayer-times-table {
+    table-layout: fixed;
+  }
+
+  .prayer-times-table-wrap .prayer-times-table-head-cell:first-child,
+  .prayer-times-table-wrap .prayer-times-table-cell-name {
+    width: 46%;
+    white-space: normal;
+  }
+
+  .prayer-times-table-wrap .prayer-times-table-head-cell:nth-child(2),
+  .prayer-times-table-wrap .prayer-times-table-head-cell:nth-child(3),
+  .prayer-times-table-wrap .prayer-times-table-cell-time,
+  .prayer-times-table-wrap .jumuah-friday-adhan-cell,
+  .prayer-times-table-wrap .jumuah-friday-iqama-cell {
+    width: 27%;
   }
 
   .prayer-times-table-head {
@@ -670,7 +704,131 @@
   }
 
   .prayer-times-table-row-next {
-    @apply border-gold bg-gold/10 shadow-gold;
+    @apply border-gold bg-gold/20 shadow-gold;
+  }
+
+  .prayer-times-table-row-active {
+    @apply border-emerald bg-emerald/15;
+  }
+
+  .prayer-times-table-status {
+    @apply ml-2 inline-flex rounded-full border border-gold/40 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-gold;
+  }
+
+  .prayer-times-table-row-active .prayer-times-table-status {
+    @apply border-emerald/50 text-emerald;
+  }
+
+  .home-prayer-section {
+    @apply bg-background py-8 md:py-10;
+  }
+
+  .home-prayer-heading {
+    @apply mb-6 text-center;
+  }
+
+  .home-prayer-kicker {
+    @apply mb-2 text-xs font-medium uppercase tracking-[0.25em] text-gold;
+  }
+
+  .home-prayer-title {
+    @apply font-heading text-2xl font-semibold md:text-3xl;
+  }
+
+  .home-prayer-banner {
+    @apply mb-6 flex flex-col gap-4 rounded-xl border p-4 md:flex-row md:items-center md:justify-between md:p-6;
+  }
+
+  .home-prayer-banner-next {
+    @apply border-gold/50 bg-gold/10;
+  }
+
+  .home-prayer-banner-now {
+    @apply border-emerald/50 bg-emerald/10;
+  }
+
+  .home-prayer-banner-status {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-gold;
+  }
+
+  .home-prayer-banner-now .home-prayer-banner-status {
+    @apply text-emerald;
+  }
+
+  .home-prayer-banner-title {
+    @apply font-heading text-3xl font-bold md:text-4xl;
+  }
+
+  .home-prayer-banner-times {
+    @apply mt-1 text-sm text-muted-foreground;
+  }
+
+  .home-prayer-banner-countdown {
+    @apply text-left md:text-center;
+  }
+
+  .home-prayer-banner-countdown-label {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .home-prayer-banner-countdown-timer {
+    @apply font-heading text-3xl font-bold tabular-nums text-gold md:text-4xl;
+  }
+
+  .home-prayer-banner-donate {
+    @apply w-full justify-center md:w-auto;
+  }
+
+  .home-prayer-cards {
+    @apply mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5;
+  }
+
+  .home-prayer-card {
+    @apply relative rounded-xl border border-border bg-card p-4 text-center;
+  }
+
+  .home-prayer-card-next {
+    @apply border-gold/70 bg-gold/10 shadow-gold;
+  }
+
+  .home-prayer-card-active {
+    @apply border-emerald/70 bg-emerald/10;
+  }
+
+  .home-prayer-card-status {
+    @apply mb-2 inline-flex rounded-full border border-gold/40 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-gold;
+  }
+
+  .home-prayer-card-active .home-prayer-card-status {
+    @apply border-emerald/50 text-emerald;
+  }
+
+  .home-prayer-card-name {
+    @apply font-heading text-xl font-bold uppercase tracking-wide text-gold;
+  }
+
+  .home-prayer-card-time {
+    @apply mt-3 flex items-baseline justify-between gap-3 text-sm text-muted-foreground;
+  }
+
+  .home-prayer-card-time strong {
+    @apply font-heading text-lg font-semibold tabular-nums text-foreground;
+  }
+
+  .home-prayer-card-iqama strong {
+    @apply text-gold;
+  }
+
+  .home-prayer-card-note {
+    @apply mt-3 text-xs text-muted-foreground;
+  }
+
+  .home-prayer-sunrise {
+    @apply mt-4 text-center text-sm text-muted-foreground;
+  }
+
+  .home-prayer-sunrise strong {
+    @apply ml-2 font-heading text-base text-foreground;
   }
 
   .prayer-times-table-row-muted {
@@ -689,8 +847,15 @@
     @apply font-heading font-semibold tabular-nums;
   }
 
+  @media (max-width: 640px) {
+    .prayer-times-table-head-cell,
+    .prayer-times-table-cell {
+      @apply px-2 py-2;
+    }
+  }
+
   .jumuah-prayer-notice-inline {
-    @apply mt-1 block font-sans text-xs font-normal normal-case text-muted-foreground;
+    @apply mt-1 block whitespace-normal font-sans text-xs font-normal normal-case text-muted-foreground;
   }
 
   .jumuah-friday-adhan-cell {
@@ -1714,7 +1879,7 @@
   }
 
   .display-portrait-main {
-    @apply box-border w-full max-w-full shrink-0 overflow-hidden;
+    @apply box-border min-h-0 w-full max-w-full shrink overflow-hidden;
   }
 
   .display-portrait-main .display-seasonal-wrapper {
@@ -1937,6 +2102,23 @@
     @apply text-[clamp(1.35rem,2.1vw,2rem)] font-normal leading-relaxed text-white/85;
   }
 
+  .display-landscape-stage
+    .display-landscape-announcement-block-multiline {
+    @apply p-[clamp(0.55rem,1.1vh,0.9rem)_clamp(1rem,2vw,2rem)];
+  }
+
+  .display-landscape-stage
+    .display-landscape-announcement-block-multiline
+    .display-landscape-announcement-title {
+    @apply mb-[clamp(0.25rem,0.5vh,0.45rem)] text-[clamp(1.45rem,2.4vw,2.15rem)];
+  }
+
+  .display-landscape-stage
+    .display-landscape-announcement-block-multiline
+    .display-landscape-announcement-message {
+    @apply text-[clamp(1.05rem,1.65vw,1.45rem)] leading-snug;
+  }
+
   .display-landscape-stage .display-landscape-announcement-kicker,
   .display-portrait-stage .display-landscape-announcement-kicker {
     @apply mb-[clamp(0.5rem,0.9vw,0.75rem)] text-[clamp(1.2rem,1.725vw,1.5rem)];
@@ -1945,6 +2127,137 @@
   .display-landscape-stage .display-landscape-announcement-message-muted,
   .display-portrait-stage .display-landscape-announcement-message-muted {
     @apply text-[clamp(1.275rem,1.65vw,1.575rem)];
+  }
+
+  .display-landscape-stage .display-eid-message,
+  .display-portrait-stage .display-eid-message {
+    @apply flex h-full max-h-full min-h-0 w-full overflow-hidden rounded-xl border border-red-500/70 bg-red-900/70 text-center;
+    container-type: size;
+  }
+
+  .display-eid-message-inner {
+    @apply flex h-full min-h-0 w-full flex-col items-center justify-center;
+    padding: clamp(0.28rem, 3.4cqh, 1.2rem) clamp(1rem, 2.4vw, 2.4rem);
+    gap: clamp(0.12rem, 1.8cqh, 0.7rem);
+  }
+
+  .display-eid-message-title {
+    @apply m-0 font-heading font-bold uppercase tracking-wide text-white;
+    line-height: 1.05;
+  }
+
+  .display-eid-message-date {
+    @apply m-0 font-medium text-white/80;
+    line-height: 1.15;
+  }
+
+  .display-eid-message-prayers {
+    @apply flex w-full flex-col;
+    max-width: clamp(18rem, 46vw, 40rem);
+    gap: clamp(0.1rem, 1.5cqh, 0.6rem);
+    margin-top: clamp(0.05rem, 1cqh, 0.35rem);
+  }
+
+  .display-eid-message-prayer {
+    @apply flex items-baseline justify-between gap-4 border-t border-white/15;
+    padding-top: clamp(0.1rem, 1.3cqh, 0.5rem);
+  }
+
+  .display-eid-message-prayer-name {
+    @apply text-left font-medium text-white;
+    line-height: 1.1;
+  }
+
+  .display-eid-message-prayer-time {
+    @apply shrink-0 font-heading font-bold tabular-nums text-gold;
+    line-height: 1.1;
+  }
+
+  .display-landscape-stage .display-eid-message-title {
+    font-size: clamp(1.35rem, 21cqh, 3.4rem);
+  }
+
+  .display-landscape-stage .display-eid-message-date {
+    font-size: clamp(1rem, 11.5cqh, 1.9rem);
+  }
+
+  .display-landscape-stage .display-eid-message-prayer-name,
+  .display-landscape-stage .display-eid-message-prayer-time {
+    font-size: clamp(1.15rem, 14.5cqh, 2.4rem);
+  }
+
+  .display-portrait-stage .display-eid-message-inner {
+    gap: clamp(0.45rem, 2.2cqh, 1.25rem);
+    padding: clamp(1rem, 4.5cqh, 2.4rem) clamp(1.1rem, 3.2vw, 2.6rem);
+  }
+
+  .display-portrait-stage .display-eid-message-title {
+    font-size: clamp(1.9rem, 9cqh, 4.6rem);
+  }
+
+  .display-portrait-stage .display-eid-message-date {
+    font-size: clamp(1.1rem, 4.2cqh, 2.3rem);
+  }
+
+  .display-portrait-stage .display-eid-message-prayers {
+    max-width: clamp(18rem, 78vw, 42rem);
+    gap: clamp(0.35rem, 1.8cqh, 1rem);
+  }
+
+  .display-portrait-stage .display-eid-message-prayer-name,
+  .display-portrait-stage .display-eid-message-prayer-time {
+    font-size: clamp(1.3rem, 5.6cqh, 3.1rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="compact"] .display-eid-message-title,
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-title {
+    font-size: clamp(1.05rem, 15cqh, 2.8rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="compact"] .display-eid-message-date,
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-date {
+    font-size: clamp(0.78rem, 8.5cqh, 1.5rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="compact"] .display-eid-message-prayer-name,
+  .display-landscape-stage .display-eid-message[data-density="compact"] .display-eid-message-prayer-time,
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-name,
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-time {
+    font-size: clamp(0.9rem, 10.4cqh, 2rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-title {
+    font-size: clamp(0.95rem, 12cqh, 2.3rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-date {
+    font-size: clamp(0.72rem, 7cqh, 1.25rem);
+  }
+
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-name,
+  .display-landscape-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-time {
+    font-size: clamp(0.8rem, 8.2cqh, 1.6rem);
+  }
+
+  .display-portrait-stage .display-eid-message[data-density="compact"] .display-eid-message-title,
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-title {
+    font-size: clamp(1.7rem, 7.5cqh, 3.8rem);
+  }
+
+  .display-portrait-stage .display-eid-message[data-density="compact"] .display-eid-message-prayer-name,
+  .display-portrait-stage .display-eid-message[data-density="compact"] .display-eid-message-prayer-time,
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-name,
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-time {
+    font-size: clamp(1.15rem, 4.6cqh, 2.5rem);
+  }
+
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-title {
+    font-size: clamp(1.45rem, 6.2cqh, 3.2rem);
+  }
+
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-name,
+  .display-portrait-stage .display-eid-message[data-density="tight"] .display-eid-message-prayer-time {
+    font-size: clamp(1.05rem, 3.8cqh, 2.15rem);
   }
 
   .display-landscape-weather-block .display-weather-widget-label {
@@ -2085,6 +2398,15 @@
     @apply text-gold;
   }
 
+  .display-prayer-times-stack .prayer-times-table-row-active {
+    @apply border-emerald/70 bg-emerald/15;
+  }
+
+  .display-prayer-times-stack .prayer-times-table-row-active .prayer-times-table-cell-name,
+  .display-prayer-times-stack .prayer-times-table-row-active .prayer-times-table-cell-time {
+    @apply text-emerald;
+  }
+
   .display-prayer-times-stack .jumuah-prayer-notice-inline {
     @apply mt-[clamp(0.1rem,0.3vw,0.18rem)] block text-[clamp(0.6rem,1.68vw,0.75rem)] font-normal normal-case leading-snug text-gold/70;
   }
@@ -2194,6 +2516,14 @@
     @apply relative z-10 flex h-full flex-col overflow-hidden p-[clamp(1rem,2vw,3rem)];
   }
 
+  .display-saved-times-banner {
+    @apply pointer-events-none absolute left-1/2 top-[clamp(0.35rem,0.8vw,0.85rem)] z-30 -translate-x-1/2 rounded-full border border-gold/40 bg-black/55 px-[clamp(0.6rem,1.2vw,1.1rem)] py-[clamp(0.15rem,0.4vw,0.35rem)] text-[clamp(0.65rem,1vw,0.9rem)] font-medium tracking-wide text-gold;
+  }
+
+  .display-offline-waiting {
+    @apply flex h-full items-center justify-center text-[clamp(1rem,2vw,1.6rem)] text-gold;
+  }
+
   .display-top-bar {
     @apply flex shrink-0 items-start justify-between gap-[clamp(0.5rem,1vw,2rem)];
   }
@@ -2257,8 +2587,8 @@
     .display-top-bar-portrait .display-logo-portrait-img,
     .display-top-bar-landscape .display-logo-portrait-img,
     .display-top-bar-portrait .display-logo-landscape-img {
-      height: clamp(7rem, 16vh, 11rem);
-      max-width: clamp(360px, 44vw, 640px);
+      height: clamp(3.25rem, 8vh, 5rem);
+      max-width: min(72vw, 240px);
     }
 
     .display-top-bar-landscape .display-top-bar-dates-right,
@@ -2270,6 +2600,26 @@
     .display-top-bar-landscape .display-top-bar-clock-center,
     .display-top-bar-portrait .display-top-bar-clock-center {
       order: 3;
+    }
+  }
+
+  @media (max-width: 1100px) and (orientation: landscape) {
+    .display-prayer-times-grid-landscape {
+      gap: clamp(0.4rem, 1vw, 0.85rem);
+    }
+
+    .display-prayer-times-grid-landscape .display-prayer-card {
+      min-height: clamp(7.5rem, 22vh, 11rem);
+      padding: clamp(0.55rem, 1.2vw, 1.1rem);
+    }
+
+    .display-prayer-times-grid-landscape .display-prayer-card-name,
+    .display-prayer-times-grid-landscape .display-jumuah-card-heading {
+      font-size: clamp(1.15rem, 2.4vw, 2rem);
+    }
+
+    .display-prayer-times-grid-landscape .display-prayer-card-time-value {
+      font-size: clamp(1.15rem, 2.2vw, 1.85rem);
     }
   }
 
@@ -2487,12 +2837,108 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  .display-portrait-main .display-prayer-times-panel {
+    @apply w-full;
+  }
+
+  .display-prayer-times-grid-portrait {
+    @apply box-border grid w-full max-w-full gap-[clamp(0.45rem,0.9vh,0.85rem)] overflow-hidden;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card {
+    @apply grid w-full max-w-full items-center gap-[clamp(0.5rem,1.2vw,1.25rem)] p-[clamp(0.7rem,1.3vh,1.35rem)] text-left;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+    min-height: clamp(5.25rem, 8vh, 8.75rem);
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-status {
+    @apply col-start-1 mb-0 justify-self-start;
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-name,
+  .display-prayer-times-grid-portrait .display-jumuah-card-heading {
+    @apply col-start-1 text-left text-[clamp(1.45rem,3.4vw,2.6rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-times {
+    @apply col-start-2 row-span-2 mt-0 flex-row items-center justify-end gap-[clamp(0.75rem,2.4vw,2rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-time-block {
+    @apply min-w-[clamp(4.5rem,12vw,7.5rem)] items-end;
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-time-value {
+    @apply text-[clamp(1.55rem,3.6vw,2.75rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-jumuah-card-list {
+    @apply col-start-2 row-span-2 mt-0 items-end text-right text-[clamp(1.15rem,2.8vw,2rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-prayer-card-combined-note {
+    @apply col-span-2;
+  }
+
+  @media (max-height: 900px) {
+    .display-portrait-main .display-prayer-times-panel,
+    .display-portrait-main .display-seasonal-wrapper,
+    .display-prayer-times-grid-portrait {
+      @apply min-h-0;
+    }
+
+    .display-prayer-times-grid-portrait .display-prayer-card {
+      min-height: clamp(3.6rem, 7.4vh, 5.5rem);
+      padding: clamp(0.4rem, 1vh, 0.75rem);
+    }
+
+    .display-prayer-times-grid-portrait .display-prayer-card-name,
+    .display-prayer-times-grid-portrait .display-jumuah-card-heading {
+      font-size: clamp(1.05rem, 4.2vw, 1.55rem);
+    }
+
+    .display-prayer-times-grid-portrait .display-prayer-card-time-value {
+      font-size: clamp(1.1rem, 4.4vw, 1.6rem);
+    }
+
+    .display-bottom-bar {
+      min-height: clamp(5.25rem, 14vh, 8.5rem);
+      max-height: clamp(5.75rem, 16vh, 9.5rem);
+    }
+  }
+
+  .display-portrait-stage .display-landscape-announcement-title {
+    @apply text-[clamp(1.85rem,3.1vh,3.4rem)];
+  }
+
+  .display-portrait-stage .display-landscape-announcement-message {
+    @apply text-[clamp(1.15rem,2.15vh,2rem)];
+  }
+
+  .display-top-bar-portrait .display-top-bar-clock-center {
+    @apply text-[clamp(2.6rem,6.4vw,5.75rem)];
+  }
+
+  .display-top-bar-portrait .display-top-bar-dates-right .display-clock-english,
+  .display-top-bar-portrait .display-top-bar-dates-right .display-clock-hijri {
+    @apply text-[clamp(1.05rem,2.1vw,1.85rem)];
+  }
+
   .display-prayer-card {
     @apply box-border flex min-w-0 w-full max-w-full flex-col items-center justify-center rounded-xl border border-gold/30 bg-black/40 p-[clamp(1rem,2vw,3rem)] transition-all duration-300;
   }
 
   .display-prayer-card-next {
     @apply border-gold/70 bg-gold/15 shadow-gold;
+  }
+
+  .display-prayer-card-status {
+    @apply mb-[clamp(0.25rem,0.5vw,0.5rem)] inline-flex rounded-full border border-gold/50 px-[clamp(0.4rem,0.7vw,0.7rem)] py-[0.1rem] text-[clamp(0.65rem,0.9vw,0.85rem)] font-semibold uppercase tracking-wide text-gold;
+  }
+
+  .display-prayer-card-active .display-prayer-card-status {
+    @apply border-emerald/60 text-emerald;
   }
 
   .display-prayer-card-active {
@@ -2517,6 +2963,34 @@
 
   .display-jumuah-card-row {
     @apply text-white/85;
+  }
+
+  .display-jumuah-card-compact .display-jumuah-card-heading {
+    @apply text-[clamp(1.15rem,2vw,2.1rem)];
+  }
+
+  .display-jumuah-card-compact .display-jumuah-card-list {
+    @apply mt-[clamp(0.2rem,0.4vw,0.45rem)] gap-[clamp(0.1rem,0.25vw,0.3rem)] text-[clamp(1.05rem,1.55vw,1.7rem)] leading-tight;
+  }
+
+  .display-prayer-times-grid-landscape .display-jumuah-card-compact {
+    @apply p-[clamp(0.65rem,1.2vw,1.35rem)];
+  }
+
+  .display-prayer-times-grid-landscape .display-jumuah-card-compact .display-jumuah-card-heading {
+    @apply text-[clamp(1.05rem,1.7vw,1.7rem)];
+  }
+
+  .display-prayer-times-grid-landscape .display-jumuah-card-compact .display-jumuah-card-list {
+    @apply text-[clamp(0.95rem,1.35vw,1.4rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-jumuah-card-compact .display-jumuah-card-heading {
+    @apply text-[clamp(1.2rem,2.8vw,2.1rem)];
+  }
+
+  .display-prayer-times-grid-portrait .display-jumuah-card-compact .display-jumuah-card-list {
+    @apply text-[clamp(1rem,2.3vw,1.55rem)];
   }
 
   .display-prayer-card-combined-note {

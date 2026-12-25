@@ -2,11 +2,11 @@
 
 import type { DisplayLayoutProps } from "@/components/display/display-layout-props";
 import { DisplayBottomBar } from "@/components/display/display-bottom-bar";
+import { DisplayFullscreenButton } from "@/components/display/display-fullscreen-button";
 import { RotationContainer } from "@/components/display/rotation-container";
 import { DisplayTopBar } from "@/components/display/display-top-bar";
 import { PrayerTimesPanel } from "@/components/display/prayer-times-panel";
 import { SeasonalModeWrapper } from "@/components/display/seasonal-mode-wrapper";
-import { EidPrayerBanner } from "@/components/prayer-times/eid-prayer-banner";
 import { isAyatHadithEnabled, isWeatherEnabled } from "@/lib/display-settings-types";
 
 export function LandscapeDisplayLayout({
@@ -31,12 +31,6 @@ export function LandscapeDisplayLayout({
 
         <div className="display-landscape-main display-landscape-section">
           <SeasonalModeWrapper seasonal={seasonal} schedule={schedule} now={now}>
-            {schedule.eid.type ? (
-              <div className="display-landscape-eid-banner display-landscape-section">
-                <EidPrayerBanner eid={schedule.eid} compact />
-              </div>
-            ) : null}
-
             <PrayerTimesPanel
               schedule={schedule}
               now={now}
@@ -65,6 +59,8 @@ export function LandscapeDisplayLayout({
         showWeather={showWeather}
         variant="landscape"
       />
+
+      <DisplayFullscreenButton />
     </div>
   );
 }

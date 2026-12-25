@@ -18,6 +18,7 @@ import {
   brightnessPeriodsToStorage,
   type BrightnessPeriod,
 } from "@/lib/display-brightness";
+import { DISPLAY_RECOMMENDED_SCREENS } from "@/lib/constants";
 import {
   isWeatherEnabled,
   type SerializedDisplaySettings,
@@ -138,6 +139,12 @@ export function AdminDisplaySettingsTab({
                   <SelectItem value="portrait">Portrait</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                {DISPLAY_RECOMMENDED_SCREENS.landscape}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {DISPLAY_RECOMMENDED_SCREENS.portrait}
+              </p>
             </div>
 
             <div className="space-y-2">

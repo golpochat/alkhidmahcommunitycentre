@@ -8,10 +8,12 @@ import {
   normalizeTime,
   parseAlAdhanGregorianDate,
 } from "@/lib/prayer-times-pure";
-import { fetchAlAdhanHijriCalendar } from "@/lib/prayer-times-aladhan";
+import { fetchAlAdhan, fetchAlAdhanHijriCalendar } from "@/lib/prayer-times-aladhan";
 import {
   formatRamadanTime,
   normalizeRamadanRowTimes,
+  resolveRamadanIshaTime,
+  shouldRefreshRamadanIsha,
 } from "@/lib/ramadan-format";
 import { assertRamadanNotesWithinLimit } from "@/lib/ramadan-notes-html";
 import type {
@@ -88,7 +90,8 @@ function resolvePrayerAdhan(
 }
 
 async function buildRamadanRowForDate(
-  day: AlAdhanCalendarDay
+  day: AlAdhanCalendarDay,
+  referenceRow?: Pick<RamadanDayRow, "maghrib" | "isha">,
 ): Promise<Omit<RamadanDayRow, "id">> {
   const dateKey = parseAlAdhanGregorianDate(day.date.gregorian.date);
   const timings = day.timings;
@@ -104,6 +107,12 @@ async function buildRamadanRowForDate(
     resolved.prayers.maghrib?.adhan,
     timings.Maghrib
   );
+  const isha = resolveRamadanIshaTime(
+    resolved.prayers.isha,
+    maghrib,
+    timings.Isha,
+    referenceRow,
+  );
 
   return {
     date: dateKey,
@@ -117,8 +126,8 @@ async function buildRamadanRowForDate(
     asr: resolvePrayerAdhan(resolved.prayers.asr?.adhan, timings.Asr),
     maghrib,
     iftar: maghrib,
-    isha: resolvePrayerAdhan(resolved.prayers.isha?.adhan, timings.Isha),
-    taraweeh: resolvePrayerAdhan(resolved.prayers.isha?.adhan, timings.Isha),
+    isha,
+    taraweeh: isha,
     notes: "",
     isCommunityIftar: false,
     isOddNight: flags.isOddNight,
@@ -131,10 +140,32 @@ async function buildRamadanRowForGregorianDate(
   dateKey: string,
   hijriDay: number,
   hijriYear: number,
+  referenceRow?: Pick<RamadanDayRow, "maghrib" | "isha">,
 ): Promise<Omit<RamadanDayRow, "id">> {
   const resolved = await getPrayerTimesForDate(dateKey);
-  const fajr = formatRamadanTime(resolved.prayers.fajr?.adhan ?? "");
-  const maghrib = formatRamadanTime(resolved.prayers.maghrib?.adhan ?? "");
+  let apiTimings: { Isha?: string; Fajr?: string; Sunrise?: string; Dhuhr?: string; Asr?: string; Maghrib?: string } = {};
+
+  try {
+    const aladhan = await fetchAlAdhan(parseISO(dateKey));
+    apiTimings = aladhan.data.timings;
+  } catch {
+    // Mosque overrides still apply when the live API is unavailable.
+  }
+
+  const fajr = resolvePrayerAdhan(
+    resolved.prayers.fajr?.adhan,
+    apiTimings.Fajr,
+  );
+  const maghrib = resolvePrayerAdhan(
+    resolved.prayers.maghrib?.adhan,
+    apiTimings.Maghrib,
+  );
+  const isha = resolveRamadanIshaTime(
+    resolved.prayers.isha,
+    maghrib,
+    apiTimings.Isha,
+    referenceRow,
+  );
   const flags = ramadanFlags(hijriDay);
 
   return {
@@ -144,13 +175,13 @@ async function buildRamadanRowForGregorianDate(
     hijriDate: `${hijriDay} Ramadan ${hijriYear} AH`,
     suhoorEnd: fajr ? formatRamadanTime(addMinutesToTime(fajr, -10)) : "",
     fajr,
-    sunrise: formatRamadanTime(resolved.sunrise ?? ""),
-    dhuhr: formatRamadanTime(resolved.prayers.dhuhr?.adhan ?? ""),
-    asr: formatRamadanTime(resolved.prayers.asr?.adhan ?? ""),
+    sunrise: resolvePrayerAdhan(resolved.sunrise, apiTimings.Sunrise),
+    dhuhr: resolvePrayerAdhan(resolved.prayers.dhuhr?.adhan, apiTimings.Dhuhr),
+    asr: resolvePrayerAdhan(resolved.prayers.asr?.adhan, apiTimings.Asr),
     maghrib,
     iftar: maghrib,
-    isha: formatRamadanTime(resolved.prayers.isha?.adhan ?? ""),
-    taraweeh: formatRamadanTime(resolved.prayers.isha?.adhan ?? ""),
+    isha,
+    taraweeh: isha,
     notes: "",
     isCommunityIftar: false,
     isOddNight: flags.isOddNight,
@@ -194,39 +225,40 @@ async function generateRamadanRows(
     ]),
   );
 
-  const rows = await Promise.all(
-    Array.from({ length: season.dayCount }, async (_, index) => {
-      const hijriDay = index + 1;
-      const dateKey = format(
-        addDays(parseISO(season.startDate), index),
-        "yyyy-MM-dd",
-      );
-      const calendarDay = calendarByDate.get(dateKey);
+  const rows: RamadanDayRow[] = [];
 
-      if (calendarDay) {
-        const row = await buildRamadanRowForDate(calendarDay);
-        const flags = ramadanFlags(hijriDay);
-        return normalizeRamadanRowTimes({
-          ...row,
-          date: dateKey,
-          dayName: format(parseISO(dateKey), "EEEE"),
-          hijriDay,
-          hijriDate: `${hijriDay} Ramadan ${season.hijriYear} AH`,
-          isFriday: getDay(parseISO(dateKey)) === 5,
-          isOddNight: flags.isOddNight,
-          isLastTen: flags.isLastTen,
-        });
-      }
+  for (let index = 0; index < season.dayCount; index += 1) {
+    const hijriDay = index + 1;
+    const dateKey = format(
+      addDays(parseISO(season.startDate), index),
+      "yyyy-MM-dd",
+    );
+    const calendarDay = calendarByDate.get(dateKey);
+    const referenceRow = rows[rows.length - 1];
+    const flags = ramadanFlags(hijriDay);
 
-      return normalizeRamadanRowTimes(
-        await buildRamadanRowForGregorianDate(
+    const row = calendarDay
+      ? await buildRamadanRowForDate(calendarDay, referenceRow)
+      : await buildRamadanRowForGregorianDate(
           dateKey,
           hijriDay,
           season.hijriYear,
-        ),
-      );
-    }),
-  );
+          referenceRow,
+        );
+
+    rows.push(
+      normalizeRamadanRowTimes({
+        ...row,
+        date: dateKey,
+        dayName: format(parseISO(dateKey), "EEEE"),
+        hijriDay,
+        hijriDate: `${hijriDay} Ramadan ${season.hijriYear} AH`,
+        isFriday: getDay(parseISO(dateKey)) === 5,
+        isOddNight: flags.isOddNight,
+        isLastTen: flags.isLastTen,
+      }),
+    );
+  }
 
   if (rows.length === 0) {
     throw new Error("No Ramadan days found for the upcoming season.");
@@ -442,43 +474,100 @@ function mapDbRow(row: {
   };
 }
 
-export const RAMADAN_DAYS_COUNT = 30;
+import {
+  getRamadanDayCount,
+  renumberRamadanRows,
+} from "@/lib/ramadan-row-utils";
 
-function buildThirtiethDayRow(last: RamadanDayRow): RamadanDayRow {
-  const nextDate = format(addDays(parseISO(last.date), 1), "yyyy-MM-dd");
-  const nextHijriDay = (last.hijriDay ?? RAMADAN_DAYS_COUNT - 1) + 1;
-  const flags = ramadanFlags(nextHijriDay);
+function rowNeedsPrayerRefresh(row: RamadanDayRow): boolean {
+  return !row.fajr?.trim() || !row.maghrib?.trim() || !row.isha?.trim();
+}
+
+async function refreshRamadanRowPrayerTimes(
+  row: RamadanDayRow,
+  hijriYear: number,
+  hijriDay: number,
+  referenceRow?: Pick<RamadanDayRow, "maghrib" | "isha">,
+): Promise<RamadanDayRow> {
+  const refreshed = await buildRamadanRowForGregorianDate(
+    row.date,
+    hijriDay,
+    hijriYear,
+    referenceRow,
+  );
 
   return normalizeRamadanRowTimes({
-    ...last,
-    id: undefined,
-    date: nextDate,
-    dayName: format(parseISO(nextDate), "EEEE"),
-    hijriDay: nextHijriDay,
-    hijriDate: `${nextHijriDay} Ramadan`,
-    isFriday: getDay(parseISO(nextDate)) === 5,
-    isOddNight: flags.isOddNight,
-    isLastTen: flags.isLastTen,
+    ...row,
+    ...refreshed,
+    id: row.id,
+    notes: row.notes,
+    isCommunityIftar: row.isCommunityIftar,
   });
 }
 
-export function ensureThirtyRamadanRows(rows: RamadanDayRow[]): RamadanDayRow[] {
-  if (rows.length === 0) return rows;
-
-  const next = [...rows];
-  while (next.length < RAMADAN_DAYS_COUNT) {
-    next.push(buildThirtiethDayRow(next[next.length - 1]));
+export async function ensureRamadanRowsForSeason(
+  season: UpcomingRamadanSeasonInfo,
+  rows: RamadanDayRow[],
+): Promise<RamadanDayRow[]> {
+  if (rows.length !== season.dayCount) {
+    return generateRamadanRows(season);
   }
 
-  return next.slice(0, RAMADAN_DAYS_COUNT);
+  const renumbered = renumberRamadanRows(rows, season.hijriYear);
+  const refreshed: RamadanDayRow[] = [];
+
+  for (let index = 0; index < renumbered.length; index += 1) {
+    const row = renumbered[index];
+    const referenceRow = refreshed[index - 1];
+
+    if (
+      row.hijriDay &&
+      (rowNeedsPrayerRefresh(row) ||
+        shouldRefreshRamadanIsha(row, referenceRow))
+    ) {
+      refreshed.push(
+        await refreshRamadanRowPrayerTimes(
+          row,
+          season.hijriYear,
+          row.hijriDay,
+          referenceRow,
+        ),
+      );
+      continue;
+    }
+
+    refreshed.push(row);
+  }
+
+  return refreshed;
 }
 
+export { getRamadanDayCount, renumberRamadanRows } from "@/lib/ramadan-row-utils";
+
 export async function listRamadanTimetable(year: number) {
+  const settings = await getRamadanSettings(year);
   const rows = await db.ramadanTimetable.findMany({
     where: { year },
     orderBy: { date: "asc" },
   });
-  return ensureThirtyRamadanRows(rows.map(mapDbRow));
+  const mapped = rows.map(mapDbRow);
+
+  if (mapped.length === 0) {
+    return mapped;
+  }
+
+  try {
+    const upcoming = await getUpcomingRamadanSeason();
+    if (upcoming.hijriYear === year) {
+      const season = resolveUpcomingRamadanSeason(upcoming, settings);
+      return ensureRamadanRowsForSeason(season, mapped);
+    }
+  } catch {
+    // Fall back to trimming/renumbering saved rows for non-upcoming seasons.
+  }
+
+  const dayCount = getRamadanDayCount(settings);
+  return renumberRamadanRows(mapped.slice(0, dayCount), year);
 }
 
 export async function generateRamadanTimetable(year: number) {

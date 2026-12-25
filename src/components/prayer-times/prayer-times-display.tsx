@@ -10,10 +10,13 @@ import {
 import { cn } from "@/lib/utils";
 import { FOLLOWS_MAGHRIB_LABEL } from "@/lib/prayer-iqama";
 import {
+  findNextPrayer,
   formatAdhanDisplay,
   formatIqamaDisplay,
   formatJumuahNoticeLine,
+  getActiveFardPrayer,
   isCombinedMaghribIsha,
+  type FardPrayerKey,
   type NextPrayer,
   type PrayerSlot,
   type PrayerTimesResponse,
@@ -35,12 +38,14 @@ function isNextRow(nextPrayer: NextPrayer | null, name: string) {
 function PrayerTableRow({
   row,
   nextPrayer,
+  isActive = false,
   notice,
   adhanDisplay,
   iqamaDisplay,
 }: {
   row: PrayerRow;
   nextPrayer: NextPrayer | null;
+  isActive?: boolean;
   notice?: string;
   adhanDisplay?: string;
   iqamaDisplay?: string;
@@ -57,11 +62,17 @@ function PrayerTableRow({
       className={cn(
         "prayer-times-table-row",
         isNext && "prayer-times-table-row-next",
+        isActive && "prayer-times-table-row-active",
         row.muted && "prayer-times-table-row-muted",
       )}
     >
       <TableCell className="prayer-times-table-cell prayer-times-table-cell-name">
         <span>{row.name}</span>
+        {isActive || isNext ? (
+          <span className="prayer-times-table-status">
+            {isActive ? "Now" : "Next"}
+          </span>
+        ) : null}
         {notice && (
           <span className="jumuah-prayer-notice-inline">{notice}</span>
         )}
@@ -93,7 +104,15 @@ export function PrayerTimesDisplay({
   nextPrayer: nextPrayerOverride,
   now = null,
 }: PrayerTimesDisplayProps) {
-  const nextPrayer = nextPrayerOverride ?? schedule.nextPrayer;
+  const nextPrayer =
+    nextPrayerOverride ??
+    (now ? findNextPrayer(schedule, now) : schedule.nextPrayer);
+  const activeFard = now ? getActiveFardPrayer(schedule, now) : null;
+  const isActiveFard = (key: FardPrayerKey) =>
+    activeFard === key ||
+    (key === "isha" &&
+      isCombinedMaghribIsha(schedule) &&
+      activeFard === "maghrib");
   const combinedMaghribIsha = isCombinedMaghribIsha(schedule);
   const afterMaghribLabel =
     schedule.prayers.isha.iqamaDisplay ??
@@ -164,7 +183,11 @@ export function PrayerTimesDisplay({
             </TableRow>
           </TableHeader>
           <TableBody>
-            <PrayerTableRow row={fajrRow} nextPrayer={nextPrayer} />
+            <PrayerTableRow
+              row={fajrRow}
+              nextPrayer={nextPrayer}
+              isActive={isActiveFard("fajr")}
+            />
             {sunriseRow && !hideSunrise ? (
               <PrayerTableRow row={sunriseRow} nextPrayer={nextPrayer} />
             ) : null}
@@ -181,6 +204,7 @@ export function PrayerTimesDisplay({
                 <PrayerTableRow
                   row={dhuhrRow}
                   nextPrayer={nextPrayer}
+                  isActive={isActiveFard("dhuhr")}
                   notice={
                     jumuahNotice.length > 0
                       ? formatJumuahNoticeLine(jumuahNotice)
@@ -195,6 +219,11 @@ export function PrayerTimesDisplay({
                 key={row.key}
                 row={row}
                 nextPrayer={nextPrayer}
+                isActive={
+                  row.key === "asr" || row.key === "maghrib" || row.key === "isha"
+                    ? isActiveFard(row.key)
+                    : false
+                }
                 adhanDisplay={
                   row.key === "isha" && combinedMaghribIsha
                     ? afterMaghribLabel

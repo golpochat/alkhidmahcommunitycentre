@@ -11,6 +11,8 @@ export interface DisplayTodayResponse {
   seasonal: SeasonalFlags;
   weather: WeatherPayload;
   fetchedAt: string;
+  /** Full next-day schedule so the TV can roll over at midnight while offline. */
+  tomorrowSchedule?: PrayerTimesResponse | null;
 }
 
 export interface DisplayLayoutProps {

@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<import("next").MetadataRoute.Si
     "/gallery",
     "/donations",
     "/contact",
-    "/eid",
   ];
 
   const staticEntries = staticRoutes.map((route) => ({

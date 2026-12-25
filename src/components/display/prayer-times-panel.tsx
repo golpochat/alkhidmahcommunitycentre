@@ -20,7 +20,7 @@ import { FOLLOWS_MAGHRIB_LABEL } from "@/lib/prayer-iqama";
 interface PrayerTimesPanelProps {
   schedule: PrayerTimesResponse;
   now?: Date | null;
-  variant?: "default" | "landscape";
+  variant?: "default" | "landscape" | "portrait";
 }
 
 export function PrayerTimesPanel({
@@ -64,7 +64,7 @@ export function PrayerTimesPanel({
         isActive={activeJumuahIndex !== null}
       />
     );
-  } else if (!schedule.isFriday) {
+  } else {
     dhuhrColumn = (
       <PrayerCard
         name="Dhuhr"
@@ -78,72 +78,22 @@ export function PrayerTimesPanel({
     );
   }
 
+  const sectionClass =
+    variant === "landscape"
+      ? "display-prayer-times-panel display-landscape-section"
+      : variant === "portrait"
+        ? "display-prayer-times-panel display-portrait-section"
+        : "display-prayer-times-panel";
+
   const gridClass =
     variant === "landscape"
       ? "display-prayer-times-grid display-prayer-times-grid-landscape"
-      : "display-prayer-times-grid display-prayer-times-grid-default";
-
-  if (variant === "landscape") {
-    return (
-      <section className="display-prayer-times-panel display-landscape-section">
-        <div className={gridClass}>
-          <PrayerCard
-            name="Fajr"
-            adhan={schedule.prayers.fajr.adhan}
-            adhanDisplay={schedule.prayers.fajr.adhanDisplay}
-            iqama={schedule.prayers.fajr.iqama}
-            iqamaDisplay={schedule.prayers.fajr.iqamaDisplay}
-            isNext={isNextFard("fajr")}
-            isActive={isActiveFard("fajr")}
-          />
-
-          {dhuhrColumn}
-
-          <PrayerCard
-            name="Asr"
-            adhan={schedule.prayers.asr.adhan}
-            adhanDisplay={schedule.prayers.asr.adhanDisplay}
-            iqama={schedule.prayers.asr.iqama}
-            iqamaDisplay={schedule.prayers.asr.iqamaDisplay}
-            isNext={isNextFard("asr")}
-            isActive={isActiveFard("asr")}
-          />
-
-          <PrayerCard
-            name="Maghrib"
-            adhan={schedule.prayers.maghrib.adhan}
-            adhanDisplay={schedule.prayers.maghrib.adhanDisplay}
-            iqama={schedule.prayers.maghrib.iqama}
-            iqamaDisplay={schedule.prayers.maghrib.iqamaDisplay}
-            isNext={isNextFard("maghrib")}
-            isActive={isActiveFard("maghrib")}
-          />
-
-          <PrayerCard
-            name="Isha"
-            adhan={schedule.prayers.isha.adhan}
-            adhanDisplay={schedule.prayers.isha.adhanDisplay}
-            iqama={schedule.prayers.isha.iqama}
-            iqamaDisplay={schedule.prayers.isha.iqamaDisplay}
-            iqamaLabel={
-              combinedMaghribIsha
-                ? (schedule.prayers.isha.iqamaDisplay ??
-                  schedule.prayers.isha.adhanDisplay ??
-                  FOLLOWS_MAGHRIB_LABEL)
-                : schedule.prayers.isha.iqamaDisplay === FOLLOWS_MAGHRIB_LABEL
-                  ? FOLLOWS_MAGHRIB_LABEL
-                  : null
-            }
-            isNext={isNextFard("isha")}
-            isActive={isActiveFard("isha")}
-          />
-        </div>
-      </section>
-    );
-  }
+      : variant === "portrait"
+        ? "display-prayer-times-grid display-prayer-times-grid-portrait"
+        : "display-prayer-times-grid display-prayer-times-grid-default";
 
   return (
-    <section className="display-prayer-times-panel">
+    <section className={sectionClass}>
       <div className={gridClass}>
         <PrayerCard
           name="Fajr"
@@ -183,13 +133,19 @@ export function PrayerTimesPanel({
           adhanDisplay={schedule.prayers.isha.adhanDisplay}
           iqama={schedule.prayers.isha.iqama}
           iqamaDisplay={schedule.prayers.isha.iqamaDisplay}
-          combinedNote={combinedMaghribIsha ? "(Combined with Maghrib)" : null}
+          combinedNote={
+            variant !== "landscape" && combinedMaghribIsha
+              ? "(Combined with Maghrib)"
+              : null
+          }
           iqamaLabel={
             combinedMaghribIsha
               ? (schedule.prayers.isha.iqamaDisplay ??
                 schedule.prayers.isha.adhanDisplay ??
                 FOLLOWS_MAGHRIB_LABEL)
-              : null
+              : schedule.prayers.isha.iqamaDisplay === FOLLOWS_MAGHRIB_LABEL
+                ? FOLLOWS_MAGHRIB_LABEL
+                : null
           }
           isNext={isNextFard("isha")}
           isActive={isActiveFard("isha")}

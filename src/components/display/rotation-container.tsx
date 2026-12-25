@@ -8,13 +8,17 @@ import {
   type DisplayBottomSlide,
 } from "@/lib/display-bottom-slides";
 import type { RotationMessage } from "@/lib/rotation-client";
+import {
+  EidDisplayMessageCard,
+  isEidDisplayMessage,
+} from "@/components/display/eid-display-message-card";
 
 interface RotationContainerProps {
   messages: RotationMessage[];
   ayat?: CachedAyah[];
   ayatEnabled?: boolean;
   ayatRotationSpeed?: number;
-  variant?: "default" | "landscape";
+  variant?: "default" | "landscape" | "portrait";
   fillStage?: boolean;
 }
 
@@ -34,7 +38,11 @@ function PortraitAnnouncementSlide({
       className={`display-portrait-info-panel${isPriority ? " display-portrait-info-panel-emergency" : ""}`}
     >
       <p className="display-portrait-panel-title">{title}</p>
-      <p className="display-portrait-panel-body">{body}</p>
+      <p
+        className={`display-portrait-panel-body${body.includes("\n") ? " display-portrait-panel-body-multiline" : ""}`}
+      >
+        {body}
+      </p>
     </article>
   );
 }
@@ -50,10 +58,14 @@ function LandscapeAnnouncementSlide({
 }) {
   return (
     <article
-      className={`display-landscape-announcement-block${isPriority ? " display-landscape-announcement-priority" : ""}`}
+      className={`display-landscape-announcement-block${isPriority ? " display-landscape-announcement-priority" : ""}${body.includes("\n") ? " display-landscape-announcement-block-multiline" : ""}`}
     >
       <p className="display-landscape-announcement-title">{title}</p>
-      <p className="display-landscape-announcement-message">{body}</p>
+      <p
+        className={`display-landscape-announcement-message${body.includes("\n") ? " display-landscape-announcement-message-multiline" : ""}`}
+      >
+        {body}
+      </p>
     </article>
   );
 }
@@ -102,9 +114,22 @@ function LandscapeAyatSlide({
   );
 }
 
-function renderSlide(slide: DisplayBottomSlide, variant: "default" | "landscape") {
+function renderSlide(
+  slide: DisplayBottomSlide,
+  useStageSlides: boolean,
+) {
   if (slide.kind === "announcement") {
-    return variant === "landscape" ? (
+    if (isEidDisplayMessage(slide.id)) {
+      return (
+        <EidDisplayMessageCard
+          id={slide.id}
+          title={slide.title}
+          body={slide.body}
+        />
+      );
+    }
+
+    return useStageSlides ? (
       <LandscapeAnnouncementSlide
         title={slide.title}
         body={slide.body}
@@ -119,7 +144,7 @@ function renderSlide(slide: DisplayBottomSlide, variant: "default" | "landscape"
     );
   }
 
-  return variant === "landscape" ? (
+  return useStageSlides ? (
     <LandscapeAyatSlide
       arabic={slide.arabic}
       english={slide.english}
@@ -197,9 +222,9 @@ export function RotationContainer({
   }
 
   const activeSlide = slides[currentIndex % slides.length];
-  const isLandscape = variant === "landscape";
-  const sectionClass = isLandscape
-    ? `display-rotating-panels display-rotating-panels-landscape${fillStage ? " display-rotating-panels-stage" : ""}`
+  const useStageSlides = variant === "landscape" || variant === "portrait";
+  const sectionClass = useStageSlides
+    ? `display-rotating-panels display-rotating-panels-landscape${variant === "portrait" ? " display-rotating-panels-portrait" : ""}${fillStage ? " display-rotating-panels-stage" : ""}`
     : "display-portrait-info-section display-rotating-panels";
 
   const dots =
@@ -217,14 +242,14 @@ export function RotationContainer({
 
   return (
     <section className={sectionClass} aria-label="Rotating display content">
-      {isLandscape && !fillStage ? dots : null}
+      {useStageSlides && !fillStage ? dots : null}
       <div
         className={`display-rotating-panels-inner${visible ? " display-rotating-panels-visible" : " display-rotating-panels-hidden"}`}
       >
-        {renderSlide(activeSlide, variant)}
+        {renderSlide(activeSlide, useStageSlides)}
       </div>
-      {isLandscape && fillStage ? dots : null}
-      {!isLandscape ? dots : null}
+      {useStageSlides && fillStage ? dots : null}
+      {!useStageSlides ? dots : null}
     </section>
   );
 }

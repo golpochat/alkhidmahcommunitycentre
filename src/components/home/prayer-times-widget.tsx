@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrayerTimesDisplay } from "@/components/prayer-times/prayer-times-display";
 import {
@@ -10,6 +9,7 @@ import {
   PrayerTimesCountdownFooter,
 } from "@/components/prayer-times/prayer-times-live-status";
 import { SITE_NAME } from "@/lib/constants";
+import { useLiveNow } from "@/hooks/useLiveNow";
 import type { PrayerTimesResponse } from "@/lib/prayer-times-client";
 import { withJumuahTablePreview } from "@/lib/prayer-times-client";
 
@@ -21,6 +21,7 @@ export function PrayerTimesWidget() {
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
   const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const now = useLiveNow();
 
   const fetchPrayerTimes = useCallback(async () => {
     try {
@@ -77,13 +78,6 @@ export function PrayerTimesWidget() {
   return (
     <section id="prayer-times" className="section-padding bg-secondary/50">
       <div className="section-container">
-        <div className="mb-10 text-center">
-          <Badge variant="outline" className="mb-4 border-gold text-gold">
-            Live Prayer Times
-          </Badge>
-          <h2 className="heading-section mb-3">Today&apos;s Salah Times</h2>
-        </div>
-
         <Card className="mx-auto max-w-4xl border-gold/20 shadow-gold">
           <CardHeader className="pb-0 text-center">
             <CardTitle className="font-heading text-xl md:text-2xl">
@@ -117,8 +111,9 @@ export function PrayerTimesWidget() {
                 <PrayerTimesClockHeader
                   englishDate={displaySchedule.englishDate}
                   hijriDate={displaySchedule.hijriDate}
+                  schedule={displaySchedule}
                 />
-                <PrayerTimesDisplay schedule={displaySchedule} />
+                <PrayerTimesDisplay schedule={displaySchedule} now={now} />
                 <PrayerTimesCountdownFooter schedule={displaySchedule} />
               </>
             )}

@@ -18,8 +18,14 @@ interface JumuahCardProps {
 export function JumuahCard({ slots, isNext, isActive }: JumuahCardProps) {
   return (
     <article
-      className={`display-prayer-card display-jumuah-card${isNext ? " display-prayer-card-next" : ""}${isActive ? " display-prayer-card-active" : ""}`}
+      className={`display-prayer-card display-jumuah-card${slots.length >= 3 ? " display-jumuah-card-compact" : ""}${isNext ? " display-prayer-card-next" : ""}${isActive ? " display-prayer-card-active" : ""}`}
+      data-slot-count={slots.length}
     >
+      {isActive || isNext ? (
+        <span className="display-prayer-card-status">
+          {isActive ? "Now" : "Next"}
+        </span>
+      ) : null}
       <h3 className="display-jumuah-card-heading">Jumu&apos;ah Prayers</h3>
       <ul className="display-jumuah-card-list">
         {slots.map((slot) => (

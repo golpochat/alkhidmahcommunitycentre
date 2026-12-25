@@ -24,22 +24,27 @@ export function PrayerCard({
   isNext,
 }: PrayerCardProps) {
   const iqamaTime = iqamaDisplay ?? iqama;
-  const showIqamah = Boolean(iqamaLabel || iqamaTime);
+  const showIqama = Boolean(iqamaLabel || iqamaTime);
   const adhanLabel = adhanDisplay?.trim() || formatPrayerTime24h(adhan);
 
   return (
     <article
       className={`display-prayer-card${isNext ? " display-prayer-card-next" : ""}${isActive ? " display-prayer-card-active" : ""}`}
     >
+      {isActive || isNext ? (
+        <span className="display-prayer-card-status">
+          {isActive ? "Now" : "Next"}
+        </span>
+      ) : null}
       <h3 className="display-prayer-card-name">{name}</h3>
       <div className="display-prayer-card-times">
         <div className="display-prayer-card-time-block">
           <span className="display-prayer-card-time-label">Adhan</span>
           <span className="display-prayer-card-time-value">{adhanLabel}</span>
         </div>
-        {showIqamah && (
+        {showIqama && (
           <div className="display-prayer-card-time-block">
-            <span className="display-prayer-card-time-label">Iqamah</span>
+            <span className="display-prayer-card-time-label">Iqama</span>
             <span
               className={`display-prayer-card-time-value display-prayer-card-iqama${iqamaLabel ? " display-prayer-card-iqama-label" : ""}`}
             >
