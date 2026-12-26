@@ -76,7 +76,10 @@ export function SuperAdminSidebar({ siteName }: { siteName: string }) {
           <p className="text-xs text-muted-foreground">{siteName}</p>
         </div>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger className="inline-flex size-9 items-center justify-center rounded-lg border border-gold text-gold transition-colors hover:bg-gold/10">
+          <SheetTrigger
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-gold text-gold transition-colors hover:bg-gold/10"
+            aria-label="Open super admin menu"
+          >
             <Menu className="h-5 w-5" />
           </SheetTrigger>
           <SheetContent side="left" className="flex w-72 flex-col p-0">

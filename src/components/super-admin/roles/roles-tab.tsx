@@ -64,7 +64,7 @@ export function RolesTab({
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="w-28 text-right">Actions</TableHead>
+                <TableHead className="admin-table-col-actions w-28 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -90,7 +90,7 @@ export function RolesTab({
                         aria-label={`${role.name} ${role.isActive ? "active" : "inactive"}`}
                       />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <IconActionButton
                           label="Assign permissions"

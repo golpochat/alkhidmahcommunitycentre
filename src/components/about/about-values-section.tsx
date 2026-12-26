@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { ABOUT_VALUE_ICON_MAP } from "@/lib/about-value-icons";
 import type { AboutValue } from "@/lib/about-content-types";
@@ -18,7 +19,19 @@ export function AboutValuesSection({ values }: AboutValuesSectionProps) {
             return (
               <Card key={value.id} className="card-mosque text-center">
                 <CardContent className="pt-6">
-                  <Icon className="mx-auto mb-4 h-10 w-10 text-gold" />
+                  <div className="about-value-icon-box">
+                    {value.logoUrl ? (
+                      <Image
+                        src={value.logoUrl}
+                        alt=""
+                        fill
+                        className="about-value-logo"
+                        sizes="64px"
+                      />
+                    ) : (
+                      <Icon className="about-value-fallback-icon" />
+                    )}
+                  </div>
                   <h3 className="mb-2 font-heading text-lg font-semibold">
                     {value.title}
                   </h3>

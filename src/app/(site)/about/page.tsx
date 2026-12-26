@@ -3,8 +3,8 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHero } from "@/components/layout/page-hero";
 import { AboutValuesSection } from "@/components/about/about-values-section";
-import { AboutCommitteeSection } from "@/components/about/about-committee-section";
-import { getAboutPageContent, getPublishedCommitteeMembers } from "@/lib/about-content";
+import { getAboutPageContent } from "@/lib/about-content";
+import { ESTABLISHED_DATE } from "@/lib/constants";
 import { getSiteBranding } from "@/lib/site-branding";
 import { IMAGES } from "@/lib/images";
 import { createPageMetadata } from "@/lib/metadata";
@@ -13,7 +13,7 @@ export async function generateMetadata() {
   const branding = await getSiteBranding();
   return createPageMetadata(
     "About Us",
-    `Learn about ${branding.siteName}'s mission, history, and committee serving the Muslim community of Clondalkin.`,
+    `Learn about ${branding.siteName}'s mission and history serving the Muslim community of Clondalkin.`,
   );
 }
 
@@ -23,14 +23,12 @@ export default async function AboutPage() {
     getSiteBranding(),
   ]);
 
-  const publishedCommittee = getPublishedCommitteeMembers(content.committee);
-
   return (
     <>
       <PageHero
         badge="About Us"
         title={`About ${branding.siteName}`}
-        description={`${branding.siteName} has been a cornerstone of the Muslim community in Clondalkin since 2010, providing a spiritual home for worship, learning, and charitable service.`}
+        description={`${branding.siteName} has been a cornerstone of the Muslim community in Clondalkin since ${ESTABLISHED_DATE}, providing a spiritual home for worship, learning, and charitable service.`}
         image={IMAGES.heroes.about}
         imageAlt={`${branding.siteName} masjid`}
       />
@@ -68,9 +66,9 @@ export default async function AboutPage() {
           <h2 className="heading-section mb-6">Our History</h2>
           <div className="max-w-3xl space-y-4 text-muted-foreground">
             <p>
-              Founded in 2010 by a group of dedicated community members, Al
-              Khidmah Mosque began as a small prayer space serving a handful of
-              families in Clondalkin. Through the generosity of donors and
+              Established on {ESTABLISHED_DATE} by a group of dedicated community
+              members, Al Khidmah began as a small prayer space serving a handful
+              of families in Clondalkin. Through the generosity of donors and
               volunteers, we expanded into a full community centre.
             </p>
             <p>
@@ -81,19 +79,24 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <Card className="mt-8 max-w-md border-gold/30 bg-gold/5">
+          <Card className="mt-8 max-w-lg border-gold/30 bg-gold/5">
             <CardContent className="flex items-center gap-4 p-6">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gold">
                 <Award className="h-8 w-8 text-mosque-black" />
               </div>
               <div>
                 <p className="font-heading text-lg font-semibold">
-                  Verified Charity
+                  Registered Charity
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Registered Charity Number: {branding.charityNumber}
+                  Registered charity number: {branding.charityNumber}
                 </p>
-                <p className="text-xs text-gold">Revenue Commissioners Approved</p>
+                {branding.companyNumber ? (
+                  <p className="text-sm text-muted-foreground">
+                    Company registration number: {branding.companyNumber}
+                  </p>
+                ) : null}
+                <p className="text-xs text-gold">Established {ESTABLISHED_DATE}</p>
               </div>
             </CardContent>
           </Card>
@@ -101,9 +104,6 @@ export default async function AboutPage() {
       </section>
 
       {content.valuesVisible ? <AboutValuesSection values={content.values} /> : null}
-      {content.committeeVisible && publishedCommittee.length > 0 ? (
-        <AboutCommitteeSection committee={publishedCommittee} />
-      ) : null}
     </>
   );
 }

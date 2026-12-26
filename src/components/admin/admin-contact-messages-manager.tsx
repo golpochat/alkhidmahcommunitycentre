@@ -133,7 +133,7 @@ export function AdminContactMessagesManager() {
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-semibold">Contact Messages</h1>
+          <h1 className="sr-only">Contact Messages</h1>
           <p className="mt-2 text-muted-foreground">
             Read inbound contact form messages, mark them handled, and export records.
           </p>
@@ -183,14 +183,15 @@ export function AdminContactMessagesManager() {
               No contact messages found for this filter.
             </p>
           ) : (
+            <div className="admin-table-wrap">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>From</TableHead>
                   <TableHead>Subject</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Received</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="admin-table-col-hide-md">Received</TableHead>
+                  <TableHead className="admin-table-col-actions text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -202,7 +203,7 @@ export function AdminContactMessagesManager() {
                         {message.email}
                       </div>
                     </TableCell>
-                    <TableCell>{message.subject}</TableCell>
+                    <TableCell className="admin-table-title-cell">{message.subject}</TableCell>
                     <TableCell>
                       <span
                         className={
@@ -214,10 +215,10 @@ export function AdminContactMessagesManager() {
                         {message.status === "handled" ? "Handled" : "Pending"}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="admin-table-col-hide-md text-sm text-muted-foreground">
                       {format(parseISO(message.createdAt), "d MMM yyyy, HH:mm")}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-2">
                         <Button
                           type="button"
@@ -261,6 +262,7 @@ export function AdminContactMessagesManager() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

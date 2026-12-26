@@ -19,6 +19,7 @@ const DEFAULT_VALUES: AboutValue[] = [
   {
     id: "value-education",
     icon: "book",
+    logoUrl: "",
     title: "Education",
     description:
       "Providing Quran and Islamic education for children and adults of all backgrounds.",
@@ -26,6 +27,7 @@ const DEFAULT_VALUES: AboutValue[] = [
   {
     id: "value-charity",
     icon: "heart",
+    logoUrl: "",
     title: "Charity",
     description:
       "Supporting the needy through zakah, sadaqah, and community welfare programmes.",
@@ -33,6 +35,7 @@ const DEFAULT_VALUES: AboutValue[] = [
   {
     id: "value-community",
     icon: "users",
+    logoUrl: "",
     title: "Community",
     description:
       "Building a welcoming space for worship, fellowship, and cultural connection.",
@@ -40,6 +43,7 @@ const DEFAULT_VALUES: AboutValue[] = [
   {
     id: "value-excellence",
     icon: "award",
+    logoUrl: "",
     title: "Excellence",
     description:
       "Upholding the highest standards as a registered and verified charity.",
@@ -72,12 +76,17 @@ function normalizeValueIcon(icon: unknown): AboutValueIconKey {
   return "book";
 }
 
+function normalizeLogoUrl(logoUrl: unknown) {
+  return typeof logoUrl === "string" ? logoUrl.trim() : "";
+}
+
 function normalizeValues(values: AboutValue[]): AboutValue[] {
   return values
     .filter((item) => item.title?.trim() && item.description?.trim())
     .map((item, index) => ({
       id: item.id?.trim() || `value-${index + 1}`,
       icon: normalizeValueIcon(item.icon),
+      logoUrl: normalizeLogoUrl(item.logoUrl),
       title: item.title.trim(),
       description: item.description.trim(),
     }));
@@ -94,12 +103,6 @@ function normalizeCommittee(members: CommitteeMember[]): CommitteeMember[] {
       imageUrl: item.imageUrl?.trim() ?? "",
       published: item.published !== false,
     }));
-}
-
-export function getPublishedCommitteeMembers(
-  members: CommitteeMember[],
-): CommitteeMember[] {
-  return members.filter((member) => member.published);
 }
 
 export const getAboutPageContent = cache(async (): Promise<AboutPageContent> => {

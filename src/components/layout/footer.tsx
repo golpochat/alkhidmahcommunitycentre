@@ -107,10 +107,15 @@ export async function Footer({ logoPath }: { logoPath?: string }) {
               </div>
             ) : null}
           </div>
-          {site.charityNumber && (
-            <p className="footer-legal-charity">
-              Registered charity: {site.charityNumber}
-            </p>
+          {(site.charityNumber || site.companyNumber) && (
+            <div className="footer-legal-charity">
+              {site.charityNumber ? (
+                <p>Registered charity: {site.charityNumber}</p>
+              ) : null}
+              {site.companyNumber ? (
+                <p>Company registration: {site.companyNumber}</p>
+              ) : null}
+            </div>
           )}
         </div>
       </div>

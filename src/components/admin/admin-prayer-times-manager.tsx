@@ -674,7 +674,7 @@ export function AdminPrayerTimesManager() {
                         <TableHead className="prayer-times-table-head-cell">
                           Prayer
                         </TableHead>
-                        <TableHead className="prayer-times-table-head-cell">
+                        <TableHead className="prayer-times-table-head-cell admin-prayer-times-adhan-api-head">
                           Adhan (API)
                         </TableHead>
                         <TableHead className="prayer-times-table-head-cell">

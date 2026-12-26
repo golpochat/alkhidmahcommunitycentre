@@ -49,6 +49,7 @@ export default async function SuperAdminDashboardPage() {
 
   return (
     <div>
+      <h1 className="sr-only">Dashboard</h1>
       <p className="mb-8 text-muted-foreground">
         Level 1 control centre. Manage staff accounts, roles, and site-wide settings from here.
       </p>

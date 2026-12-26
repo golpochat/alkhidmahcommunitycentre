@@ -62,6 +62,7 @@ export function formatExportTransactionId(
 
 export function buildStatementFooterPrimaryLine(input: {
   charityNumber: string;
+  companyNumber?: string;
   siteName: string;
   address: string;
   phone: string;
@@ -70,12 +71,17 @@ export function buildStatementFooterPrimaryLine(input: {
 }) {
   return [
     `Registered charity number: ${input.charityNumber}`,
+    input.companyNumber
+      ? `Company registration number: ${input.companyNumber}`
+      : null,
     input.siteName,
     input.address,
     `Tel: ${input.phone}`,
     `Email: ${input.email}`,
     input.website,
-  ].join(" · ");
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(" · ");
 }
 
 export function buildStatementFooterPageLine(pageNumber: number, totalPages: number) {

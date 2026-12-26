@@ -191,8 +191,8 @@
 
   .header-logo img,
   .header-logo-image {
-    height: 64px;
-    min-height: 64px;
+    height: 72px;
+    min-height: 72px;
     width: auto;
     max-height: none;
     object-fit: contain;
@@ -201,16 +201,16 @@
   @media (max-width: 767px) {
     .header-logo img,
     .header-logo-image {
-      height: 56px;
-      min-height: 56px;
+      height: 60px;
+      min-height: 60px;
     }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
     .header-logo img,
     .header-logo-image {
-      height: 48px;
-      min-height: 48px;
+      height: 52px;
+      min-height: 52px;
     }
   }
 
@@ -223,11 +223,11 @@
   }
 
   .footer-link-list {
-    @apply space-y-1.5;
+    @apply space-y-0.5;
   }
 
   .footer-link {
-    @apply text-sm text-neutral-400 transition-colors hover:text-gold;
+    @apply inline-flex min-h-8 items-center py-1 text-sm text-neutral-400 transition-colors hover:text-gold;
   }
 
   .footer-contact-list {
@@ -264,7 +264,7 @@
   }
 
   .footer-legal-links {
-    @apply flex flex-wrap gap-x-4 gap-y-1;
+    @apply flex flex-wrap gap-x-4 gap-y-0;
   }
 
   .cookie-notice {
@@ -289,6 +289,18 @@
 
   .avatar-islamic {
     @apply border-2 border-gold/40 bg-gold/10 text-gold;
+  }
+
+  .about-value-icon-box {
+    @apply relative mx-auto mb-4 flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border border-gold/30 bg-gold/5;
+  }
+
+  .about-value-logo {
+    @apply object-contain p-1.5;
+  }
+
+  .about-value-fallback-icon {
+    @apply h-10 w-10 text-gold;
   }
 
   .social-icon-link {
@@ -650,7 +662,7 @@
   }
 
   .admin-publish-status-table {
-    @apply w-full min-w-[32rem] text-sm;
+    @apply w-full min-w-0 text-sm md:min-w-[32rem];
   }
 
   .admin-publish-status-table th {
@@ -662,7 +674,7 @@
   }
 
   .admin-publish-status-link {
-    @apply text-sm font-medium text-gold hover:underline;
+    @apply inline-flex min-h-8 items-center text-sm font-medium text-gold hover:underline;
   }
 
   .prayer-times-table-wrap {
@@ -984,11 +996,35 @@
   }
 
   .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
-    @apply min-w-[58rem];
+    @apply min-w-0;
   }
 
   .admin-prayer-times-table-wrap .admin-prayer-times-table--slots {
-    @apply min-w-[36rem];
+    @apply min-w-[28rem];
+  }
+
+  @media (min-width: 768px) {
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
+      min-width: 40rem;
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--slots {
+      min-width: 36rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
+      min-width: 52rem;
+    }
+  }
+
+  @media (max-width: 1279px) {
+    .admin-prayer-times-col-adhan-api,
+    .admin-prayer-times-adhan-api-cell,
+    .admin-prayer-times-adhan-api-head {
+      display: none;
+    }
   }
 
   .admin-prayer-times-table--slots .admin-prayer-times-col-label {
@@ -1234,7 +1270,7 @@
   }
 
   .ramadan-header-logo {
-    @apply h-10 w-auto max-w-[220px] object-contain;
+    @apply h-16 w-auto max-w-[220px] object-contain;
   }
 
   .ramadan-header-contact {
@@ -1558,7 +1594,15 @@
   .roles-table-wrap [data-slot="table-container"],
   .users-table-wrap [data-slot="table-container"],
   .email-settings-table-wrap [data-slot="table-container"] {
-    overflow-x: clip;
+    overflow-x: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .roles-table-wrap [data-slot="table-container"],
+    .users-table-wrap [data-slot="table-container"],
+    .email-settings-table-wrap [data-slot="table-container"] {
+      overflow-x: clip;
+    }
   }
 
   .email-settings-default-badge {
@@ -3478,7 +3522,13 @@
   }
 
   .admin-table-wrap [data-slot="table"] {
-    min-width: 36rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .admin-table-wrap [data-slot="table"] {
+      min-width: 36rem;
+    }
   }
 
   .admin-table-wrap [data-slot="table-head"] {
@@ -3718,7 +3768,13 @@
   }
 
   .admin-messages-table-wrap [data-slot="table"] {
-    min-width: 40rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .admin-messages-table-wrap [data-slot="table"] {
+      min-width: 40rem;
+    }
   }
 
   .admin-messages-table-wrap [data-slot="table-head"] {
@@ -4163,5 +4219,111 @@
 
   .display-prayer-screen {
     filter: brightness(var(--display-brightness, 1));
+  }
+
+  .admin-table-status-label {
+    @apply text-sm;
+  }
+
+  .admin-dashboard-content [data-slot="table-cell"] {
+    white-space: normal;
+  }
+
+  .admin-dashboard-content .admin-table-wrap,
+  .admin-dashboard-content .admin-messages-table-wrap,
+  .admin-dashboard-content .admin-prayer-times-table-wrap,
+  .admin-dashboard-content .users-table-wrap,
+  .admin-dashboard-content .roles-table-wrap {
+    @apply min-w-0;
+  }
+
+  @media (max-width: 767px) {
+    .admin-table-status-label {
+      display: none;
+    }
+
+    .admin-dashboard-content [data-slot="table-head"],
+    .admin-dashboard-content [data-slot="table-cell"] {
+      @apply px-2 py-2;
+    }
+
+    .admin-dashboard-content .admin-table-col-actions,
+    .admin-dashboard-content [data-slot="table"] td:last-child:not([colspan]) {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      background-color: var(--background);
+      box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.28);
+    }
+
+    .admin-dashboard-content .admin-table-col-hide-md:last-child,
+    .admin-dashboard-content .admin-table-col-hide-lg:last-child {
+      position: static;
+      box-shadow: none;
+    }
+
+    .admin-table-wrap table th:first-child,
+    .admin-table-wrap table td:first-child,
+    .admin-prayer-times-table-wrap table th:first-child,
+    .admin-prayer-times-table-wrap table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background-color: var(--background);
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
+      min-width: 0;
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily th,
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily td {
+      @apply px-1;
+      white-space: normal;
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily [data-slot="select-trigger"],
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily [data-slot="input"] {
+      min-width: 0;
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily td:last-child,
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily th:last-child {
+      position: static;
+      box-shadow: none;
+    }
+
+    .admin-prayer-times-adhan-adjust-cell,
+    .admin-prayer-times-iqama-cell {
+      overflow: visible;
+    }
+
+    .admin-adhan-field,
+    .admin-iqama-field {
+      @apply flex-col items-stretch;
+    }
+
+    .admin-adhan-field [data-slot="select-trigger"].admin-adhan-field-mode,
+    .admin-iqama-field [data-slot="select-trigger"].admin-iqama-field-mode,
+    .admin-adhan-field [data-slot="input"],
+    .admin-iqama-field [data-slot="input"],
+    .admin-adhan-field [data-slot="input"].admin-adhan-field-offset,
+    .admin-adhan-field [data-slot="input"].admin-adhan-field-fixed-time,
+    .admin-iqama-field [data-slot="input"].admin-iqama-field-value {
+      width: 100%;
+      max-width: none;
+    }
+
+    .admin-publish-status-table th,
+    .admin-publish-status-table td {
+      @apply px-2 py-2;
+    }
+
+    .admin-publish-status-table th:nth-child(3),
+    .admin-publish-status-table td:nth-child(3) {
+      display: none;
+    }
   }
 }

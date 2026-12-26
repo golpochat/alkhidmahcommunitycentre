@@ -5,7 +5,7 @@ import {
   formatRamadanArabicSubtitle,
   formatRamadanTimetableTitle,
 } from "@/lib/ramadan-format";
-import { CONTACT, LOGO_PATH, SITE_URL } from "@/lib/constants";
+import { CONTACT, LOGO_PATH, SITE_URL, withBrandAssetVersion } from "@/lib/constants";
 
 interface RamadanHeaderProps {
   year: number;
@@ -24,10 +24,10 @@ export function RamadanHeader({
     <header className="ramadan-header">
       <div className="ramadan-header-logo-wrap">
         <Image
-          src={logoUrl}
+          src={withBrandAssetVersion(logoUrl)}
           alt="Al Khidmah logo"
-          width={40}
-          height={40}
+          width={96}
+          height={64}
           className="ramadan-header-logo"
         />
       </div>

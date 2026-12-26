@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { DisplayLandscapeDates } from "@/components/display/display-landscape-dates";
 import { DisplayLiveTime } from "@/components/display/display-clock";
-import { LOGO_PATH, SITE_NAME } from "@/lib/constants";
+import { LOGO_PATH, SITE_NAME, withBrandAssetVersion } from "@/lib/constants";
 import type { PrayerTimesResponse } from "@/lib/prayer-times-client";
 
 interface DisplayTopBarProps {
@@ -35,7 +35,11 @@ export function DisplayTopBar({
     return (
       <header className={topBarClass}>
         <div className={logoBlockClass}>
-          <img src={LOGO_PATH} alt="Al Khidmah Logo" className={logoClass} />
+          <img
+            src={withBrandAssetVersion(LOGO_PATH)}
+            alt="Al Khidmah Logo"
+            className={logoClass}
+          />
         </div>
         <DisplayLiveTime className="display-top-bar-clock-center" />
         <DisplayLandscapeDates schedule={schedule} now={now} />
@@ -47,7 +51,7 @@ export function DisplayTopBar({
     <header className="display-top-bar">
       <div className="display-logo-block">
         <Image
-          src={LOGO_PATH}
+          src={withBrandAssetVersion(LOGO_PATH)}
           alt=""
           width={56}
           height={56}

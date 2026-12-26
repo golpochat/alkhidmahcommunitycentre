@@ -211,15 +211,15 @@ export function AdminGalleryManager() {
         )}
       </div>
 
-      <div className="rounded-lg border border-border">
+      <div className="admin-table-wrap">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Album Name</TableHead>
-              <TableHead>Photos</TableHead>
-              <TableHead>Created</TableHead>
+              <TableHead className="admin-table-col-hide-md">Photos</TableHead>
+              <TableHead className="admin-table-col-hide-md">Created</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-40 text-right">Actions</TableHead>
+              <TableHead className="admin-table-col-actions w-40 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -235,7 +235,7 @@ export function AdminGalleryManager() {
 
                 return (
                   <TableRow key={album.id}>
-                    <TableCell>
+                    <TableCell className="admin-table-title-cell">
                       <Link
                         href={`/admin/gallery/${album.id}`}
                         className="font-medium transition-colors hover:text-gold"
@@ -243,8 +243,8 @@ export function AdminGalleryManager() {
                         {album.name}
                       </Link>
                     </TableCell>
-                    <TableCell>{album.photoCount}</TableCell>
-                    <TableCell>
+                    <TableCell className="admin-table-col-hide-md">{album.photoCount}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">
                       {format(parseISO(album.createdAt), "d MMM yyyy")}
                     </TableCell>
                     <TableCell>
@@ -262,8 +262,8 @@ export function AdminGalleryManager() {
                           <span
                             className={
                               published
-                                ? "text-sm text-emerald"
-                                : "text-sm text-muted-foreground"
+                                ? "admin-table-status-label text-emerald"
+                                : "admin-table-status-label text-muted-foreground"
                             }
                           >
                             {published ? "Published" : "Unpublished"}
@@ -273,15 +273,15 @@ export function AdminGalleryManager() {
                         <span
                           className={
                             published
-                              ? "text-sm text-emerald"
-                              : "text-sm text-muted-foreground"
+                              ? "admin-table-status-label text-emerald"
+                              : "admin-table-status-label text-muted-foreground"
                           }
                         >
                           {published ? "Published" : "Unpublished"}
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                     <div className="flex items-center justify-end gap-1">
                       <ButtonLink
                         href={`/admin/gallery/${album.id}`}

@@ -221,10 +221,10 @@ export function PaymentSettingsTab() {
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Details</TableHead>
-                <TableHead>Currency</TableHead>
+                <TableHead className="admin-table-col-hide-md">Details</TableHead>
+                <TableHead className="admin-table-col-hide-lg">Currency</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="w-32 text-right">Actions</TableHead>
+                <TableHead className="admin-table-col-actions w-32 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -242,10 +242,10 @@ export function PaymentSettingsTab() {
                   <TableRow key={gateway.id}>
                     <TableCell className="font-medium">{gateway.name}</TableCell>
                     <TableCell>{paymentGatewayTypeLabel(gateway.type)}</TableCell>
-                    <TableCell className="max-w-[200px] truncate">
+                    <TableCell className="admin-table-col-hide-md max-w-[200px] truncate">
                       {gatewaySummary(gateway)}
                     </TableCell>
-                    <TableCell>{gateway.currency}</TableCell>
+                    <TableCell className="admin-table-col-hide-lg">{gateway.currency}</TableCell>
                     <TableCell>
                       <Switch
                         checked={gateway.isEnabled}
@@ -256,7 +256,7 @@ export function PaymentSettingsTab() {
                         aria-label={`${gateway.name} enabled`}
                       />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <IconActionButton
                           label="View gateway"

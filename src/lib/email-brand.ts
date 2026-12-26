@@ -1,4 +1,9 @@
-import { LOGO_PATH, SITE_NAME, SITE_URL } from "@/lib/constants";
+import {
+  LOGO_PATH,
+  SITE_NAME,
+  SITE_URL,
+  withBrandAssetVersion,
+} from "@/lib/constants";
 
 /** Al Khidmah email palette — mirrors `globals.css` tokens. */
 export const EMAIL_BRAND = {
@@ -18,7 +23,7 @@ export const EMAIL_BRAND = {
 
 export function getEmailLogoUrl(website?: string, logoPath?: string) {
   const base = (website || SITE_URL).replace(/\/$/, "");
-  const path = logoPath || LOGO_PATH;
+  const path = withBrandAssetVersion(logoPath || LOGO_PATH);
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 

@@ -198,13 +198,13 @@ export function AdminDonationCategoriesTab() {
         </Button>
       </div>
 
-      <div className="rounded-lg border border-border">
+      <div className="admin-table-wrap">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-20 text-right">Actions</TableHead>
+              <TableHead className="admin-table-col-actions w-20 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -235,15 +235,15 @@ export function AdminDonationCategoriesTab() {
                         <span
                           className={
                             published
-                              ? "text-sm text-emerald"
-                              : "text-sm text-muted-foreground"
+                              ? "admin-table-status-label text-emerald"
+                              : "admin-table-status-label text-muted-foreground"
                           }
                         >
                           {published ? "Published" : "Unpublished"}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <Button
                           type="button"

@@ -112,7 +112,7 @@ export function PermissionsTab({
                           <TableRow>
                             <TableHead>Permission name</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead className="w-28 text-right">Actions</TableHead>
+                            <TableHead className="admin-table-col-actions w-28 text-right">Actions</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -134,7 +134,7 @@ export function PermissionsTab({
                                   aria-label={`${permission.name} ${permission.isActive ? "active" : "inactive"}`}
                                 />
                               </TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className="admin-table-col-actions text-right">
                                 <div className="flex justify-end gap-1">
                                   <IconActionButton
                                     label="View permission"

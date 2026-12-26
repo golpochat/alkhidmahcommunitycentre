@@ -34,7 +34,8 @@
     "db:fix-pooler": "node scripts/fix-neon-pooler-env.mjs",
     "images:setup": "node scripts/setup-local-images.mjs",
     "images:refresh": "node scripts/setup-local-images.mjs --force",
-    "favicon:generate": "node scripts/generate-favicon.mjs"
+    "logo:generate": "node scripts/generate-logo.mjs",
+    "favicon:generate": "node scripts/generate-logo.mjs && node scripts/generate-favicon.mjs"
   },
   "prisma": {
     "seed": "dotenv -e .env.local -- npx tsx prisma/seed.ts"

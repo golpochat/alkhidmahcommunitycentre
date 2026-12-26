@@ -14,7 +14,7 @@ export default async function SuperAdminInvitationsPage() {
 
   return (
     <div>
-      <h1 className="admin-page-title">Staff invitations</h1>
+      <h1 className="sr-only">Staff invitations</h1>
       <StaffInvitationsManager />
     </div>
   );

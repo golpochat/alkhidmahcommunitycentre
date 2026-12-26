@@ -7,11 +7,20 @@ param(
 
 $escapedMarker = [regex]::Escape($ProjectMarker)
 
+function Test-IsProtectedNodeProcess([string]$commandLine) {
+    if ($commandLine -match '(?i)next[\\/]+dist') { return $true }
+    if ($commandLine -match '(?i)next(\.cmd|\.js)?"?\s+(dev|start)\b') { return $true }
+    if ($commandLine -match '(?i)start-server\.js') { return $true }
+    if ($commandLine -match '(?i)cursor-agent-host|\\cursor\\resources\\') { return $true }
+    return $false
+}
+
 $pids = @(
     Get-CimInstance Win32_Process -Filter "name = 'node.exe'" |
         ForEach-Object {
             if ($_.ProcessId -eq $SelfPid) { return }
             if ($null -eq $_.CommandLine) { return }
+            if (Test-IsProtectedNodeProcess $_.CommandLine) { return }
             if ($_.CommandLine -match $escapedMarker) { $_.ProcessId }
         }
 )

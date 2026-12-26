@@ -14,7 +14,7 @@ export default async function SuperAdminFlyersPage() {
 
   return (
     <div>
-      <h1 className="admin-page-title">Flyer Generator</h1>
+      <h1 className="sr-only">Flyer Generator</h1>
       <FlyerGeneratorManager />
     </div>
   );

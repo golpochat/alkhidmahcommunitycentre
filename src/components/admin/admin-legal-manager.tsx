@@ -234,7 +234,7 @@ export function AdminLegalManager() {
   return (
     <div className="admin-legal-manager space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-semibold">Legal Policies</h1>
+        <h1 className="sr-only">Legal Policies</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
           Manage privacy, cookie, and terms documents shown on the public site.
           Draft templates include placeholders such as {"{{siteName}}"} and {"{{charityNumber}}"} —

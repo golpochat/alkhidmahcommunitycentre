@@ -7,14 +7,24 @@ export const SITE_URL =
 export const LOGO_PATH = "/logo/logo.png";
 export const LOGO_SVG_PATH = "/logo/logo.svg";
 export const FAVICON_PATH = "/favicon.png";
-export const FAVICON_HREF = "/favicon.png?v=8";
+export const BRAND_ASSET_VERSION = "9";
+export const FAVICON_HREF = `/favicon.png?v=${BRAND_ASSET_VERSION}`;
+
+export function withBrandAssetVersion(assetPath: string) {
+  if (!assetPath || assetPath.includes("?")) return assetPath;
+  return `${assetPath}?v=${BRAND_ASSET_VERSION}`;
+}
+
+export const ESTABLISHED_DATE = "12 June 2014";
+export const COMPANY_NUMBER = "545322";
 
 export const CONTACT = {
-  address: "Unit 4, Monastery Road, Clondalkin, Dublin 22, D22 YX82",
+  address: "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22",
   phone: "+353 1 457 8900",
   email: "info@alkhidmahmosque.ie",
   whatsapp: "+353851234567",
-  charityNumber: "CHY 22345",
+  charityNumber: "RCN 20150334",
+  companyNumber: COMPANY_NUMBER,
 };
 
 export const SOCIAL_LINKS = {

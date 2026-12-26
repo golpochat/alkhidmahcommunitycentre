@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
-import { FAVICON_HREF, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./constants";
+import {
+  FAVICON_HREF,
+  FAVICON_PATH,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  withBrandAssetVersion,
+} from "./constants";
 import type { SiteBranding } from "@/lib/site-branding";
 
 export function buildDefaultMetadata(branding: SiteBranding): Metadata {
   return {
     metadataBase: new URL(branding.siteUrl || SITE_URL),
     icons: {
-      icon: [{ url: branding.faviconPath || FAVICON_HREF, type: "image/png" }],
-      apple: [{ url: "/logo/favicon.png?v=8", type: "image/png" }],
-      shortcut: branding.faviconPath || FAVICON_HREF,
+      icon: [
+        {
+          url: withBrandAssetVersion(branding.faviconPath || FAVICON_PATH),
+          type: "image/png",
+        },
+      ],
+      apple: [{ url: withBrandAssetVersion("/logo/favicon.png"), type: "image/png" }],
+      shortcut: withBrandAssetVersion(branding.faviconPath || FAVICON_PATH),
     },
     alternates: {
       canonical: branding.siteUrl || SITE_URL,
@@ -57,6 +69,7 @@ export const defaultMetadata: Metadata = buildDefaultMetadata({
   logoPath: "/logo/logo.png",
   faviconPath: FAVICON_HREF,
   charityNumber: "",
+  companyNumber: "",
   address: "",
   phone: "",
   email: "",

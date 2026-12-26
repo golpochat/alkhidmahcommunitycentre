@@ -1,7 +1,7 @@
 /** Central mosque contact details for flyers, receipts, and print collateral. */
 export const MOSQUE_INFO = {
   name: "Al Khidmah Mosque",
-  address: "Unit 4, Monastery Road, Clondalkin, Dublin 22",
+  address: "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22",
   phone: "+353 1 457 8900",
   email: "info@alkhidmah.ie",
   website: "https://www.alkhidmah.ie",

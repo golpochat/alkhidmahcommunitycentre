@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LOGO_PATH } from "@/lib/constants";
+import { LOGO_PATH, withBrandAssetVersion } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface SiteLogoProps {
@@ -10,7 +10,7 @@ interface SiteLogoProps {
   logoPath?: string;
 }
 
-const footerSizeClasses = "h-12 w-auto md:h-14";
+const footerSizeClasses = "h-16 w-auto md:h-[4.5rem]";
 
 function isHeaderVariant(variant: SiteLogoProps["variant"]) {
   return variant === "navbar" || variant === "compact";
@@ -26,10 +26,10 @@ export function SiteLogo({
 
   const image = (
     <Image
-      src={logoPath}
+      src={withBrandAssetVersion(logoPath)}
       alt="Al Khidmah Community Centre"
-      width={420}
-      height={150}
+      width={753}
+      height={504}
       className={cn(headerLogo ? "header-logo-image" : footerSizeClasses, className)}
       priority={variant === "navbar"}
     />

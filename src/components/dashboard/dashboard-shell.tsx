@@ -50,7 +50,7 @@ export function DashboardShell({
   return (
     <div className="admin-dashboard-main">
       <header className="admin-dashboard-navbar">
-        <h1 className="admin-dashboard-navbar-title">{pageTitle}</h1>
+        <p className="admin-dashboard-navbar-title">{pageTitle}</p>
 
         <DropdownMenu>
           <DropdownMenuTrigger

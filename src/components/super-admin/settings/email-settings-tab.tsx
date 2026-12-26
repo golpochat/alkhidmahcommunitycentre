@@ -231,11 +231,11 @@ export function EmailSettingsTab() {
             <TableHeader>
               <TableRow>
                 <TableHead>Provider</TableHead>
-                <TableHead>SMTP Host</TableHead>
-                <TableHead>Port</TableHead>
-                <TableHead>From Email</TableHead>
+                <TableHead className="admin-table-col-hide-md">SMTP Host</TableHead>
+                <TableHead className="admin-table-col-hide-lg">Port</TableHead>
+                <TableHead className="admin-table-col-hide-md">From Email</TableHead>
                 <TableHead>Default</TableHead>
-                <TableHead className="w-36 text-right">Actions</TableHead>
+                <TableHead className="admin-table-col-actions w-36 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -252,9 +252,9 @@ export function EmailSettingsTab() {
                 settings.map((setting) => (
                   <TableRow key={setting.id}>
                     <TableCell className="font-medium">{setting.provider}</TableCell>
-                    <TableCell>{setting.smtpHost}</TableCell>
-                    <TableCell>{setting.smtpPort}</TableCell>
-                    <TableCell>{setting.fromEmail}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">{setting.smtpHost}</TableCell>
+                    <TableCell className="admin-table-col-hide-lg">{setting.smtpPort}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">{setting.fromEmail}</TableCell>
                     <TableCell>
                       <Switch
                         checked={setting.isDefault}
@@ -265,7 +265,7 @@ export function EmailSettingsTab() {
                         aria-label={`${setting.provider} default`}
                       />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <IconActionButton
                           label="Send test email"

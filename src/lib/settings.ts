@@ -4,6 +4,7 @@ export const SETTING_KEYS = {
   siteName: "site_name",
   siteUrl: "site_url",
   charityNumber: "charity_number",
+  companyNumber: "company_number",
   contactAddress: "contact_address",
   contactPhone: "contact_phone",
   contactEmail: "contact_email",
@@ -41,9 +42,10 @@ export const SETTING_KEYS = {
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
   [SETTING_KEYS.siteName]: "Al Khidmah Community Centre",
-  [SETTING_KEYS.charityNumber]: "CHY 22345",
+  [SETTING_KEYS.charityNumber]: "RCN 20150334",
+  [SETTING_KEYS.companyNumber]: "545322",
   [SETTING_KEYS.contactAddress]:
-    "Unit 4, Monastery Road, Clondalkin, Dublin 22, D22 YX82",
+    "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22",
   [SETTING_KEYS.contactPhone]: "+353 1 457 8900",
   [SETTING_KEYS.contactEmail]: "info@alkhidmahmosque.ie",
   [SETTING_KEYS.contactWhatsapp]: "+353851234567",
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
 export const ADMIN_SETTING_FIELDS = [
   { key: SETTING_KEYS.siteName, label: "Centre Name", type: "text" as const },
   { key: SETTING_KEYS.charityNumber, label: "Charity Registration Number", type: "text" as const },
+  { key: SETTING_KEYS.companyNumber, label: "Company Registration Number", type: "text" as const },
   { key: SETTING_KEYS.siteUrl, label: "Website URL", type: "url" as const },
   { key: SETTING_KEYS.contactAddress, label: "Address", type: "text" as const },
   { key: SETTING_KEYS.contactPhone, label: "Phone", type: "text" as const },

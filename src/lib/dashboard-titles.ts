@@ -12,14 +12,20 @@ export const SUPER_ADMIN_PAGE_TITLES: Record<string, string> = {
 
 export const ADMIN_PAGE_TITLES: Record<string, string> = {
   "/admin": "Dashboard",
+  "/admin/audit": "Content Audit",
   "/admin/events": "Events",
+  "/admin/about": "About Page",
+  "/admin/legal": "Legal Policies",
   "/admin/gallery": "Gallery",
   "/admin/donations": "Donations",
   "/admin/education": EDUCATION_NAV_LABEL,
   "/admin/registrations": "Registrations",
+  "/admin/contact": "Contact Messages",
   "/admin/special-prayers": "Prayer Timetable",
   "/admin/prayer-times": "Prayer Timetable",
   "/admin/display": DISPLAY_ADMIN_NAV_LABEL,
+  "/admin/users": "Staff & Users",
+  "/admin/settings": "Settings",
   "/admin/profile": "My Profile",
 };
 

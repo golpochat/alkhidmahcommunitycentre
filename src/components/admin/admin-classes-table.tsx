@@ -109,14 +109,14 @@ export function AdminClassesTable({
         </ButtonLink>
       </div>
 
-      <div className="rounded-lg border border-border">
+      <div className="admin-table-wrap">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
-              <TableHead>Teacher</TableHead>
+              <TableHead className="admin-table-col-hide-md">Teacher</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-28 text-right">Actions</TableHead>
+              <TableHead className="admin-table-col-actions w-28 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -132,8 +132,8 @@ export function AdminClassesTable({
 
                 return (
                   <TableRow key={classItem.id}>
-                    <TableCell className="font-medium">{classItem.title}</TableCell>
-                    <TableCell>{classItem.teacher || "—"}</TableCell>
+                    <TableCell className="admin-table-title-cell">{classItem.title}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">{classItem.teacher || "—"}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Switch
@@ -148,15 +148,15 @@ export function AdminClassesTable({
                         <span
                           className={
                             published
-                              ? "text-sm text-emerald"
-                              : "text-sm text-muted-foreground"
+                              ? "admin-table-status-label text-emerald"
+                              : "admin-table-status-label text-muted-foreground"
                           }
                         >
                           {published ? "Published" : "Unpublished"}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <Link
                           href={`${ADMIN_EDUCATION_PATH}/${classItem.id}/edit`}

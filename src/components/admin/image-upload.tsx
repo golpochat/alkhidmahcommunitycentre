@@ -16,7 +16,7 @@ interface ImageUploadProps {
   folder?: UploadFolder;
   label?: string;
   previewAlt?: string;
-  variant?: "landscape" | "square";
+  variant?: "landscape" | "square" | "icon";
 }
 
 export function ImageUpload({
@@ -72,15 +72,17 @@ export function ImageUpload({
           className={
             variant === "square"
               ? "relative mx-auto aspect-square w-full max-w-[12rem] overflow-hidden rounded-full border border-border"
-              : "relative aspect-video overflow-hidden rounded-lg border border-border"
+              : variant === "icon"
+                ? "relative mx-auto aspect-square w-full max-w-[8rem] overflow-hidden rounded-lg border border-gold/30 bg-gold/5"
+                : "relative aspect-video overflow-hidden rounded-lg border border-border"
           }
         >
           <Image
             src={value}
             alt={previewAlt}
             fill
-            className="object-cover"
-            sizes={variant === "square" ? "192px" : "400px"}
+            className={variant === "icon" ? "object-contain p-1.5" : "object-cover"}
+            sizes={variant === "landscape" ? "400px" : "192px"}
           />
           <Button
             type="button"
@@ -95,7 +97,7 @@ export function ImageUpload({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className={variant === "icon" ? "flex flex-col gap-3" : "flex flex-col gap-3 sm:flex-row"}>
         <Button
           type="button"
           variant="outline"

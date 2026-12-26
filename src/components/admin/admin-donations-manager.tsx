@@ -180,7 +180,7 @@ export function AdminDonationsManager() {
   return (
     <div>
       <div className="mb-8">
-        <h1 className="font-heading text-3xl font-semibold">Donations</h1>
+        <h1 className="sr-only">Donations</h1>
         <p className="mt-2 text-muted-foreground">
           Review donation activity and manage public donation categories.
         </p>
@@ -339,15 +339,16 @@ export function AdminDonationsManager() {
             </p>
           ) : (
             <>
+              <div className="admin-table-wrap">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Donor</TableHead>
                     <TableHead>Gift</TableHead>
-                    <TableHead>Fee</TableHead>
-                    <TableHead>Net</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Provider</TableHead>
+                    <TableHead className="admin-table-col-hide-md">Fee</TableHead>
+                    <TableHead className="admin-table-col-hide-md">Net</TableHead>
+                    <TableHead className="admin-table-col-hide-lg">Category</TableHead>
+                    <TableHead className="admin-table-col-hide-lg">Provider</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Date</TableHead>
                   </TableRow>
@@ -366,7 +367,7 @@ export function AdminDonationsManager() {
                       <TableCell className="font-medium text-gold">
                         {formatDonationMoney(donation.amount, donation.currency)}
                       </TableCell>
-                      <TableCell className="text-sm">
+                      <TableCell className="admin-table-col-hide-md text-sm">
                         {donation.processingFeeCents > 0 ? (
                           <>
                             {formatDonationCents(
@@ -382,13 +383,13 @@ export function AdminDonationsManager() {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm font-medium">
+                      <TableCell className="admin-table-col-hide-md text-sm font-medium">
                         {formatDonationCents(donation.netCents, donation.currency)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="admin-table-col-hide-lg">
                         {getCategoryLabel(donation.category, categoryOptions)}
                       </TableCell>
-                      <TableCell className="capitalize">{donation.provider}</TableCell>
+                      <TableCell className="admin-table-col-hide-lg capitalize">{donation.provider}</TableCell>
                       <TableCell>
                         <Badge
                           variant={
@@ -410,6 +411,7 @@ export function AdminDonationsManager() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
 
               {total > 0 && (
                 <div className="admin-donations-pagination">

@@ -197,7 +197,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-2 font-heading text-3xl font-semibold">Dashboard</h1>
+      <h1 className="sr-only">Dashboard</h1>
       <p className="mb-8 text-muted-foreground">
         {getDashboardSubtitle(session)}
       </p>

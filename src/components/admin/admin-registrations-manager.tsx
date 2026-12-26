@@ -92,7 +92,7 @@ export function AdminRegistrationsManager() {
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-semibold">Registrations</h1>
+          <h1 className="sr-only">Registrations</h1>
           <p className="mt-2 text-muted-foreground">
             View class registrations, filter records, and export reports.
           </p>
@@ -178,7 +178,7 @@ export function AdminRegistrationsManager() {
         </CardContent>
       </Card>
 
-      <div className="rounded-lg border border-border">
+      <div className="admin-table-wrap">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-gold" />
@@ -188,8 +188,8 @@ export function AdminRegistrationsManager() {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
+                <TableHead className="admin-table-col-hide-md">Email</TableHead>
+                <TableHead className="admin-table-col-hide-lg">Phone</TableHead>
                 <TableHead>Class</TableHead>
                 <TableHead>Date</TableHead>
               </TableRow>
@@ -204,9 +204,9 @@ export function AdminRegistrationsManager() {
               ) : (
                 registrations.map((registration) => (
                   <TableRow key={registration.id}>
-                    <TableCell className="font-medium">{registration.name}</TableCell>
-                    <TableCell>{registration.email}</TableCell>
-                    <TableCell>{registration.phone || "—"}</TableCell>
+                    <TableCell className="admin-table-title-cell">{registration.name}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">{registration.email}</TableCell>
+                    <TableCell className="admin-table-col-hide-lg">{registration.phone || "—"}</TableCell>
                     <TableCell>{registration.classTitle}</TableCell>
                     <TableCell>
                       {format(parseISO(registration.createdAt), "d MMM yyyy HH:mm")}

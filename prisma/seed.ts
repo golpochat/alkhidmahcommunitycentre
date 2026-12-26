@@ -44,8 +44,9 @@ async function main() {
   const settings = [
     { key: "site_name", value: "Al Khidmah Community Centre" },
     { key: "site_url", value: "https://alkhidmah.ie" },
-    { key: "charity_number", value: "CHY 22345" },
-    { key: "contact_address", value: "Unit 4, Monastery Road, Clondalkin, Dublin 22, D22 YX82" },
+    { key: "charity_number", value: "RCN 20150334" },
+    { key: "company_number", value: "545322" },
+    { key: "contact_address", value: "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22" },
     { key: "contact_phone", value: "+353 1 457 8900" },
     { key: "contact_email", value: "info@alkhidmahmosque.ie" },
     { key: "contact_whatsapp", value: "+353851234567" },

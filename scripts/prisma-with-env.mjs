@@ -179,8 +179,10 @@ function runPrismaGenerate(env, { forceUnlock = false } = {}) {
       console.error(
         "\nPrisma could not update the query engine while another process holds the file lock.",
       );
-      console.error("Use: npm run db:generate");
-      console.error("Or:  npm run db:generate:unlock");
+      console.error("Stop the local Next.js server, then run: npm run db:generate");
+      console.error(
+        "The unlock helper no longer stops `next dev`, so a running site stays up.",
+      );
       console.error(
         "Avoid: npx prisma generate (bypasses the Windows lock handler)",
       );

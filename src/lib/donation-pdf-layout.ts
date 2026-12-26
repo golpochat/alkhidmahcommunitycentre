@@ -760,7 +760,9 @@ export function drawPageFooters(
     drawHorizontalRule(footerPage, footerTop, pageWidth);
 
     footerPage.drawText(
-      `Registered charity number: ${branding.charityNumber}`,
+      branding.companyNumber
+        ? `Registered charity number: ${branding.charityNumber} · Company number: ${branding.companyNumber}`
+        : `Registered charity number: ${branding.charityNumber}`,
       {
         x: PDF_MARGIN,
         y: footerTop - 16,

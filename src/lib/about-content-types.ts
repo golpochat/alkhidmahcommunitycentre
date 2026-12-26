@@ -10,6 +10,7 @@ export type AboutValueIconKey = (typeof ABOUT_VALUE_ICON_KEYS)[number];
 export interface AboutValue {
   id: string;
   icon: AboutValueIconKey;
+  logoUrl: string;
   title: string;
   description: string;
 }

@@ -280,9 +280,9 @@ export function AdminUsersManager() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
+              <TableHead className="admin-table-col-hide-md">Email</TableHead>
               <TableHead>Role</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="admin-table-col-actions text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -294,9 +294,9 @@ export function AdminUsersManager() {
                     <span className="ml-2 text-xs text-muted-foreground">(Inactive)</span>
                   )}
                 </TableCell>
-                <TableCell>{user.email}</TableCell>
+                <TableCell className="admin-table-col-hide-md">{user.email}</TableCell>
                 <TableCell>{user.role.name}</TableCell>
-                <TableCell className="text-right">
+                <TableCell className="admin-table-col-actions text-right">
                   <div className="flex justify-end gap-1">
                     <IconActionButton
                       label="Change status"

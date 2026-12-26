@@ -218,8 +218,8 @@ describe("legal policy placeholders", () => {
       "{{siteName}} · {{charityNumber}} · {{email}}",
       {
         siteName: "Al Khidmah Community Centre",
-        charityNumber: "CHY 22345",
-        address: "Unit 4, Monastery Road",
+        charityNumber: "RCN 20150334",
+        address: "Unit 3, Ninth Lock Road",
         phone: "+353 1 457 8900",
         email: "info@alkhidmahmosque.ie",
         website: "https://alkhidmah.ie",
@@ -227,7 +227,7 @@ describe("legal policy placeholders", () => {
     );
 
     expect(rendered).toBe(
-      "Al Khidmah Community Centre · CHY 22345 · info@alkhidmahmosque.ie",
+      "Al Khidmah Community Centre · RCN 20150334 · info@alkhidmahmosque.ie",
     );
   });
 });

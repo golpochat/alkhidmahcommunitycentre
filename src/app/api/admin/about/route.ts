@@ -10,6 +10,7 @@ import { requirePermission, PERMISSIONS } from "@/lib/auth";
 const aboutValueSchema = z.object({
   id: z.string().min(1),
   icon: z.enum(["book", "heart", "users", "award"]),
+  logoUrl: z.string().max(500).optional().default(""),
   title: z.string().min(2).max(80),
   description: z.string().min(10).max(500),
 });

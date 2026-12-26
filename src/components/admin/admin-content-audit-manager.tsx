@@ -58,13 +58,13 @@ export function AdminContentAuditManager() {
         categories.
       </p>
 
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="admin-table-wrap">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>When</TableHead>
               <TableHead>Action</TableHead>
-              <TableHead>Type</TableHead>
+              <TableHead className="admin-table-col-hide-md">Type</TableHead>
               <TableHead>Item</TableHead>
               <TableHead>By</TableHead>
             </TableRow>
@@ -81,8 +81,8 @@ export function AdminContentAuditManager() {
                 <TableRow key={log.id}>
                   <TableCell>{format(parseISO(log.createdAt), "d MMM yyyy HH:mm")}</TableCell>
                   <TableCell>{log.action === "PUBLISH" ? "Published" : "Unpublished"}</TableCell>
-                  <TableCell className="capitalize">{formatEntityType(log.entityType)}</TableCell>
-                  <TableCell>{log.entityTitle}</TableCell>
+                  <TableCell className="admin-table-col-hide-md capitalize">{formatEntityType(log.entityType)}</TableCell>
+                  <TableCell className="admin-table-title-cell">{log.entityTitle}</TableCell>
                   <TableCell>{log.actorEmail || "System"}</TableCell>
                 </TableRow>
               ))

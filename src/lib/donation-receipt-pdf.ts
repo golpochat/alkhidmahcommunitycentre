@@ -238,6 +238,7 @@ export async function donationReceiptToPdfBuffer(
     (statementBranding) =>
       buildStatementFooterPrimaryLine({
         charityNumber: statementBranding.charityNumber,
+        companyNumber: statementBranding.companyNumber,
         siteName: statementBranding.siteName,
         address: statementBranding.address,
         phone: statementBranding.phone,

@@ -11,6 +11,7 @@ export interface DonationStatementBranding {
   email: string;
   website: string;
   charityNumber: string;
+  companyNumber: string;
   logoPath: string;
 }
 
@@ -57,6 +58,11 @@ export async function getDonationStatementBranding(): Promise<DonationStatementB
       SETTING_KEYS.charityNumber,
       DEFAULT_SETTINGS[SETTING_KEYS.charityNumber]
     ),
+    companyNumber: settingValue(
+      settings,
+      SETTING_KEYS.companyNumber,
+      DEFAULT_SETTINGS[SETTING_KEYS.companyNumber]
+    ),
     logoPath: settingValue(
       settings,
       SETTING_KEYS.logoPath,
@@ -69,7 +75,7 @@ export async function getDonationStatementBranding(): Promise<DonationStatementB
 export async function loadStatementLogoPng(
   logoPath: string
 ): Promise<Uint8Array | null> {
-  const relative = logoPath.replace(/^\//, "");
+  const relative = logoPath.replace(/^\//, "").split("?")[0];
   const absolute = path.join(process.cwd(), "public", relative);
 
   try {
@@ -104,6 +110,7 @@ export function defaultDonationStatementBranding(): DonationStatementBranding {
     email: CONTACT.email,
     website: DEFAULT_SETTINGS[SETTING_KEYS.siteUrl].replace(/\/$/, ""),
     charityNumber: DEFAULT_SETTINGS[SETTING_KEYS.charityNumber],
+    companyNumber: DEFAULT_SETTINGS[SETTING_KEYS.companyNumber],
     logoPath: DEFAULT_SETTINGS[SETTING_KEYS.logoPath],
   };
 }

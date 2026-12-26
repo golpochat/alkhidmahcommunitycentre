@@ -39,7 +39,11 @@ export async function loadFlyerFonts() {
 
 async function rasterLogoToDataUrl(relativePath: string) {
   const sharp = (await import("sharp")).default;
-  const absolute = path.join(process.cwd(), "public", relativePath.replace(/^\//, ""));
+  const absolute = path.join(
+    process.cwd(),
+    "public",
+    relativePath.replace(/^\//, "").split("?")[0],
+  );
   const file = await readFile(absolute);
   const ext = path.extname(absolute).toLowerCase();
 

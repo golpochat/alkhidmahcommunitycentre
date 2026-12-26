@@ -96,15 +96,15 @@ export function AdminEventsTable({ events, canDelete }: AdminEventsTableProps) {
         </ButtonLink>
       </div>
 
-      <div className="rounded-lg border border-border">
+      <div className="admin-table-wrap">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
+              <TableHead className="admin-table-col-hide-md">Category</TableHead>
               <TableHead>Start</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="w-28 text-right">Actions</TableHead>
+              <TableHead className="admin-table-col-actions w-28 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -120,8 +120,8 @@ export function AdminEventsTable({ events, canDelete }: AdminEventsTableProps) {
 
                 return (
                   <TableRow key={event.id}>
-                    <TableCell className="font-medium">{event.title}</TableCell>
-                    <TableCell>
+                    <TableCell className="admin-table-title-cell">{event.title}</TableCell>
+                    <TableCell className="admin-table-col-hide-md">
                       {event.category ? (
                         <Badge variant="outline" className="capitalize border-gold/30 text-gold">
                           {event.category}
@@ -147,15 +147,15 @@ export function AdminEventsTable({ events, canDelete }: AdminEventsTableProps) {
                         <span
                           className={
                             published
-                              ? "text-sm text-emerald"
-                              : "text-sm text-muted-foreground"
+                              ? "admin-table-status-label text-emerald"
+                              : "admin-table-status-label text-muted-foreground"
                           }
                         >
                           {published ? "Published" : "Unpublished"}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="admin-table-col-actions text-right">
                       <div className="flex justify-end gap-1">
                         <Link
                           href={`/admin/events/${event.id}/edit`}

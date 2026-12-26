@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, SETTING_KEYS } from "@/lib/settings";
 export interface SiteContactSettings {
   siteName: string;
   charityNumber: string;
+  companyNumber: string;
   address: string;
   phone: string;
   email: string;
@@ -40,6 +41,7 @@ export const getSiteContactSettings = cache(
     return {
       siteName: settingValue(map, SETTING_KEYS.siteName),
       charityNumber: settingValue(map, SETTING_KEYS.charityNumber),
+      companyNumber: settingValue(map, SETTING_KEYS.companyNumber),
       address: settingValue(map, SETTING_KEYS.contactAddress),
       phone: settingValue(map, SETTING_KEYS.contactPhone),
       email: settingValue(map, SETTING_KEYS.contactEmail),

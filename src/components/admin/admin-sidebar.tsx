@@ -174,6 +174,7 @@ export function AdminSidebar({ session, siteName }: AdminSidebarProps) {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
             className="inline-flex size-9 items-center justify-center rounded-lg border border-gold text-gold transition-colors hover:bg-gold/10"
+            aria-label="Open admin menu"
           >
             <Menu className="h-5 w-5" />
           </SheetTrigger>

@@ -99,7 +99,11 @@ export async function sendDonationReceipt(donation: Donation) {
       </table>
       <p>Your PDF receipt is attached. You can also <a href="${receiptUrl}">download your receipt here</a>.</p>
       <p>JazakAllah khair for your generosity.</p>
-      <p>${siteName}<br>Registered charity: ${branding.charityNumber}</p>
+      <p>${siteName}<br>Registered charity: ${branding.charityNumber}${
+        branding.companyNumber
+          ? `<br>Company registration: ${branding.companyNumber}`
+          : ""
+      }</p>
     `;
 
   if (!donation.donorEmail) {

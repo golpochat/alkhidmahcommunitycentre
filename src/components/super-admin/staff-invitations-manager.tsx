@@ -248,14 +248,15 @@ export function StaffInvitationsManager() {
               No pending invitations.
             </p>
           ) : (
+            <div className="admin-table-wrap">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
+                  <TableHead className="admin-table-col-hide-md">Email</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead>Expires</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="admin-table-col-hide-md">Expires</TableHead>
+                  <TableHead className="admin-table-col-actions text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -265,9 +266,9 @@ export function StaffInvitationsManager() {
                   return (
                     <TableRow key={invitation.id}>
                       <TableCell>{invitation.name || "—"}</TableCell>
-                      <TableCell>{invitation.email}</TableCell>
+                      <TableCell className="admin-table-col-hide-md">{invitation.email}</TableCell>
                       <TableCell>{invitation.role.name}</TableCell>
-                      <TableCell>
+                      <TableCell className="admin-table-col-hide-md">
                         <span
                           className={cn(
                             invitation.isExpired && "text-destructive"
@@ -277,7 +278,7 @@ export function StaffInvitationsManager() {
                           {invitation.isExpired ? " (expired)" : ""}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="admin-table-col-actions text-right">
                         <div className="flex justify-end gap-2">
                           <Button
                             type="button"
@@ -310,6 +311,7 @@ export function StaffInvitationsManager() {
                 })}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>
