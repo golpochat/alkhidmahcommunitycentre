@@ -81,7 +81,7 @@ export function DisplayPortraitInfoPanels({
   rotationSpeed = 10,
   now = null,
 }: DisplayPortraitInfoPanelsProps) {
-  const effectiveNow = now ?? new Date();
+  const effectiveNow = useMemo(() => now ?? new Date(), [now]);
   const priorityNotice = useMemo(
     () => findActivePriorityNotice(notices, effectiveNow),
     [notices, effectiveNow]

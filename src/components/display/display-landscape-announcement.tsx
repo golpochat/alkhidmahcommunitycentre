@@ -18,7 +18,7 @@ export function DisplayLandscapeAnnouncement({
   rotationSpeed = 10,
   now = null,
 }: DisplayLandscapeAnnouncementProps) {
-  const effectiveNow = now ?? new Date();
+  const effectiveNow = useMemo(() => now ?? new Date(), [now]);
   const priorityNotice = useMemo(
     () => findActivePriorityNotice(notices, effectiveNow),
     [notices, effectiveNow]

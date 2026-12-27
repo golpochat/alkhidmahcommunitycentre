@@ -42,10 +42,13 @@ export function DisplayTopBar({
     return (
       <header className={topBarClass}>
         <div className={logoBlockClass}>
-          <img
+          <Image
             src={logoSrc}
             alt={displayName}
+            width={320}
+            height={88}
             className={logoClass}
+            priority
           />
         </div>
         <DisplayLiveTime className="display-top-bar-clock-center" />

@@ -175,7 +175,7 @@ export function DisplayRotatingContent({
   variant = "default",
   excludePanels = [],
 }: DisplayRotatingContentProps) {
-  const effectiveNow = now ?? new Date();
+  const effectiveNow = useMemo(() => now ?? new Date(), [now]);
 
   const slides = useMemo(
     () =>

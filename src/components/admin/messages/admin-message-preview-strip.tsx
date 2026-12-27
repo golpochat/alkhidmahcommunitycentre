@@ -54,16 +54,17 @@ export function AdminMessagePreviewStrip({
   slidesRef.current = slides;
 
   useEffect(() => {
-    if (!slides.length) {
+    const queue = slidesRef.current;
+    if (!queue.length) {
       setPlayback({ index: 0, secondsRemaining: 0 });
       return;
     }
 
     setPlayback({
       index: 0,
-      secondsRemaining: slides[0].durationSeconds,
+      secondsRemaining: queue[0].durationSeconds,
     });
-  }, [slidesKey, slides.length]);
+  }, [slidesKey]);
 
   useEffect(() => {
     if (!slidesKey) return;
