@@ -3,6 +3,7 @@ import "server-only";
 import satori from "satori";
 import { loadFlyerFonts } from "@/lib/flyers/fonts";
 import {
+  buildPrayerTimesShareDateLine,
   buildPrayerTimesShareRows,
   type PrayerTimesShareRow,
 } from "@/lib/prayer-times-share";
@@ -106,9 +107,7 @@ export async function renderPrayerTimesShareImage({
   const height = shareImageHeight(rows.length, hasNotice);
   const fonts = await loadFlyerFonts();
   const website = siteUrl.replace(/^https?:\/\//, "");
-  const dateLine = [schedule.englishDate, schedule.hijriDate]
-    .filter(Boolean)
-    .join("  ·  ");
+  const dateLine = buildPrayerTimesShareDateLine(schedule);
 
   const svg = await satori(
     <div

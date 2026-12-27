@@ -1,9 +1,14 @@
+import { DateTime } from "luxon";
 import { describe, expect, it } from "vitest";
 import {
   buildPrayerTimesShareCaption,
+  buildPrayerTimesShareDateLine,
   buildPrayerTimesShareRows,
 } from "@/lib/prayer-times-share";
-import type { PrayerTimesResponse } from "@/lib/prayer-times-pure";
+import {
+  DISPLAY_TIMEZONE,
+  type PrayerTimesResponse,
+} from "@/lib/prayer-times-pure";
 
 function schedule(
   overrides: Partial<PrayerTimesResponse> = {},
@@ -54,11 +59,45 @@ function schedule(
     ],
     eid: { type: null, prayers: [] },
     nextPrayer: null,
+    tomorrow: {
+      date: "2026-12-28",
+      englishDate: "Monday 28 December 2026",
+      hijriDate: "19 Rajab 1448",
+      sunrise: "08:41",
+      dhuhr: {
+        adhan: "12:27",
+        iqama: "12:50",
+        iqamaDisplay: "12:50",
+        adhanDisplay: "12:27",
+      },
+    },
     ...overrides,
   };
 }
 
+function dublinDate(isoLocal: string) {
+  return DateTime.fromISO(isoLocal, { zone: DISPLAY_TIMEZONE }).toJSDate();
+}
+
 describe("prayer times share", () => {
+  it("uses the after-Maghrib date on the share image", () => {
+    expect(
+      buildPrayerTimesShareDateLine(
+        schedule(),
+        dublinDate("2026-12-27T17:00:00"),
+      ),
+    ).toBe("Monday 28 December 2026  ·  19 Rajab 1448");
+  });
+
+  it("keeps the daytime date before Maghrib", () => {
+    expect(
+      buildPrayerTimesShareDateLine(
+        schedule(),
+        dublinDate("2026-12-27T12:00:00"),
+      ),
+    ).toBe("Sunday 27 December 2026  ·  18 Rajab 1448");
+  });
+
   it("builds a short caption with the website link", () => {
     expect(
       buildPrayerTimesShareCaption(

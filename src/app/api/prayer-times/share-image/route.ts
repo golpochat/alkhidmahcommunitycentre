@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPrayerTimesForDate } from "@/lib/prayer-times";
+import { addDays, format, parseISO } from "date-fns";
+import {
+  getPrayerTimesForDate,
+  parseDateParam,
+  toDateKey,
+} from "@/lib/prayer-times";
 import { buildPrayerTimesShareFilename } from "@/lib/prayer-times-share";
 import { renderPrayerTimesShareImage } from "@/lib/prayer-times-share-image";
 import { getSiteBranding } from "@/lib/site-branding";
@@ -15,6 +20,26 @@ export async function GET(request: NextRequest) {
       getPrayerTimesForDate(date),
       getSiteBranding(),
     ]);
+    const todayKey = toDateKey(parseDateParam());
+
+    if (!date || schedule.date === todayKey) {
+      try {
+        const tomorrowKey = format(
+          addDays(parseISO(schedule.date), 1),
+          "yyyy-MM-dd",
+        );
+        const tomorrow = await getPrayerTimesForDate(tomorrowKey);
+        schedule.tomorrow = {
+          date: tomorrow.date,
+          englishDate: tomorrow.englishDate,
+          hijriDate: tomorrow.hijriDate,
+          sunrise: tomorrow.sunrise,
+          dhuhr: tomorrow.prayers.dhuhr,
+        };
+      } catch {
+        // Today's times still render if tomorrow is unavailable.
+      }
+    }
     const png = await renderPrayerTimesShareImage({
       schedule,
       siteName: branding.siteName,

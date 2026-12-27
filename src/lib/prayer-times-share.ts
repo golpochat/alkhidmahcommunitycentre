@@ -1,3 +1,4 @@
+import { resolveDisplayCalendarDates } from "@/lib/display-timezone";
 import {
   FOLLOWS_MAGHRIB_LABEL,
   formatAdhanDisplay,
@@ -28,6 +29,14 @@ export function buildWhatsAppShareUrl(text: string) {
 
 export function buildPrayerTimesShareFilename(date: string) {
   return `prayer-times-${date}.png`;
+}
+
+export function buildPrayerTimesShareDateLine(
+  schedule: PrayerTimesResponse,
+  now: Date = new Date(),
+) {
+  const dates = resolveDisplayCalendarDates(schedule, now);
+  return [dates.englishDate, dates.hijriDate].filter(Boolean).join("  ·  ");
 }
 
 function isExplicitCombinedMaghribIsha(schedule: PrayerTimesResponse) {
