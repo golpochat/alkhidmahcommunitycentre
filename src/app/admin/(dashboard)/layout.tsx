@@ -40,6 +40,7 @@ export default async function AdminDashboardLayout({
           defaultTitle="Admin Panel"
           basePath="/admin"
           siteName={branding.siteName}
+          copyrightText={branding.copyrightText}
         >
           {children}
         </DashboardShell>

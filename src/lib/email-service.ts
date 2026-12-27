@@ -85,8 +85,13 @@ function createTransporter(config: ResolvedSmtpEmailSetting) {
   });
 }
 
-function formatFromAddress(config: ResolvedSmtpEmailSetting) {
-  const name = config.fromName?.trim() || SITE_NAME;
+async function brandedSiteName() {
+  const { getSiteBranding } = await import("@/lib/site-branding");
+  return (await getSiteBranding()).siteName || SITE_NAME;
+}
+
+async function formatFromAddress(config: ResolvedSmtpEmailSetting) {
+  const name = config.fromName?.trim() || (await brandedSiteName());
   return `"${name}" <${config.fromEmail}>`;
 }
 
@@ -117,7 +122,7 @@ export async function sendEmail(
     const transporter = createTransporter(config);
 
     await transporter.sendMail({
-      from: formatFromAddress(config),
+      from: await formatFromAddress(config),
       to: input.to,
       subject: input.subject,
       html: input.html,
@@ -157,23 +162,24 @@ export async function sendTestEmail(options?: {
 
   const notificationEmail = await getNotificationEmail();
   const recipient = options?.to?.trim() || notificationEmail;
+  const siteName = await brandedSiteName();
 
   if (!recipient) {
     throw new Error(
-      "No recipient email. Set a notification email in Site settings or pass a test address."
+      "No recipient email. Set a receiving email in Site settings or pass a test address."
     );
   }
 
   return sendEmail(
     {
       to: recipient,
-      subject: `Test Email — ${SITE_NAME}`,
+      subject: `Test Email — ${siteName}`,
       html: `
       <h2>SMTP Test Successful</h2>
-      <p>This is a test email from ${SITE_NAME} using <strong>${config.provider}</strong>.</p>
+      <p>This is a test email from ${siteName} using <strong>${config.provider}</strong>.</p>
       <p>If you received this message, your SMTP configuration is working correctly.</p>
     `,
-      text: `This is a test email from ${SITE_NAME}. If you received this message, your SMTP configuration is working correctly.`,
+      text: `This is a test email from ${siteName}. If you received this message, your SMTP configuration is working correctly.`,
     },
     { settingId: options?.settingId }
   );

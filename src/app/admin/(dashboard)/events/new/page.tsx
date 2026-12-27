@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { EventForm } from "@/components/admin/event-form";
 import { getFreshSession, canManageEvents } from "@/lib/auth";
+import { getSiteContactSettings } from "@/lib/site-contact-settings";
 
 export default async function AdminNewEventPage() {
   const session = await getFreshSession();
@@ -10,15 +11,14 @@ export default async function AdminNewEventPage() {
     redirect("/admin");
   }
 
+  const site = await getSiteContactSettings();
+
   return (
     <div className="max-w-4xl">
-      <h1 className="mb-8 font-heading text-3xl font-semibold">Create Event</h1>
+      <h1 className="sr-only">Create Event</h1>
       <Card>
-        <CardHeader>
-          <CardTitle className="font-heading">Event Details</CardTitle>
-        </CardHeader>
         <CardContent>
-          <EventForm mode="create" />
+          <EventForm mode="create" defaultLocation={site.address} />
         </CardContent>
       </Card>
     </div>

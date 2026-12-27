@@ -11,7 +11,6 @@ import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -196,13 +195,8 @@ export function AdminGalleryManager() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-heading text-3xl font-semibold">Manage Gallery</h1>
-          <p className="mt-2 text-muted-foreground">
-            Organise photos into albums. Upload images inside each album.
-          </p>
-        </div>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+        <h1 className="sr-only">Gallery</h1>
         {canManage && (
           <Button type="button" className="btn-gold" onClick={openCreateDialog}>
             <Plus className="mr-2 h-4 w-4" />
@@ -226,7 +220,7 @@ export function AdminGalleryManager() {
             {albums.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  No albums yet. Create your first album to start uploading photos.
+                  No albums yet.
                 </TableCell>
               </TableRow>
             ) : (
@@ -336,11 +330,6 @@ export function AdminGalleryManager() {
               <DialogTitle className="font-heading">
                 {editingAlbum ? "Update Album" : "Create Album"}
               </DialogTitle>
-              <DialogDescription>
-                {editingAlbum
-                  ? "Rename this album. The name must be unique."
-                  : "Choose a unique name for the new album."}
-              </DialogDescription>
             </DialogHeader>
             <div className="space-y-2 py-4">
               <Label htmlFor="album-name">Album name</Label>
@@ -348,7 +337,6 @@ export function AdminGalleryManager() {
                 id="album-name"
                 value={albumName}
                 onChange={(event) => setAlbumName(event.target.value)}
-                placeholder="e.g. Ramadan 2026"
                 required
                 minLength={2}
                 maxLength={80}

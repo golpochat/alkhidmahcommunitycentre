@@ -1,7 +1,8 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { SiteSocialLinks } from "@/components/layout/site-social-links";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OPENING_HOURS, getDirectionsUrlForSettings } from "@/lib/contact";
+import { getDirectionsUrlForSettings } from "@/lib/contact";
+import { formatOpeningHoursDay } from "@/lib/opening-hours";
 import {
   buildMailtoHref,
   buildSiteSocialLinks,
@@ -85,12 +86,18 @@ export function ContactDetails({ site }: ContactDetailsProps) {
           <div>
             <p className="font-medium">Opening Hours</p>
             <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-              {OPENING_HOURS.map((item) => (
-                <li key={item.label}>
-                  <span className="font-medium text-foreground">{item.label}:</span>{" "}
-                  {item.value}
+              {site.openingHours.map((item) => (
+                <li key={item.day}>
+                  <span className="font-medium text-foreground">{item.day}:</span>{" "}
+                  {formatOpeningHoursDay(item)}
                 </li>
               ))}
+              {site.openingHoursNote ? (
+                <li>
+                  <span className="font-medium text-foreground">Prayer Times:</span>{" "}
+                  {site.openingHoursNote}
+                </li>
+              ) : null}
             </ul>
           </div>
         </div>

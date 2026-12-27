@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Card, CardContent } from "@/components/ui/card";
 import { EDUCATION_NAV_LABEL, EDUCATION_PATH } from "@/lib/constants";
 import { getClassImage } from "@/lib/images";
-import { formatClassFee, type SerializedClass } from "@/lib/classes";
+import { formatClassAudience, formatClassFee, type SerializedClass } from "@/lib/classes";
 import { getFeaturedClasses } from "@/lib/queries";
 
 export async function ClassesPreview() {
@@ -67,9 +67,13 @@ function PreviewCard({ classItem }: { classItem: SerializedClass }) {
             <Badge variant="outline" className="border-gold/30 text-gold">
               {formatClassFee(classItem.fee)}
             </Badge>
-            {classItem.ageGroup && (
+            {formatClassAudience(classItem.audience) ? (
+              <Badge variant="secondary">
+                {formatClassAudience(classItem.audience)}
+              </Badge>
+            ) : classItem.ageGroup ? (
               <Badge variant="secondary">{classItem.ageGroup}</Badge>
-            )}
+            ) : null}
           </div>
           <h3 className="mb-3 font-heading text-lg font-semibold transition-colors group-hover:text-gold">
             {classItem.title}

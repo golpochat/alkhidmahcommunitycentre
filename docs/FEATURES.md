@@ -23,7 +23,7 @@
 ### Home sections
 
 - Live prayer times widget (AlAdhan + DB overrides)
-- Ramadan / monthly timetable PDF links (when published)
+- Ramadan timetable PDF links (when published)
 - Donation category highlights (published categories from DB)
 - Upcoming events preview (published)
 - Education programmes preview (published)
@@ -52,7 +52,7 @@
 | **Registrations** | View/filter/export class sign-ups |
 | **Contact Messages** | Inbox — read, mark handled, export CSV |
 | **About Page** | CMS for Values + Committee sections |
-| **Prayer Timetable** | Daily overrides, Jumu'ah, Eid, Ramadan timetable (PDF, QR, notes, moon sighting), Monthly timetable (PDF + homepage publish) |
+| **Prayer Timetable** | Daily overrides, Jumu'ah, Eid, Ramadan timetable (PDF, QR, notes, moon sighting) |
 | **TV Display** | Notices, ayat rotation, display settings, orientation — public screen at `/display/prayer` |
 | **Content Audit** | Publish/unpublish history log |
 | **Profile** | Name, password, email |
@@ -125,7 +125,6 @@
 ### PDF generation
 
 - Ramadan timetable (portrait, QR footer, notes)
-- Monthly timetable (landscape)
 - Donation receipts / statements
 - Flyer generator (super admin)
 
@@ -134,7 +133,6 @@
 - AlAdhan API + manual overrides
 - Daily, Jumu'ah, Eid overrides
 - Ramadan season (29/30 days, moon sighting, payment QR slots)
-- Monthly timetable with homepage publish
 
 ### Auth & security
 
@@ -145,7 +143,7 @@
 
 ### Database (main entities)
 
-Users, Roles, Permissions, Invitations, Events, Classes, Registrations, Gallery (albums + items), Donations, Donation categories, Contact messages, Prayer overrides, Ramadan/Monthly timetables, Payment gateways, SMTP settings, Site settings
+Users, Roles, Permissions, Invitations, Events, Classes, Registrations, Gallery (albums + items), Donations, Donation categories, Contact messages, Prayer overrides, Ramadan timetables, Payment gateways, SMTP settings, Site settings
 
 ---
 

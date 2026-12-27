@@ -9,9 +9,10 @@ import type { DonationFormValues } from "@/lib/validations";
 export function resolveDonationPaymentAmount(
   validated: Pick<DonationFormValues, "amount" | "coverProcessingFee">,
   feeConfig: GatewayFeeConfig,
+  amountOverride?: number,
 ) {
   const breakdown = calculateDonationFeeBreakdown(
-    validated.amount,
+    amountOverride ?? validated.amount,
     feeConfig,
     Boolean(validated.coverProcessingFee),
   );

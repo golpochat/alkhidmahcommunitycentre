@@ -11,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -233,14 +232,7 @@ export function AdminLegalManager() {
 
   return (
     <div className="admin-legal-manager space-y-6">
-      <div>
-        <h1 className="sr-only">Legal Policies</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-          Manage privacy, cookie, and terms documents shown on the public site.
-          Draft templates include placeholders such as {"{{siteName}}"} and {"{{charityNumber}}"} —
-          have your solicitor review before publishing.
-        </p>
-      </div>
+      <h1 className="sr-only">Legal Policies</h1>
 
       <div className="flex flex-wrap gap-2">
         {POLICY_TABS.map((tab) => {
@@ -270,9 +262,6 @@ export function AdminLegalManager() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="font-heading text-base font-semibold">Publication status</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              When published, this policy appears on the public site and in the footer links.
-            </p>
           </div>
 
           <div className="admin-homepage-publish-control">
@@ -426,11 +415,6 @@ export function AdminLegalManager() {
         <DialogContent className="admin-legal-preview-dialog max-h-[85vh] max-w-4xl overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>Preview — {draft.title}</DialogTitle>
-            <DialogDescription>
-              {draft.published
-                ? "This is how the published policy appears on the public site."
-                : "Draft preview — have your solicitor review before publishing."}
-            </DialogDescription>
           </DialogHeader>
 
           {!draft.published ? (

@@ -1,5 +1,10 @@
 import { cache } from "react";
 import { CLONDLAKIN_COORDS } from "@/lib/constants";
+import {
+  DEFAULT_OPENING_HOURS_NOTE,
+  parseOpeningHours,
+  type OpeningHoursDay,
+} from "@/lib/opening-hours";
 import { getSettingsMap } from "@/lib/queries";
 import { DEFAULT_SETTINGS, SETTING_KEYS } from "@/lib/settings";
 
@@ -10,7 +15,10 @@ export interface SiteContactSettings {
   address: string;
   phone: string;
   email: string;
+  copyrightText: string;
   whatsapp: string;
+  openingHours: OpeningHoursDay[];
+  openingHoursNote: string;
   socialFacebook: string;
   socialInstagram: string;
   socialYoutube: string;
@@ -45,7 +53,14 @@ export const getSiteContactSettings = cache(
       address: settingValue(map, SETTING_KEYS.contactAddress),
       phone: settingValue(map, SETTING_KEYS.contactPhone),
       email: settingValue(map, SETTING_KEYS.contactEmail),
+      copyrightText: settingValue(map, SETTING_KEYS.copyrightText),
       whatsapp: settingValue(map, SETTING_KEYS.contactWhatsapp),
+      openingHours: parseOpeningHours(
+        map[SETTING_KEYS.openingHours] ?? DEFAULT_SETTINGS[SETTING_KEYS.openingHours],
+      ),
+      openingHoursNote:
+        settingValue(map, SETTING_KEYS.openingHoursNote) ||
+        DEFAULT_OPENING_HOURS_NOTE,
       socialFacebook: settingValue(map, SETTING_KEYS.socialFacebook),
       socialInstagram: settingValue(map, SETTING_KEYS.socialInstagram),
       socialYoutube: settingValue(map, SETTING_KEYS.socialYoutube),

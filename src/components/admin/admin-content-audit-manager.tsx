@@ -52,11 +52,7 @@ export function AdminContentAuditManager() {
 
   return (
     <div>
-      <h1 className="mb-2 font-heading text-3xl font-semibold">Content Audit Log</h1>
-      <p className="mb-6 text-muted-foreground">
-        Publish and unpublish actions across events, programmes, gallery, and donation
-        categories.
-      </p>
+      <h1 className="sr-only">Content Audit</h1>
 
       <div className="admin-table-wrap">
         <Table>

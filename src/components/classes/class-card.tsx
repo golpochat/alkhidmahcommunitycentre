@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { EDUCATION_PATH } from "@/lib/constants";
 import { getClassImage } from "@/lib/images";
-import { formatClassFee, type SerializedClass } from "@/lib/classes";
+import { formatClassAudience, formatClassFee, type SerializedClass } from "@/lib/classes";
 import { cn } from "@/lib/utils";
 
 interface ClassCardProps {
@@ -42,11 +42,18 @@ export function ClassCard({ classItem, onRegister, className }: ClassCardProps) 
           <Badge variant="outline" className="border-gold/30 text-gold">
             {formatClassFee(classItem.fee)}
           </Badge>
-          {classItem.ageGroup && (
-            <Badge variant="secondary" className="capitalize">
-              {classItem.ageGroup}
-            </Badge>
-          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            {formatClassAudience(classItem.audience) && (
+              <Badge variant="secondary">
+                {formatClassAudience(classItem.audience)}
+              </Badge>
+            )}
+            {classItem.ageGroup && (
+              <Badge variant="secondary" className="capitalize">
+                {classItem.ageGroup}
+              </Badge>
+            )}
+          </div>
         </div>
 
         <Link href={`${EDUCATION_PATH}/${classItem.slug}`} className="group block">

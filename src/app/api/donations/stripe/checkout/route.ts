@@ -6,6 +6,7 @@ import {
 } from "@/lib/donation-categories";
 import { resolveDonationUserId } from "@/lib/donation-user-link";
 import { resolveDonationPaymentAmount } from "@/lib/donation-payment-amount";
+import { resolveFitrahCheckout } from "@/lib/fitrah";
 import { getCategoryLabel } from "@/lib/donations";
 import { DEFAULT_DONATION_CURRENCY } from "@/lib/donation-processing-fee";
 import { getEnabledStripeGateway } from "@/lib/payment-gateway-store";
@@ -31,7 +32,12 @@ export async function POST(request: NextRequest) {
     }
 
     const currency = DEFAULT_DONATION_CURRENCY.toLowerCase();
-    const payment = resolveDonationPaymentAmount(validated, stripeGateway.feeConfig);
+    const fitrah = await resolveFitrahCheckout(validated);
+    const payment = resolveDonationPaymentAmount(
+      validated,
+      stripeGateway.feeConfig,
+      fitrah.amount,
+    );
 
     const userId = await resolveDonationUserId();
 
@@ -47,6 +53,8 @@ export async function POST(request: NextRequest) {
         category: validated.category,
         provider: "stripe",
         status: "pending",
+        fitrahPeopleCount: fitrah.fitrahPeopleCount,
+        fitrahRateCents: fitrah.fitrahRateCents,
       },
     });
 

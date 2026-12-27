@@ -10,7 +10,6 @@ const EMAIL_SETTING_KEYS = new Set<string>([
   SETTING_KEYS.smtpUser,
   SETTING_KEYS.smtpPass,
   SETTING_KEYS.smtpFrom,
-  SETTING_KEYS.notificationEmail,
 ]);
 
 const PAYMENT_SETTING_KEYS = new Set<string>([

@@ -79,7 +79,7 @@ export async function Footer({ logoPath }: { logoPath?: string }) {
             </ul>
           </div>
 
-          <div>
+          <div className="footer-social">
             <h3 className="footer-heading">Follow Us</h3>
             <SiteSocialLinks
               links={socialLinks}
@@ -92,21 +92,18 @@ export async function Footer({ logoPath }: { logoPath?: string }) {
 
       <div className="footer-legal">
         <div className="footer-legal-inner section-container">
-          <div className="space-y-2">
-            <p className="footer-legal-copy">
-              &copy; {new Date().getFullYear()} {site.siteName}. All rights
-              reserved.
-            </p>
-            {publishedPolicies.length > 0 ? (
-              <div className="footer-legal-links">
-                {publishedPolicies.map((policy) => (
-                  <Link key={policy.slug} href={`/legal/${policy.slug}`} className="footer-link">
-                    {policy.title}
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-          </div>
+          <p className="footer-legal-copy">
+            &copy; {new Date().getFullYear()} {site.siteName}. {site.copyrightText}
+          </p>
+          {publishedPolicies.length > 0 ? (
+            <div className="footer-legal-links">
+              {publishedPolicies.map((policy) => (
+                <Link key={policy.slug} href={`/legal/${policy.slug}`} className="footer-link">
+                  {policy.title}
+                </Link>
+              ))}
+            </div>
+          ) : null}
           {(site.charityNumber || site.companyNumber) && (
             <div className="footer-legal-charity">
               {site.charityNumber ? (

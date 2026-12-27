@@ -18,7 +18,6 @@ import {
   brightnessPeriodsToStorage,
   type BrightnessPeriod,
 } from "@/lib/display-brightness";
-import { DISPLAY_RECOMMENDED_SCREENS } from "@/lib/constants";
 import {
   isWeatherEnabled,
   type SerializedDisplaySettings,
@@ -82,15 +81,6 @@ export function AdminDisplaySettingsTab({
 
   return (
     <div className="admin-prayer-times-tab-section">
-      <div className="admin-prayer-times-tab-header">
-        <div>
-          <h2 className="admin-prayer-times-tab-title">Display settings</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            TV behaviour only — prayer times are managed under Special Prayers.
-          </p>
-        </div>
-      </div>
-
       <div className="admin-display-card">
         <div className="admin-display-card-body">
           <div className="admin-display-settings-grid">
@@ -109,10 +99,6 @@ export function AdminDisplaySettingsTab({
                   })
                 }
               />
-              <p className="text-xs text-muted-foreground">
-                Default duration for ayat slides and messages without their own
-                duration.
-              </p>
             </div>
 
             <div className="space-y-2">
@@ -139,12 +125,6 @@ export function AdminDisplaySettingsTab({
                   <SelectItem value="portrait">Portrait</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                {DISPLAY_RECOMMENDED_SCREENS.landscape}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {DISPLAY_RECOMMENDED_SCREENS.portrait}
-              </p>
             </div>
 
             <div className="space-y-2">
@@ -156,7 +136,6 @@ export function AdminDisplaySettingsTab({
                   onChange({ ...form, pinCode: event.target.value })
                 }
                 maxLength={8}
-                placeholder="Leave blank to disable"
               />
             </div>
 

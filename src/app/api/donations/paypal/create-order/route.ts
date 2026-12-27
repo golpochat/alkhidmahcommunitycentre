@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { resolveDonationUserId } from "@/lib/donation-user-link";
 import { createPayPalOrder } from "@/lib/paypal";
 import { resolveDonationPaymentAmount } from "@/lib/donation-payment-amount";
+import { resolveFitrahCheckout } from "@/lib/fitrah";
 import { DEFAULT_DONATION_CURRENCY } from "@/lib/donation-processing-fee";
 import { getEnabledPayPalGateway } from "@/lib/payment-gateway-store";
 import { assertActiveDonationCategory } from "@/lib/donation-categories";
@@ -25,7 +26,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "PayPal is not configured" }, { status: 500 });
     }
 
-    const payment = resolveDonationPaymentAmount(validated, paypalGateway.feeConfig);
+    const fitrah = await resolveFitrahCheckout(validated);
+    const payment = resolveDonationPaymentAmount(
+      validated,
+      paypalGateway.feeConfig,
+      fitrah.amount,
+    );
 
     const userId = await resolveDonationUserId();
 
@@ -41,6 +47,8 @@ export async function POST(request: NextRequest) {
         category: validated.category,
         provider: "paypal",
         status: "pending",
+        fitrahPeopleCount: fitrah.fitrahPeopleCount,
+        fitrahRateCents: fitrah.fitrahRateCents,
       },
     });
 

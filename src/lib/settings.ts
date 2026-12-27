@@ -1,4 +1,9 @@
 import { DEFAULT_DONATION_CURRENCY } from "@/lib/donation-processing-fee";
+import {
+  DEFAULT_OPENING_HOURS_NOTE,
+  serializeOpeningHours,
+  DEFAULT_OPENING_HOURS,
+} from "@/lib/opening-hours";
 
 export const SETTING_KEYS = {
   siteName: "site_name",
@@ -8,7 +13,10 @@ export const SETTING_KEYS = {
   contactAddress: "contact_address",
   contactPhone: "contact_phone",
   contactEmail: "contact_email",
+  copyrightText: "copyright_text",
   contactWhatsapp: "contact_whatsapp",
+  openingHours: "opening_hours",
+  openingHoursNote: "opening_hours_note",
   socialFacebook: "social_facebook",
   socialInstagram: "social_instagram",
   socialYoutube: "social_youtube",
@@ -33,11 +41,9 @@ export const SETTING_KEYS = {
   notificationEmail: "notification_email",
   ramadanActiveYear: "ramadan_active_year",
   ramadanPdfPath: "ramadan_pdf_path",
-  monthlyTimetableMonth: "monthly_timetable_month",
-  monthlyTimetableYear: "monthly_timetable_year",
-  monthlyTimetablePublished: "monthly_timetable_published",
   ramadanTimetableHomePublished: "ramadan_timetable_home_published",
   prayerTimetablesHomeBannerVisible: "prayer_timetables_home_banner_visible",
+  fitrahRateCents: "fitrah_rate_cents",
 } as const;
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
@@ -48,7 +54,10 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
     "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22",
   [SETTING_KEYS.contactPhone]: "+353 1 457 8900",
   [SETTING_KEYS.contactEmail]: "info@alkhidmahmosque.ie",
+  [SETTING_KEYS.copyrightText]: "All rights reserved.",
   [SETTING_KEYS.contactWhatsapp]: "+353851234567",
+  [SETTING_KEYS.openingHours]: serializeOpeningHours(DEFAULT_OPENING_HOURS),
+  [SETTING_KEYS.openingHoursNote]: DEFAULT_OPENING_HOURS_NOTE,
   [SETTING_KEYS.socialFacebook]: "https://facebook.com/alkhidmahmosque",
   [SETTING_KEYS.socialInstagram]: "https://instagram.com/alkhidmahmosque",
   [SETTING_KEYS.socialYoutube]: "https://youtube.com/@alkhidmahmosque",
@@ -73,11 +82,9 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   [SETTING_KEYS.notificationEmail]: "info@alkhidmahmosque.ie",
   [SETTING_KEYS.siteUrl]: "https://alkhidmah.ie",
   [SETTING_KEYS.ramadanActiveYear]: "",
-  [SETTING_KEYS.monthlyTimetableMonth]: "",
-  [SETTING_KEYS.monthlyTimetableYear]: "",
-  [SETTING_KEYS.monthlyTimetablePublished]: "",
   [SETTING_KEYS.ramadanTimetableHomePublished]: "",
   [SETTING_KEYS.prayerTimetablesHomeBannerVisible]: "true",
+  [SETTING_KEYS.fitrahRateCents]: "900",
 };
 
 export const ADMIN_SETTING_FIELDS = [
@@ -87,11 +94,16 @@ export const ADMIN_SETTING_FIELDS = [
   { key: SETTING_KEYS.siteUrl, label: "Website URL", type: "url" as const },
   { key: SETTING_KEYS.contactAddress, label: "Address", type: "text" as const },
   { key: SETTING_KEYS.contactPhone, label: "Phone", type: "text" as const },
-  { key: SETTING_KEYS.contactEmail, label: "Email", type: "email" as const },
+  { key: SETTING_KEYS.contactEmail, label: "Public Email", type: "email" as const },
   {
     key: SETTING_KEYS.notificationEmail,
-    label: "Notification Email",
+    label: "Receiving Email",
     type: "email" as const,
+  },
+  {
+    key: SETTING_KEYS.copyrightText,
+    label: "Copyright Text",
+    type: "text" as const,
   },
   { key: SETTING_KEYS.contactWhatsapp, label: "WhatsApp", type: "text" as const },
   { key: SETTING_KEYS.socialFacebook, label: "Facebook URL", type: "url" as const },

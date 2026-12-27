@@ -51,6 +51,7 @@ export async function PUT(
         slug: validated.slug,
         description: validated.description,
         ageGroup: validated.ageGroup ?? null,
+        audience: validated.audience ?? null,
         schedule: validated.schedule ?? null,
         fee: validated.fee ?? null,
         teacher: validated.teacher ?? null,

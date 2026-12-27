@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CONTACT } from "@/lib/constants";
 import {
   ADMIN_EVENT_CATEGORY_OPTIONS,
   fromDatetimeLocalValue,
@@ -31,9 +31,13 @@ import { eventFormSchema, type EventFormValues } from "@/lib/validations";
 interface EventFormProps {
   event?: SerializedEvent;
   mode: "create" | "edit";
+  defaultLocation?: string;
 }
 
-function createDefaultValues(event?: SerializedEvent): EventFormValues {
+function createDefaultValues(
+  event?: SerializedEvent,
+  defaultLocation = "",
+): EventFormValues {
   const now = nowIso();
 
   return {
@@ -42,14 +46,15 @@ function createDefaultValues(event?: SerializedEvent): EventFormValues {
     category: (event?.category as EventFormValues["category"]) ?? "community",
     startAt: event?.startAt ?? now,
     endAt: event?.endAt ?? (event ? null : now),
-    location: event?.location ?? CONTACT.address,
+    location: event?.location ?? defaultLocation,
     imageUrl: event?.imageUrl ?? "",
+    registrationOpen: event?.registrationOpen ?? false,
     publishAt: event?.publishAt ?? null,
     unpublishAt: event?.unpublishAt ?? null,
   };
 }
 
-export function EventForm({ event, mode }: EventFormProps) {
+export function EventForm({ event, mode, defaultLocation = "" }: EventFormProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -61,7 +66,7 @@ export function EventForm({ event, mode }: EventFormProps) {
     formState: { errors },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
-    defaultValues: createDefaultValues(event),
+    defaultValues: createDefaultValues(event, defaultLocation),
   });
 
   const imageUrl = watch("imageUrl");
@@ -78,6 +83,7 @@ export function EventForm({ event, mode }: EventFormProps) {
         endAt: values.endAt || null,
         location: values.location || null,
         imageUrl: values.imageUrl || null,
+        registrationOpen: Boolean(values.registrationOpen),
       };
 
       const response = await fetch(
@@ -213,6 +219,15 @@ export function EventForm({ event, mode }: EventFormProps) {
             }
           />
         </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Switch
+          checked={Boolean(watch("registrationOpen"))}
+          onCheckedChange={(checked) => setValue("registrationOpen", Boolean(checked))}
+          aria-label="Open registration"
+        />
+        <Label>Open registration</Label>
       </div>
 
       <ImageUpload

@@ -18,7 +18,7 @@ const PUBLISH_ROW_ACCESS: Record<string, (session: SessionUser) => boolean> = {
   education: canManageClasses,
   gallery: canManageGallery,
   "donation-categories": canManageDonations,
-  "monthly-timetable": canManagePrayerTimes,
+  "ramadan-timetable": canManagePrayerTimes,
 };
 
 export interface DashboardVisibility {

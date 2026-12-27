@@ -38,7 +38,6 @@ interface AdminMessageListPanelProps {
 
 function MessageTableSection({
   title,
-  description,
   sectionLabel,
   sectionEnabled,
   savingSection,
@@ -54,7 +53,6 @@ function MessageTableSection({
   onReorder,
 }: {
   title: string;
-  description: string;
   sectionLabel: string;
   sectionEnabled: boolean;
   savingSection?: boolean;
@@ -103,7 +101,6 @@ function MessageTableSection({
       <header className="admin-messages-list-section-header admin-messages-list-section-header-row">
         <div>
           <h3 className="admin-messages-list-section-title">{title}</h3>
-          <p className="admin-messages-list-section-description">{description}</p>
         </div>
         <AdminDisplaySectionSwitch
           label={sectionLabel}
@@ -201,11 +198,6 @@ export function AdminMessageListPanel({
       <header className="admin-messages-panel-header admin-messages-panel-header-row">
         <div>
           <h2 className="admin-messages-panel-title">Announcements</h2>
-          <p className="admin-messages-panel-description">
-            Drag to reorder within each tier. Priority messages replace general
-            rotation while active. Use section switches or per-message On TV to
-            control what appears on screen.
-          </p>
         </div>
         <Button className="btn-gold" onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />
@@ -215,7 +207,6 @@ export function AdminMessageListPanel({
 
       <MessageTableSection
         title="Priority messages"
-        description="Replace general rotation while active and within schedule."
         sectionLabel="Priority section"
         sectionEnabled={prioritySectionEnabled}
         savingSection={savingSection}
@@ -233,7 +224,6 @@ export function AdminMessageListPanel({
 
       <MessageTableSection
         title="General announcements"
-        description="Rotate with Ayat & Hadith when no valid priority messages are active."
         sectionLabel="Announcements section"
         sectionEnabled={normalSectionEnabled}
         savingSection={savingSection}

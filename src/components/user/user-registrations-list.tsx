@@ -56,10 +56,7 @@ export function UserRegistrationsList() {
   if (registrations.length === 0) {
     return (
       <div className="user-portal-empty">
-        <p className="mb-6 text-muted-foreground">
-          No class registrations are linked to your email yet. When you register
-          for a programme using this account email, your sign-ups will appear here.
-        </p>
+        <p className="mb-6 text-muted-foreground">No registrations yet.</p>
         <ButtonLink href={EDUCATION_PATH} variant="outline">
           Browse programmes
         </ButtonLink>

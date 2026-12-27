@@ -45,10 +45,6 @@ export function BrightnessScheduleEditor({
     <div className="admin-brightness-editor space-y-4">
       <div>
         <Label>Brightness schedule</Label>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Set screen brightness for different times of day. Useful for dimming the
-          TV during evening prayers.
-        </p>
       </div>
 
       <div className="space-y-3">

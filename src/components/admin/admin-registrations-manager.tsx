@@ -22,14 +22,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { SerializedClass, SerializedRegistration } from "@/lib/classes";
+import type { SerializedClass } from "@/lib/classes";
 import { EDUCATION_API_PATH } from "@/lib/constants";
+import type { SerializedEvent } from "@/lib/events";
+
+interface AdminRegistrationRow {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  notes: string | null;
+  type: "class" | "event";
+  programmeTitle: string;
+  createdAt: string;
+}
 
 export function AdminRegistrationsManager() {
-  const [registrations, setRegistrations] = useState<SerializedRegistration[]>([]);
+  const [registrations, setRegistrations] = useState<AdminRegistrationRow[]>([]);
   const [classes, setClasses] = useState<SerializedClass[]>([]);
+  const [events, setEvents] = useState<SerializedEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [type, setType] = useState("all");
   const [classId, setClassId] = useState("all");
+  const [eventId, setEventId] = useState("all");
   const today = format(new Date(), "yyyy-MM-dd");
   const [dateFilter, setDateFilter] = useState<"today" | "all" | "custom">("today");
   const [from, setFrom] = useState(today);
@@ -39,20 +54,24 @@ export function AdminRegistrationsManager() {
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (classId !== "all") params.set("classId", classId);
+    if (type !== "all") params.set("type", type);
+    if (type !== "event" && classId !== "all") params.set("classId", classId);
+    if (type !== "class" && eventId !== "all") params.set("eventId", eventId);
     if (queryFrom) params.set("from", queryFrom);
     if (queryTo) params.set("to", queryTo);
     return params.toString();
-  }, [classId, queryFrom, queryTo]);
+  }, [type, classId, eventId, queryFrom, queryTo]);
 
   useEffect(() => {
     async function loadData() {
       setLoading(true);
       try {
-        const [registrationsResponse, classesResponse] = await Promise.all([
-          fetch(`/api/admin/registrations${queryString ? `?${queryString}` : ""}`),
-          fetch(EDUCATION_API_PATH),
-        ]);
+        const [registrationsResponse, classesResponse, eventsResponse] =
+          await Promise.all([
+            fetch(`/api/admin/registrations${queryString ? `?${queryString}` : ""}`),
+            fetch(EDUCATION_API_PATH),
+            fetch("/api/events?includePast=true"),
+          ]);
 
         if (registrationsResponse.ok) {
           const data = await registrationsResponse.json();
@@ -62,6 +81,11 @@ export function AdminRegistrationsManager() {
         if (classesResponse.ok) {
           const data = await classesResponse.json();
           setClasses(Array.isArray(data) ? data : []);
+        }
+
+        if (eventsResponse.ok) {
+          const data = await eventsResponse.json();
+          setEvents(Array.isArray(data) ? data : []);
         }
       } finally {
         setLoading(false);
@@ -91,12 +115,7 @@ export function AdminRegistrationsManager() {
   return (
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="sr-only">Registrations</h1>
-          <p className="mt-2 text-muted-foreground">
-            View class registrations, filter records, and export reports.
-          </p>
-        </div>
+        <h1 className="sr-only">Registrations</h1>
         <Button onClick={handleExport} variant="outline" className="border-gold text-gold">
           <Download className="mr-2 h-4 w-4" />
           Export CSV
@@ -109,21 +128,61 @@ export function AdminRegistrationsManager() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
-            <Label>Class</Label>
-            <Select value={classId} onValueChange={(value) => setClassId(value ?? "all")}>
+            <Label>Type</Label>
+            <Select
+              value={type}
+              onValueChange={(value) => {
+                setType(value ?? "all");
+                setClassId("all");
+                setEventId("all");
+              }}
+            >
               <SelectTrigger>
-                <SelectValue placeholder="All classes" />
+                <SelectValue placeholder="All types" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
-                {classes.map((classItem) => (
-                  <SelectItem key={classItem.id} value={classItem.id}>
-                    {classItem.title}
-                  </SelectItem>
-                ))}
+                <SelectItem value="class">Classes</SelectItem>
+                <SelectItem value="event">Events</SelectItem>
               </SelectContent>
             </Select>
           </div>
+          {type !== "event" ? (
+            <div className="space-y-2">
+              <Label>Class</Label>
+              <Select value={classId} onValueChange={(value) => setClassId(value ?? "all")}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All classes" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {classes.map((classItem) => (
+                    <SelectItem key={classItem.id} value={classItem.id}>
+                      {classItem.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          {type !== "class" ? (
+            <div className="space-y-2">
+              <Label>Event</Label>
+              <Select value={eventId} onValueChange={(value) => setEventId(value ?? "all")}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All events" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {events.map((event) => (
+                    <SelectItem key={event.id} value={event.id}>
+                      {event.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
           <div className="space-y-2 md:col-span-2">
             <Label>Date range</Label>
             <div className="flex flex-wrap gap-2">
@@ -190,7 +249,7 @@ export function AdminRegistrationsManager() {
                 <TableHead>Name</TableHead>
                 <TableHead className="admin-table-col-hide-md">Email</TableHead>
                 <TableHead className="admin-table-col-hide-lg">Phone</TableHead>
-                <TableHead>Class</TableHead>
+                <TableHead>Programme</TableHead>
                 <TableHead>Date</TableHead>
               </TableRow>
             </TableHeader>
@@ -203,11 +262,11 @@ export function AdminRegistrationsManager() {
                 </TableRow>
               ) : (
                 registrations.map((registration) => (
-                  <TableRow key={registration.id}>
+                  <TableRow key={`${registration.type}-${registration.id}`}>
                     <TableCell className="admin-table-title-cell">{registration.name}</TableCell>
                     <TableCell className="admin-table-col-hide-md">{registration.email}</TableCell>
                     <TableCell className="admin-table-col-hide-lg">{registration.phone || "—"}</TableCell>
-                    <TableCell>{registration.classTitle}</TableCell>
+                    <TableCell>{registration.programmeTitle}</TableCell>
                     <TableCell>
                       {format(parseISO(registration.createdAt), "d MMM yyyy HH:mm")}
                     </TableCell>

@@ -28,7 +28,7 @@ export function EventList({ events, category }: EventListProps) {
     return (
       <div className="rounded-lg border border-dashed border-border p-12 text-center">
         <p className="text-muted-foreground">
-          No events found for this category. Please check back soon.
+          No events in this category.
         </p>
       </div>
     );

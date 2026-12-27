@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -354,10 +353,6 @@ export function RolesPermissionsManager() {
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground">
-        Manage roles and permissions by module. Assign roles to users on Staff &amp; Users.
-      </p>
-
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -393,9 +388,6 @@ export function RolesPermissionsManager() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-heading">Add Role</DialogTitle>
-            <DialogDescription>
-              Create a role, then use the key icon to assign permissions.
-            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -408,7 +400,6 @@ export function RolesPermissionsManager() {
                 onChange={(event) =>
                   setCreateRoleForm({ name: event.target.value })
                 }
-                placeholder="e.g. Volunteer Coordinator"
               />
             </div>
           </div>
@@ -471,9 +462,6 @@ export function RolesPermissionsManager() {
             <DialogTitle className="font-heading">
               Assign Permissions — {assignRole?.slug}
             </DialogTitle>
-            <DialogDescription>
-              Select permissions to assign to this role.
-            </DialogDescription>
           </DialogHeader>
           <PermissionPicker
             permissionsByGroup={permissionsByGroup}
@@ -580,7 +568,6 @@ export function RolesPermissionsManager() {
                 onChange={(event) =>
                   setPermissionForm({ ...permissionForm, name: event.target.value })
                 }
-                placeholder="e.g. Delete users"
               />
             </div>
             <div className="space-y-2">
@@ -618,7 +605,6 @@ export function RolesPermissionsManager() {
                       newModule: event.target.value,
                     })
                   }
-                  placeholder="e.g. reports"
                 />
               )}
             </div>
@@ -635,7 +621,6 @@ export function RolesPermissionsManager() {
                     description: event.target.value,
                   })
                 }
-                placeholder="Optional description"
               />
             </div>
           </div>

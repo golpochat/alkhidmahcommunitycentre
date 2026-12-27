@@ -87,21 +87,11 @@ export function AdminClassesTable({
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
         {embedded ? (
-          <div>
-            <h2 className="font-heading text-xl font-semibold">Programmes</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Create, edit, and publish Qur&apos;an and Islamic education programmes.
-            </p>
-          </div>
+          <h2 className="sr-only">Programmes</h2>
         ) : (
-          <div>
-            <h1 className="font-heading text-3xl font-semibold">Manage {EDUCATION_NAV_LABEL}</h1>
-            <p className="mt-2 text-muted-foreground">
-              Create, edit, and manage Qur&apos;an and Islamic education programmes.
-            </p>
-          </div>
+          <h1 className="sr-only">Manage {EDUCATION_NAV_LABEL}</h1>
         )}
         <ButtonLink href={`${ADMIN_EDUCATION_PATH}/new`} className="btn-gold">
           <Plus className="mr-2 h-4 w-4" />
@@ -123,7 +113,7 @@ export function AdminClassesTable({
             {classes.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
-                  No programmes yet. Create your first programme.
+                  No programmes yet.
                 </TableCell>
               </TableRow>
             ) : (

@@ -93,6 +93,12 @@ export async function sendDonationReceipt(donation: Donation) {
       <table style="border-collapse:collapse;margin:16px 0">
         <tr><td style="padding:8px;border:1px solid #ddd"><strong>Amount</strong></td><td style="padding:8px;border:1px solid #ddd">${formattedAmount}</td></tr>
         <tr><td style="padding:8px;border:1px solid #ddd"><strong>Category</strong></td><td style="padding:8px;border:1px solid #ddd">${categoryLabel}</td></tr>
+        ${
+          donation.fitrahPeopleCount && donation.fitrahRateCents
+            ? `<tr><td style="padding:8px;border:1px solid #ddd"><strong>People</strong></td><td style="padding:8px;border:1px solid #ddd">${donation.fitrahPeopleCount}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #ddd"><strong>Fitrah rate</strong></td><td style="padding:8px;border:1px solid #ddd">${formatDonationMoney(donation.fitrahRateCents / 100, currency)}</td></tr>`
+            : ""
+        }
         <tr><td style="padding:8px;border:1px solid #ddd"><strong>Date</strong></td><td style="padding:8px;border:1px solid #ddd">${formattedDate}</td></tr>
         <tr><td style="padding:8px;border:1px solid #ddd"><strong>Provider</strong></td><td style="padding:8px;border:1px solid #ddd">${donation.provider}</td></tr>
         <tr><td style="padding:8px;border:1px solid #ddd"><strong>Transaction ID</strong></td><td style="padding:8px;border:1px solid #ddd">${transactionId}</td></tr>
@@ -151,13 +157,23 @@ export async function sendDonationAdminNotification(donation: Donation) {
     to: notificationEmail,
     replyTo: donation.donorEmail || undefined,
     subject: `[Donation] ${categoryLabel} — ${formattedAmount}`,
-    text: `Donor: ${donorLabel}\nEmail: ${donorEmail}\nAmount: ${formattedAmount}\nCategory: ${categoryLabel}\nProvider: ${donation.provider}\nDate: ${formattedDate}\nTransaction ID: ${transactionId}`,
+    text: `Donor: ${donorLabel}\nEmail: ${donorEmail}\nAmount: ${formattedAmount}\nCategory: ${categoryLabel}${
+      donation.fitrahPeopleCount && donation.fitrahRateCents
+        ? `\nPeople: ${donation.fitrahPeopleCount}\nFitrah rate: ${formatDonationMoney(donation.fitrahRateCents / 100, currency)}`
+        : ""
+    }\nProvider: ${donation.provider}\nDate: ${formattedDate}\nTransaction ID: ${transactionId}`,
     html: `
       <h2>New Donation Received</h2>
       <p><strong>Donor:</strong> ${donorLabel}</p>
       <p><strong>Email:</strong> ${donorEmail}</p>
       <p><strong>Amount:</strong> ${formattedAmount}</p>
       <p><strong>Category:</strong> ${categoryLabel}</p>
+      ${
+        donation.fitrahPeopleCount && donation.fitrahRateCents
+          ? `<p><strong>People:</strong> ${donation.fitrahPeopleCount}</p>
+      <p><strong>Fitrah rate:</strong> ${formatDonationMoney(donation.fitrahRateCents / 100, currency)}</p>`
+          : ""
+      }
       <p><strong>Provider:</strong> ${donation.provider}</p>
       <p><strong>Date:</strong> ${formattedDate}</p>
       <p><strong>Transaction ID:</strong> ${transactionId}</p>
@@ -184,6 +200,61 @@ export async function sendRegistrationConfirmation(data: {
       ${data.classSchedule ? `<p><strong>Schedule:</strong> ${data.classSchedule}</p>` : ""}
       <p>We will contact you shortly with further class details.</p>
       <p>JazakAllah khair,<br>${siteName}</p>
+    `,
+  });
+
+  return result !== "failed";
+}
+
+export async function sendEventRegistrationConfirmation(data: {
+  name: string;
+  email: string;
+  eventTitle: string;
+  eventStartAt?: string | null;
+}) {
+  const siteName = await brandedSiteName();
+  const result = await sendEmail({
+    to: data.email,
+    subject: "Event Registration Confirmation",
+    html: `
+      <h2>Registration Confirmed</h2>
+      <p>Dear ${data.name},</p>
+      <p>Thank you for registering for <strong>${data.eventTitle}</strong>.</p>
+      ${data.eventStartAt ? `<p><strong>Date:</strong> ${data.eventStartAt}</p>` : ""}
+      <p>We will contact you shortly with further event details.</p>
+      <p>JazakAllah khair,<br>${siteName}</p>
+    `,
+  });
+
+  return result !== "failed";
+}
+
+export async function sendEventRegistrationAdminNotification(data: {
+  name: string;
+  email: string;
+  phone?: string | null;
+  notes?: string | null;
+  eventTitle: string;
+}) {
+  const notificationEmail = await getNotificationEmail();
+
+  if (!notificationEmail) {
+    console.warn("Email not configured — event registration stored in database only.");
+    return false;
+  }
+
+  const result = await sendEmail({
+    to: notificationEmail,
+    replyTo: data.email,
+    subject: `[Event Registration] ${data.eventTitle}`,
+    text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone || "N/A"}\nEvent: ${data.eventTitle}\nNotes: ${data.notes || "N/A"}`,
+    html: `
+      <h2>New Event Registration</h2>
+      <p><strong>Name:</strong> ${data.name}</p>
+      <p><strong>Email:</strong> ${data.email}</p>
+      <p><strong>Phone:</strong> ${data.phone || "N/A"}</p>
+      <p><strong>Event:</strong> ${data.eventTitle}</p>
+      <p><strong>Notes:</strong> ${data.notes || "N/A"}</p>
     `,
   });
 

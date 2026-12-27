@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -47,10 +46,6 @@ export function AdminMessageFormModal({
           <DialogTitle>
             {editingId ? "Edit message" : "Create message"}
           </DialogTitle>
-          <DialogDescription>
-            Priority messages take over the TV rotation while they are valid.
-            Normal messages rotate when no priority messages are active.
-          </DialogDescription>
         </DialogHeader>
 
         <div className="admin-messages-form-fields">
@@ -104,11 +99,6 @@ export function AdminMessageFormModal({
           <div className="admin-messages-toggle-row">
             <div>
               <Label htmlFor="message-on-tv">On TV</Label>
-              <p className="admin-messages-toggle-hint">
-                {onTv
-                  ? "Message can appear on TV when scheduled and its section is enabled."
-                  : "Message is saved but will not appear on TV."}
-              </p>
             </div>
             <div className="admin-messages-rotation-control">
               <Switch

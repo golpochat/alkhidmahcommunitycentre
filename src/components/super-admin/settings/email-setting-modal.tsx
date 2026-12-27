@@ -184,7 +184,6 @@ export function EmailSettingModal({
             <Input
               id="smtpHost"
               {...register("smtpHost")}
-              placeholder="smtp.sendgrid.net"
             />
             {errors.smtpHost && (
               <p className="text-sm text-destructive">{errors.smtpHost.message}</p>
@@ -272,7 +271,6 @@ export function EmailSettingModal({
             <Input
               id="smtpUsername"
               {...register("smtpUsername")}
-              placeholder="username@example.com"
             />
             {errors.smtpUsername && (
               <p className="text-sm text-destructive">

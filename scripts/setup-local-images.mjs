@@ -21,12 +21,6 @@ function unsplash(photoId, width, height) {
 
 const downloads = {
   "images/hero/masjid-hero.jpg": unsplash(PHOTOS.congregation, 1920, 1080),
-  "images/heroes/about.jpg": unsplash(PHOTOS.mosqueInterior, 1920, 900),
-  "images/heroes/classes.jpg": unsplash(PHOTOS.menPraying, 1920, 900),
-  "images/heroes/events.jpg": unsplash(PHOTOS.congregation, 1920, 900),
-  "images/heroes/gallery.jpg": unsplash(PHOTOS.mosqueInterior, 1920, 1080),
-  "images/heroes/donations.jpg": unsplash(PHOTOS.congregation, 1920, 800),
-  "images/heroes/contact.jpg": unsplash(PHOTOS.congregation, 1920, 1080),
   "images/classes/quran-class.jpg": unsplash(PHOTOS.menPraying, 1200, 900),
   "images/classes/adult-quran.jpg": unsplash(PHOTOS.prayerHall, 1200, 900),
   "images/classes/arabic-class.jpg": unsplash(PHOTOS.menPraying, 1200, 800),

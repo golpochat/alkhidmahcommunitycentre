@@ -60,6 +60,7 @@ export async function PUT(
         endAt: validated.endAt ? new Date(validated.endAt) : null,
         location: validated.location ?? null,
         imageUrl: validated.imageUrl ?? null,
+        registrationOpen: validated.registrationOpen ?? existing.registrationOpen,
         publishAt: validated.publishAt ? new Date(validated.publishAt) : null,
         unpublishAt: validated.unpublishAt ? new Date(validated.unpublishAt) : null,
       },

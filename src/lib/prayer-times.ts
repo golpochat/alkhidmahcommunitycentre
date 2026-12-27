@@ -175,19 +175,6 @@ async function getLastResortResolvedPrayerTimes(
   date: Date,
   dateKey: string,
 ): Promise<PrayerTimesResponse | null> {
-  const monthly = await db.monthlyTimetable.findFirst({
-    where: { date },
-  });
-
-  if (monthly?.fajrAdhan) {
-    const built = await buildPrayerTimesFromMonthlyRow(date, dateKey, monthly);
-    return {
-      ...built,
-      degraded: true,
-      warning: SAVED_TIMES_WARNING,
-    };
-  }
-
   const ramadan = await db.ramadanTimetable.findFirst({
     where: { date },
   });
@@ -359,63 +346,6 @@ function buildStoredPrayerSlot(
   };
 }
 
-async function buildPrayerTimesFromMonthlyRow(
-  date: Date,
-  dateKey: string,
-  row: {
-    fajrAdhan: string | null;
-    fajrIqama: string | null;
-    dhuhrAdhan: string | null;
-    dhuhrIqama: string | null;
-    asrAdhan: string | null;
-    asrIqama: string | null;
-    maghribAdhan: string | null;
-    maghribIqama: string | null;
-    ishaAdhan: string | null;
-    ishaIqama: string | null;
-    sunrise: string | null;
-  }
-): Promise<PrayerTimesResponse> {
-  const friday = isFriday(date);
-  let dates = buildDateLabels(dateKey, null);
-
-  try {
-    const aladhan = await fetchAlAdhan(date);
-    dates = buildDateLabels(dateKey, aladhan.data.date.hijri);
-  } catch {
-    // English date only when Hijri lookup is unavailable
-  }
-
-  const jumuah = friday ? await resolveConfiguredJumuahSlots() : [];
-  const replaceDhuhrWithJumuah = friday && jumuah.length > 0;
-  const config = await getMosquePrayerConfig();
-  const eid = await resolveEidForDisplay(dateKey, config);
-
-  const response: PrayerTimesResponse = {
-    date: dateKey,
-    ...dates,
-    sunrise: normalizeTime(row.sunrise),
-    isFriday: friday,
-    prayers: {
-      fajr: buildStoredPrayerSlot(row.fajrAdhan, row.fajrIqama),
-      dhuhr: replaceDhuhrWithJumuah
-        ? null
-        : buildStoredPrayerSlot(row.dhuhrAdhan, row.dhuhrIqama),
-      asr: buildStoredPrayerSlot(row.asrAdhan, row.asrIqama),
-      maghrib: buildStoredPrayerSlot(row.maghribAdhan, row.maghribIqama),
-      isha: buildStoredPrayerSlot(row.ishaAdhan, row.ishaIqama),
-    },
-    jumuah,
-    configuredJumuah: await resolveConfiguredJumuahSlots(),
-    eid,
-    nextPrayer: null,
-    degraded: false,
-  };
-
-  response.nextPrayer = findNextPrayer(response);
-  return response;
-}
-
 async function buildPrayerTimesFromRamadanRow(
   date: Date,
   dateKey: string,
@@ -461,25 +391,9 @@ async function buildPrayerTimesFromRamadanRow(
   return response;
 }
 
-/** TV display: prefer live mosque rules, then monthly timetable row, then API defaults. */
+/** TV display: use live mosque rules and the same resolver as the public timetable. */
 export async function getPrayerTimesForDisplay(
   dateParam?: string | null
 ): Promise<PrayerTimesResponse> {
-  const date = parseDateParam(dateParam);
-  const dateKey = toDateKey(date);
-
-  const config = await getMosquePrayerConfig();
-  if (hasSavedDailyPrayerRules(config)) {
-    return getPrayerTimesForDate(dateParam);
-  }
-
-  const monthly = await db.monthlyTimetable.findFirst({
-    where: { date },
-  });
-
-  if (monthly?.fajrAdhan) {
-    return buildPrayerTimesFromMonthlyRow(date, dateKey, monthly);
-  }
-
   return getPrayerTimesForDate(dateParam);
 }

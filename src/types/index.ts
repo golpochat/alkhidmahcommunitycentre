@@ -104,6 +104,7 @@ export interface MosqueClass {
   slug: string;
   description: string;
   ageGroup: string | null;
+  audience: string | null;
   schedule: string | null;
   fee: number | null;
   teacher: string | null;

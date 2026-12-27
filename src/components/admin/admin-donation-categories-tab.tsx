@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -186,11 +185,7 @@ export function AdminDonationCategoriesTab() {
     <div>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-heading text-xl font-semibold">Donation Categories</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Manage the donation cards shown on the public donations page. Unpublished
-            categories are hidden from visitors but remain available in donation history.
-          </p>
+          <h2 className="sr-only">Donation Categories</h2>
         </div>
         <Button type="button" className="btn-gold" onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" />
@@ -281,11 +276,6 @@ export function AdminDonationCategoriesTab() {
               <DialogTitle className="font-heading">
                 {dialogMode === "create" ? "Add Category" : "Edit Category"}
               </DialogTitle>
-              <DialogDescription>
-                {dialogMode === "create"
-                  ? "Create a new donation category. It starts unpublished until you toggle it on."
-                  : "Update the title and description shown on the donations page."}
-              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">

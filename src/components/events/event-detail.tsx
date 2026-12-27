@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
+import { EventRegistrationForm } from "@/components/events/event-registration-form";
 import type { SerializedEvent } from "@/lib/events";
 import { getGalleryCategoryLabel } from "@/lib/gallery";
 
@@ -17,13 +18,15 @@ interface GalleryStripItem {
 interface EventDetailProps {
   event: SerializedEvent;
   galleryItems?: GalleryStripItem[];
-  siteName: string;
 }
 
-export function EventDetail({ event, galleryItems = [], siteName }: EventDetailProps) {
+export function EventDetail({ event, galleryItems = [] }: EventDetailProps) {
   const endLabel = event.endAt
     ? format(parseISO(event.endAt), "HH:mm")
     : null;
+  const registrationClosed =
+    new Date(event.endAt ?? event.startAt).getTime() < Date.now();
+  const showRegistration = event.registrationOpen;
 
   return (
     <>
@@ -76,14 +79,30 @@ export function EventDetail({ event, galleryItems = [], siteName }: EventDetailP
       </section>
 
       <section className="section-padding">
-        <div className="section-container max-w-3xl">
-          <h2 className="heading-section mb-4">About This Event</h2>
-          <p className="mb-6 whitespace-pre-line text-muted-foreground">
+        <div
+          className={
+            showRegistration
+              ? "section-container grid gap-10 lg:grid-cols-[1.2fr_0.8fr]"
+              : "section-container max-w-3xl"
+          }
+        >
+          <p className="whitespace-pre-line text-muted-foreground">
             {event.description}
           </p>
-          <p className="text-sm text-muted-foreground">
-            Hosted by {siteName}. We look forward to welcoming you.
-          </p>
+          {showRegistration ? (
+            <div className="rounded-lg border border-gold/20 bg-secondary/20 p-6">
+              <h2 className="mb-6 font-heading text-2xl font-semibold">
+                Register for this event
+              </h2>
+              {registrationClosed ? (
+                <p className="text-muted-foreground">
+                  Registration for this event has closed.
+                </p>
+              ) : (
+                <EventRegistrationForm eventId={event.id} eventTitle={event.title} />
+              )}
+            </div>
+          ) : null}
         </div>
       </section>
 

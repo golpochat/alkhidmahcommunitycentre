@@ -27,6 +27,8 @@ export function LandscapeDisplayLayout({
           schedule={schedule}
           now={now}
           variant="landscape"
+          siteName={settings.siteName}
+          logoPath={settings.logoPath}
         />
 
         <div className="display-landscape-main display-landscape-section">

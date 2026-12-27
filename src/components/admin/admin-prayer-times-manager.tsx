@@ -56,7 +56,6 @@ import {
   AdminAdhanField,
 } from "@/components/admin/admin-adhan-offset-field";
 import { AdminIqamaField } from "@/components/admin/admin-iqama-field";
-import { AdminMonthlyTimetableTab } from "@/components/admin/admin-monthly-timetable-tab";
 import { AdminPrayerTimetablesHomeSectionPanel } from "@/components/admin/admin-prayer-timetables-home-section-panel";
 import { AdminRamadanTimetableTab } from "@/components/admin/admin-ramadan-timetable-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -609,7 +608,6 @@ export function AdminPrayerTimesManager() {
       <TabsList variant="line" className="admin-prayer-times-tabs-list">
         <TabsTrigger value="schedule">Daily Timetable</TabsTrigger>
         <TabsTrigger value="ramadan">Ramadan Timetable</TabsTrigger>
-        <TabsTrigger value="monthly">Monthly Timetable</TabsTrigger>
       </TabsList>
 
       <TabsContent
@@ -633,9 +631,6 @@ export function AdminPrayerTimesManager() {
             <div className="admin-prayer-times-tab-section">
               <div className="admin-prayer-times-tab-header admin-prayer-times-tab-header-daily">
                 <div>
-                  <h2 className="admin-prayer-times-tab-title">
-                    Daily Prayer Times
-                  </h2>
                   {formLoading && (
                     <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin text-gold" />
@@ -783,12 +778,7 @@ export function AdminPrayerTimesManager() {
             className="admin-prayer-times-inner-tab-content"
           >
             <div className="admin-prayer-times-tab-section">
-              <div className="admin-prayer-times-tab-header">
-                <div>
-                  <h2 className="admin-prayer-times-tab-title">
-                    Jumu&apos;ah Prayers
-                  </h2>
-                </div>
+              <div className="admin-prayer-times-tab-header sm:justify-end">
                 <Button type="button" variant="outline" onClick={addJumuah}>
                   <Plus className="mr-2 h-4 w-4" />
                   Add Jumu&apos;ah Prayer
@@ -797,42 +787,117 @@ export function AdminPrayerTimesManager() {
               <div className="admin-prayer-times-tab-body">
                 {jumuahSlots.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    Default Jumu&apos;ah prayer times load automatically. Add
-                    entries to override.
+                    No Jumu&apos;ah prayers.
                   </p>
                 ) : (
-                  <div className="admin-prayer-times-table-wrap">
-                    <Table className="prayer-times-table admin-prayer-times-table admin-prayer-times-table--slots">
-                      <colgroup>
-                        <col className="admin-prayer-times-col-label" />
-                        <col className="admin-prayer-times-col-value" />
-                        <col className="admin-prayer-times-col-actions" />
-                      </colgroup>
-                      <TableHeader>
-                        <TableRow className="prayer-times-table-head hover:bg-transparent">
-                          <TableHead className="prayer-times-table-head-cell">
-                            Prayer
-                          </TableHead>
-                          <TableHead className="prayer-times-table-head-cell">
-                            Adhan
-                          </TableHead>
-                          <TableHead
-                            className="prayer-times-table-head-cell admin-prayer-times-actions-head"
-                            aria-label="Actions"
-                          />
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {jumuahSlots.map((jumuah) => (
-                          <TableRow
-                            key={jumuah.index}
-                            className="prayer-times-table-row"
-                          >
-                            <TableCell className="prayer-times-table-cell admin-prayer-times-slot-label-cell font-medium">
+                  <>
+                    <div className="admin-prayer-times-table-wrap admin-jumuah-table-desktop">
+                      <Table className="prayer-times-table admin-prayer-times-table admin-prayer-times-table--slots admin-prayer-times-table--jumuah">
+                        <colgroup>
+                          <col className="admin-prayer-times-col-label" />
+                          <col className="admin-prayer-times-col-jumuah-time" />
+                          <col className="admin-prayer-times-col-jumuah-time" />
+                          <col className="admin-prayer-times-col-actions" />
+                        </colgroup>
+                        <TableHeader>
+                          <TableRow className="prayer-times-table-head hover:bg-transparent">
+                            <TableHead className="prayer-times-table-head-cell">
+                              Prayer
+                            </TableHead>
+                            <TableHead className="prayer-times-table-head-cell">
+                              Adhan
+                            </TableHead>
+                            <TableHead className="prayer-times-table-head-cell">
+                              Iqama
+                            </TableHead>
+                            <TableHead
+                              className="prayer-times-table-head-cell admin-prayer-times-actions-head"
+                              aria-label="Actions"
+                            />
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {jumuahSlots.map((jumuah) => (
+                            <TableRow
+                              key={jumuah.index}
+                              className="prayer-times-table-row"
+                            >
+                              <TableCell className="prayer-times-table-cell admin-prayer-times-slot-label-cell font-medium">
+                                {getJumuahPrayerLabel(jumuah.index)}
+                              </TableCell>
+                              <TableCell className="prayer-times-table-cell admin-prayer-times-value-cell">
+                                <Input
+                                  type="time"
+                                  value={jumuah.adhan}
+                                  onChange={(event) =>
+                                    setJumuahSlots((current) =>
+                                      current.map((item) =>
+                                        item.index === jumuah.index
+                                          ? { ...item, adhan: event.target.value }
+                                          : item,
+                                      ),
+                                    )
+                                  }
+                                />
+                              </TableCell>
+                              <TableCell className="prayer-times-table-cell admin-prayer-times-value-cell">
+                                <Input
+                                  type="time"
+                                  value={jumuah.iqama}
+                                  onChange={(event) =>
+                                    setJumuahSlots((current) =>
+                                      current.map((item) =>
+                                        item.index === jumuah.index
+                                          ? { ...item, iqama: event.target.value }
+                                          : item,
+                                      ),
+                                    )
+                                  }
+                                />
+                              </TableCell>
+                              <TableCell className="prayer-times-table-cell admin-prayer-times-actions-cell">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeJumuah(jumuah.index)}
+                                  aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index)}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                    <div className="admin-jumuah-cards-mobile">
+                      {jumuahSlots.map((jumuah) => (
+                        <div
+                          key={`mobile-${jumuah.index}`}
+                          className="admin-jumuah-card"
+                        >
+                          <div className="admin-jumuah-card-header">
+                            <p className="font-medium">
                               {getJumuahPrayerLabel(jumuah.index)}
-                            </TableCell>
-                            <TableCell className="prayer-times-table-cell admin-prayer-times-value-cell">
+                            </p>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => removeJumuah(jumuah.index)}
+                              aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index)}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          </div>
+                          <div className="admin-jumuah-card-fields">
+                            <div className="space-y-2">
+                              <Label htmlFor={`jumuah-adhan-${jumuah.index}`}>
+                                Adhan
+                              </Label>
                               <Input
+                                id={`jumuah-adhan-${jumuah.index}`}
                                 type="time"
                                 value={jumuah.adhan}
                                 onChange={(event) =>
@@ -845,23 +910,31 @@ export function AdminPrayerTimesManager() {
                                   )
                                 }
                               />
-                            </TableCell>
-                            <TableCell className="prayer-times-table-cell admin-prayer-times-actions-cell">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => removeJumuah(jumuah.index)}
-                                aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index)}`}
-                              >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor={`jumuah-iqama-${jumuah.index}`}>
+                                Iqama
+                              </Label>
+                              <Input
+                                id={`jumuah-iqama-${jumuah.index}`}
+                                type="time"
+                                value={jumuah.iqama}
+                                onChange={(event) =>
+                                  setJumuahSlots((current) =>
+                                    current.map((item) =>
+                                      item.index === jumuah.index
+                                        ? { ...item, iqama: event.target.value }
+                                        : item,
+                                    ),
+                                  )
+                                }
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -879,9 +952,6 @@ export function AdminPrayerTimesManager() {
             <div className="admin-prayer-times-tab-section">
               <div className="admin-prayer-times-tab-header">
                 <div className="space-y-1">
-                  <h2 className="admin-prayer-times-tab-title">
-                    Eid Prayer Times
-                  </h2>
                   {formLoading && (
                     <p className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin text-gold" />
@@ -949,9 +1019,6 @@ export function AdminPrayerTimesManager() {
                   <span className="font-medium text-foreground">
                     {eidStatusLabel(eidForms[eidType])}
                   </span>
-                  {". "}
-                  Save keeps this Eid as a draft. Confirm & Go Live publishes it
-                  on the homepage and TV until the last Eid prayer.
                 </p>
 
                 <div
@@ -961,7 +1028,7 @@ export function AdminPrayerTimesManager() {
                 >
                   {eidPrayers.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No Eid prayers yet. Add at least one congregation time.
+                      No Eid prayers yet.
                     </p>
                   ) : (
                     <div className="admin-prayer-times-table-wrap">
@@ -1073,10 +1140,6 @@ export function AdminPrayerTimesManager() {
 
       <TabsContent value="ramadan" className="admin-prayer-times-tab-content">
         <AdminRamadanTimetableTab />
-      </TabsContent>
-
-      <TabsContent value="monthly" className="admin-prayer-times-tab-content">
-        <AdminMonthlyTimetableTab />
       </TabsContent>
     </Tabs>
     </div>

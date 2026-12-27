@@ -8,12 +8,32 @@ import {
   type AboutValue,
   type AboutValueIconKey,
 } from "@/lib/about-content-types";
+import { ESTABLISHED_DATE } from "@/lib/constants";
 import { getSettingsMap } from "@/lib/queries";
 import { COMMITTEE_MEMBERS } from "@/lib/seed-data";
 import type { CommitteeMember } from "@/types";
 
 export type { AboutPageContent, AboutValue, AboutValueIconKey } from "@/lib/about-content-types";
 export { ABOUT_VALUE_ICON_KEYS, ABOUT_SETTING_KEYS } from "@/lib/about-content-types";
+
+const DEFAULT_MISSION_PARAGRAPH_1 =
+  "To serve the Muslim community of Clondalkin by providing a centre for the five daily prayers, Jumu'ah, Islamic education, and charitable outreach — while fostering understanding and good relations with our neighbours.";
+const DEFAULT_MISSION_PARAGRAPH_2 =
+  "We strive to nurture faith, knowledge, and compassion in every member of our community, from the youngest child learning their first surah to elders sharing wisdom and experience.";
+const DEFAULT_HISTORY_PARAGRAPH_1 =
+  "Established on 12 June 2014 by a group of dedicated community members, Al Khidmah began as a small prayer space serving a handful of families in Clondalkin. Through the generosity of donors and volunteers, we expanded into a full community centre.";
+const DEFAULT_HISTORY_PARAGRAPH_2 =
+  "Today, we serve hundreds of families with daily prayers, weekend Quran classes, youth programmes, Ramadan iftars, and charitable initiatives. Our registered charity status ensures transparency and accountability in all our financial operations.";
+
+export const DEFAULT_ABOUT_STORY = {
+  missionTitle: "Our Mission",
+  missionDescription: `${DEFAULT_MISSION_PARAGRAPH_1}\n\n${DEFAULT_MISSION_PARAGRAPH_2}`,
+  missionImageUrl: "",
+  historyTitle: "Our History",
+  historyDescription: `${DEFAULT_HISTORY_PARAGRAPH_1}\n\n${DEFAULT_HISTORY_PARAGRAPH_2}`,
+  historyImageUrl: "",
+  establishedDate: ESTABLISHED_DATE,
+} as const;
 
 const DEFAULT_VALUES: AboutValue[] = [
   {
@@ -80,6 +100,38 @@ function normalizeLogoUrl(logoUrl: unknown) {
   return typeof logoUrl === "string" ? logoUrl.trim() : "";
 }
 
+function settingText(
+  map: Record<string, string>,
+  key: string,
+  fallback: string,
+) {
+  const value = map[key]?.trim();
+  return value || fallback;
+}
+
+function storyDescription(
+  map: Record<string, string>,
+  descriptionKey: string,
+  paragraph1Key: string,
+  paragraph2Key: string,
+  fallback: string,
+  defaultParagraph1: string,
+  defaultParagraph2: string,
+) {
+  const description = map[descriptionKey]?.trim();
+  if (description) return description;
+
+  const paragraph1 = map[paragraph1Key]?.trim();
+  const paragraph2 = map[paragraph2Key]?.trim();
+  if (paragraph1 || paragraph2) {
+    return [paragraph1 || defaultParagraph1, paragraph2 || defaultParagraph2]
+      .filter(Boolean)
+      .join("\n\n");
+  }
+
+  return fallback;
+}
+
 function normalizeValues(values: AboutValue[]): AboutValue[] {
   return values
     .filter((item) => item.title?.trim() && item.description?.trim())
@@ -116,6 +168,41 @@ export const getAboutPageContent = cache(async (): Promise<AboutPageContent> => 
   );
 
   return {
+    missionTitle: settingText(
+      map,
+      ABOUT_SETTING_KEYS.missionTitle,
+      DEFAULT_ABOUT_STORY.missionTitle,
+    ),
+    missionDescription: storyDescription(
+      map,
+      ABOUT_SETTING_KEYS.missionDescription,
+      ABOUT_SETTING_KEYS.missionParagraph1,
+      ABOUT_SETTING_KEYS.missionParagraph2,
+      DEFAULT_ABOUT_STORY.missionDescription,
+      DEFAULT_MISSION_PARAGRAPH_1,
+      DEFAULT_MISSION_PARAGRAPH_2,
+    ),
+    missionImageUrl: map[ABOUT_SETTING_KEYS.missionImageUrl]?.trim() ?? "",
+    historyTitle: settingText(
+      map,
+      ABOUT_SETTING_KEYS.historyTitle,
+      DEFAULT_ABOUT_STORY.historyTitle,
+    ),
+    historyDescription: storyDescription(
+      map,
+      ABOUT_SETTING_KEYS.historyDescription,
+      ABOUT_SETTING_KEYS.historyParagraph1,
+      ABOUT_SETTING_KEYS.historyParagraph2,
+      DEFAULT_ABOUT_STORY.historyDescription,
+      DEFAULT_HISTORY_PARAGRAPH_1,
+      DEFAULT_HISTORY_PARAGRAPH_2,
+    ),
+    historyImageUrl: map[ABOUT_SETTING_KEYS.historyImageUrl]?.trim() ?? "",
+    establishedDate: settingText(
+      map,
+      ABOUT_SETTING_KEYS.establishedDate,
+      DEFAULT_ABOUT_STORY.establishedDate,
+    ),
     valuesVisible: parseBoolean(map[ABOUT_SETTING_KEYS.valuesVisible], true),
     committeeVisible: parseBoolean(map[ABOUT_SETTING_KEYS.committeeVisible], true),
     values: values.length > 0 ? values : DEFAULT_VALUES,
@@ -125,6 +212,13 @@ export const getAboutPageContent = cache(async (): Promise<AboutPageContent> => 
 
 export async function saveAboutPageContent(content: AboutPageContent) {
   const entries: Array<[string, string]> = [
+    [ABOUT_SETTING_KEYS.missionTitle, content.missionTitle.trim()],
+    [ABOUT_SETTING_KEYS.missionDescription, content.missionDescription.trim()],
+    [ABOUT_SETTING_KEYS.missionImageUrl, content.missionImageUrl.trim()],
+    [ABOUT_SETTING_KEYS.historyTitle, content.historyTitle.trim()],
+    [ABOUT_SETTING_KEYS.historyDescription, content.historyDescription.trim()],
+    [ABOUT_SETTING_KEYS.historyImageUrl, content.historyImageUrl.trim()],
+    [ABOUT_SETTING_KEYS.establishedDate, content.establishedDate.trim()],
     [ABOUT_SETTING_KEYS.valuesVisible, String(content.valuesVisible)],
     [ABOUT_SETTING_KEYS.committeeVisible, String(content.committeeVisible)],
     [ABOUT_SETTING_KEYS.values, JSON.stringify(normalizeValues(content.values))],

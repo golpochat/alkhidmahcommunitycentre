@@ -26,33 +26,25 @@ export default async function SuperAdminDashboardPage() {
   const cards = [
     {
       title: "Staff & Users",
-      description: "Invite staff, assign roles, and oversee member accounts.",
       href: "/super-admin/users",
       icon: Users,
       stat: `${staffCount} staff · ${memberCount} members`,
     },
     {
       title: "Roles & Permissions",
-      description: "Create roles and control what each role can access.",
       href: "/super-admin/roles",
       icon: Shield,
-      stat: "Access control",
     },
     {
       title: "Settings",
-      description: "Manage site details, payments, email, and branding.",
       href: "/super-admin/settings",
       icon: Settings,
-      stat: "Global config",
     },
   ];
 
   return (
     <div>
       <h1 className="sr-only">Dashboard</h1>
-      <p className="mb-8 text-muted-foreground">
-        Level 1 control centre. Manage staff accounts, roles, and site-wide settings from here.
-      </p>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => (
@@ -63,8 +55,9 @@ export default async function SuperAdminDashboardPage() {
                 <card.icon className="h-5 w-5 text-gold" />
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground">{card.description}</p>
-                <p className="mt-3 text-xs font-medium text-gold">{card.stat}</p>
+                {card.stat ? (
+                  <p className="text-xs font-medium text-gold">{card.stat}</p>
+                ) : null}
               </CardContent>
             </Card>
           </Link>

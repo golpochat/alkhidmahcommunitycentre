@@ -82,7 +82,7 @@ function QrPreview({ url, cached }: { url: string; cached?: string | null }) {
   if (!preview) {
     return (
       <div className="ramadan-payment-qr-preview ramadan-payment-qr-preview--empty">
-        Select a category to preview QR
+        No QR selected
       </div>
     );
   }
@@ -141,10 +141,6 @@ export function RamadanPaymentQR({
     <section className="ramadan-payment-qr-section mt-8 mb-8">
       <div className="ramadan-payment-qr-header">
         <h3 className="ramadan-payment-qr-title">Donation QR Codes</h3>
-        <p className="ramadan-payment-qr-description">
-          Choose up to {RAMADAN_QR_MAX_SLOTS} donation categories. The payment
-          link and QR code are generated automatically.
-        </p>
       </div>
 
       <div className="ramadan-payment-qr-grid">

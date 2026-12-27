@@ -39,6 +39,7 @@ export default async function UserDashboardLayout({
           defaultTitle="My Account"
           basePath="/user"
           siteName={branding.siteName}
+          copyrightText={branding.copyrightText}
         >
           {children}
         </DashboardShell>

@@ -26,7 +26,12 @@ export default async function SuperAdminDashboardLayout({
       <SessionCookieSync />
       <SuperAdminSidebar siteName={branding.siteName} />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <SuperAdminShell email={session.email} name={session.name} siteName={branding.siteName}>
+        <SuperAdminShell
+          email={session.email}
+          name={session.name}
+          siteName={branding.siteName}
+          copyrightText={branding.copyrightText}
+        >
           {children}
         </SuperAdminShell>
       </div>

@@ -109,7 +109,7 @@
   }
 
   .btn-gold {
-    @apply bg-gold text-mosque-black shadow-gold transition-all hover:bg-gold-light hover:shadow-card-hover;
+    @apply !bg-gold !text-mosque-black shadow-gold transition-all hover:!bg-gold-light hover:shadow-card-hover;
   }
 
   .btn-emerald {
@@ -167,15 +167,15 @@
   }
 
   .footer-main {
-    @apply py-8 md:py-10;
+    @apply py-6 md:py-7;
   }
 
   .footer-main-grid {
-    @apply grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6;
+    @apply grid items-start gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-8;
   }
 
   .footer-brand {
-    @apply space-y-3 sm:col-span-2 lg:col-span-1;
+    @apply space-y-2 sm:col-span-2 md:col-span-3 lg:col-span-1;
   }
 
   .footer-logo {
@@ -185,14 +185,14 @@
   .header-logo {
     display: flex;
     align-items: center;
-    padding: 8px 0;
+    padding: 0;
     flex-shrink: 0;
   }
 
   .header-logo img,
   .header-logo-image {
-    height: 72px;
-    min-height: 72px;
+    height: 52px;
+    min-height: 52px;
     width: auto;
     max-height: none;
     object-fit: contain;
@@ -201,33 +201,33 @@
   @media (max-width: 767px) {
     .header-logo img,
     .header-logo-image {
-      height: 60px;
-      min-height: 60px;
+      height: 44px;
+      min-height: 44px;
     }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
     .header-logo img,
     .header-logo-image {
-      height: 52px;
-      min-height: 52px;
+      height: 40px;
+      min-height: 40px;
     }
   }
 
   .footer-brand-text {
-    @apply max-w-xs text-sm leading-relaxed text-neutral-400;
+    @apply max-w-sm text-sm leading-relaxed text-neutral-400 lg:max-w-xs;
   }
 
   .footer-heading {
-    @apply mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-gold;
+    @apply mb-2 font-heading text-sm font-semibold uppercase tracking-wide text-gold;
   }
 
   .footer-link-list {
-    @apply space-y-0.5;
+    @apply grid grid-cols-2 gap-x-4;
   }
 
   .footer-link {
-    @apply inline-flex min-h-8 items-center py-1 text-sm text-neutral-400 transition-colors hover:text-gold;
+    @apply inline-flex min-h-8 items-center py-0.5 text-sm text-neutral-400 transition-colors hover:text-gold md:min-h-7;
   }
 
   .footer-contact-list {
@@ -240,6 +240,10 @@
 
   .footer-contact-icon {
     @apply mt-0.5 h-4 w-4 shrink-0 text-gold;
+  }
+
+  .footer-social {
+    @apply sm:col-span-2 md:col-span-1;
   }
 
   .footer-social-row {
@@ -255,7 +259,7 @@
   }
 
   .footer-legal-inner {
-    @apply flex flex-col gap-3 py-4 text-xs text-neutral-500 md:flex-row md:items-center md:justify-between;
+    @apply flex flex-col gap-2 py-3 text-xs text-neutral-500 lg:flex-row lg:items-center lg:justify-between lg:gap-6;
   }
 
   .footer-legal-copy,
@@ -263,8 +267,20 @@
     @apply text-neutral-500;
   }
 
+  .footer-legal-copy {
+    @apply lg:shrink-0;
+  }
+
+  .footer-legal-charity {
+    @apply space-y-0.5 lg:shrink-0 lg:text-right;
+  }
+
   .footer-legal-links {
-    @apply flex flex-wrap gap-x-4 gap-y-0;
+    @apply flex flex-wrap items-center gap-x-4 gap-y-0 lg:justify-center;
+  }
+
+  .footer-legal-links .footer-link {
+    @apply min-h-7 py-0 text-xs text-neutral-500;
   }
 
   .cookie-notice {
@@ -578,6 +594,42 @@
 
   .donation-success-footer {
     @apply border-t border-border pt-6 text-xs text-muted-foreground;
+  }
+
+  .donation-page-header {
+    @apply mb-8 space-y-3;
+  }
+
+  .donation-checkout-dialog {
+    @apply w-full flex-col gap-4;
+  }
+
+  .donation-checkout-form {
+    @apply flex min-h-0 flex-1 flex-col gap-4 overflow-hidden;
+  }
+
+  .donation-checkout-body {
+    @apply min-h-0 flex-1 overflow-y-auto pr-1;
+  }
+
+  .donation-step-list {
+    @apply grid grid-cols-3 gap-2;
+  }
+
+  .donation-step-item {
+    @apply rounded-md border border-border px-2 py-1.5 text-center text-xs text-muted-foreground;
+  }
+
+  .donation-step-item-active {
+    @apply border-gold bg-gold/10 font-medium text-gold;
+  }
+
+  .donation-step-item-done {
+    @apply border-gold/40 text-foreground;
+  }
+
+  .donation-checkout-actions {
+    @apply flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between;
   }
 
   .admin-dashboard-footer {
@@ -1037,6 +1089,39 @@
 
   .admin-prayer-times-table--slots .admin-prayer-times-col-actions {
     width: 16%;
+  }
+
+  .admin-prayer-times-table--jumuah .admin-prayer-times-col-label {
+    width: 24%;
+  }
+
+  .admin-prayer-times-table--jumuah .admin-prayer-times-col-jumuah-time {
+    width: 32%;
+  }
+
+  .admin-prayer-times-table-wrap .admin-prayer-times-table--jumuah {
+    min-width: 32rem;
+  }
+
+  .admin-jumuah-table-desktop {
+    display: block;
+  }
+
+  .admin-jumuah-cards-mobile {
+    display: none;
+    gap: 0.75rem;
+  }
+
+  .admin-jumuah-card {
+    @apply space-y-3 rounded-lg border border-border p-3;
+  }
+
+  .admin-jumuah-card-header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .admin-jumuah-card-fields {
+    @apply grid grid-cols-2 gap-3;
   }
 
   .admin-prayer-times-col-prayer,
@@ -4188,23 +4273,6 @@
     @apply font-semibold text-mosque-black;
   }
 
-  .admin-monthly-timetable-toolbar {
-    @apply mb-6 flex flex-col gap-4 rounded-lg border border-border p-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-4 sm:p-5;
-    background-color: color-mix(in srgb, var(--muted) 20%, transparent);
-  }
-
-  .admin-monthly-timetable-field {
-    @apply flex min-w-0 flex-1 flex-col gap-2 sm:max-w-[12rem];
-  }
-
-  .admin-monthly-load-button {
-    @apply w-full sm:w-auto sm:shrink-0;
-  }
-
-  .admin-monthly-generate-button {
-    @apply w-full sm:ml-auto sm:w-auto sm:min-w-[17rem] sm:shrink-0;
-  }
-
   .display-pin-gate {
     @apply flex min-h-screen items-center justify-center bg-background p-6;
   }
@@ -4293,6 +4361,14 @@
     .admin-prayer-times-table-wrap .admin-prayer-times-table--daily th:last-child {
       position: static;
       box-shadow: none;
+    }
+
+    .admin-jumuah-table-desktop {
+      display: none;
+    }
+
+    .admin-jumuah-cards-mobile {
+      display: grid;
     }
 
     .admin-prayer-times-adhan-adjust-cell,

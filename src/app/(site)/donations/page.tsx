@@ -4,10 +4,11 @@ import { listPublicDonationCategories } from "@/lib/donation-categories";
 import { createPageMetadata } from "@/lib/metadata";
 import { getSiteBranding } from "@/lib/site-branding";
 import { getDonationPaymentOptions } from "@/lib/payment-settings";
+import { getFitrahRateCents } from "@/lib/fitrah";
 
 export async function generateMetadata() {
   const branding = await getSiteBranding();
-  return createPageMetadata(
+  return await createPageMetadata(
     "Donations",
     `Support ${branding.siteName} with zakah, sadaqah, and charitable donations via Stripe or PayPal.`,
   );
@@ -18,10 +19,11 @@ interface DonationsPageProps {
 }
 
 export default async function DonationsPage({ searchParams }: DonationsPageProps) {
-  const [paymentOptions, categories, session] = await Promise.all([
+  const [paymentOptions, categories, session, fitrahRateCents] = await Promise.all([
     getDonationPaymentOptions(),
     listPublicDonationCategories(),
     getFreshSession(),
+    getFitrahRateCents(),
   ]);
 
   return (
@@ -29,6 +31,7 @@ export default async function DonationsPage({ searchParams }: DonationsPageProps
       categories={categories}
       initialCategory={searchParams.category}
       paymentOptions={paymentOptions}
+      fitrahRateCents={fitrahRateCents}
       defaultDonorEmail={session?.email}
       defaultDonorName={session?.name ?? undefined}
     />

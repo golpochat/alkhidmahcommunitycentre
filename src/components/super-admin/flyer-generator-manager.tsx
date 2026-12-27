@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, ImageIcon, Loader2, Sparkles } from "lucide-react";
+import { Download, ImageIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -117,20 +117,8 @@ export function FlyerGeneratorManager() {
 
   return (
     <div className="space-y-6">
-      <p className="text-muted-foreground">
-        Generate branded donation flyers with dynamic QR codes for print or digital
-        sharing. Files are saved to{" "}
-        <code className="text-sm text-gold">public/flyers/</code>.
-      </p>
-
       <Card>
-        <CardHeader>
-          <CardTitle className="font-heading flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-gold" />
-            Flyer Generator
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-6 md:grid-cols-2">
+        <CardContent className="grid gap-6 pt-6 md:grid-cols-2">
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Theme</Label>
@@ -175,22 +163,9 @@ export function FlyerGeneratorManager() {
                   <span className="font-medium text-foreground">QR URL:</span>{" "}
                   {selectedCategory.donationUrl}
                 </p>
-                {selectedCategory.description && (
-                  <p>
-                    <span className="font-medium text-foreground">Description:</span>{" "}
-                    {selectedCategory.description}
-                  </p>
-                )}
               </div>
             )}
               </div>
-            )}
-
-            {theme === "multi-category" && (
-              <p className="text-sm text-muted-foreground">
-                All six active categories will be included in a 2×3 grid with individual
-                QR codes.
-              </p>
             )}
 
             <Button
@@ -212,7 +187,7 @@ export function FlyerGeneratorManager() {
             <p className="mb-3 text-sm font-medium text-gold">Preview</p>
             {!result ? (
               <div className="flex min-h-[280px] items-center justify-center text-sm text-muted-foreground">
-                Generate a flyer to see the preview here.
+                No preview yet.
               </div>
             ) : (
               <div className="space-y-4">

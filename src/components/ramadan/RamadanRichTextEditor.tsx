@@ -325,7 +325,6 @@ export function RamadanRichTextEditor({
           syncValue();
         }}
         onInput={syncValue}
-        data-placeholder="Community iftar details, taraweeh reminders, parking notes..."
       />
     </div>
   );

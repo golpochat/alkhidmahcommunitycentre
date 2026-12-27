@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CLASS_AUDIENCE_VALUES } from "@/lib/classes";
 import { ADMIN_EVENT_CATEGORIES } from "@/lib/events";
 import { DEFAULT_DONATION_CURRENCY } from "@/lib/donation-processing-fee";
 import { validateMessageScheduleValues } from "@/lib/message-validation";
@@ -30,6 +31,7 @@ export const classSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   ageGroup: z.string().min(2).optional().nullable(),
+  audience: z.enum(CLASS_AUDIENCE_VALUES).optional().nullable(),
   schedule: z.string().min(3).optional().nullable(),
   fee: z.number().int().min(0).optional().nullable(),
   teacher: z.string().min(2).optional().nullable(),
@@ -48,13 +50,66 @@ export const registrationSchema = z.object({
   }),
 });
 
-export const donationFormSchema = z.object({
-  category: z.string().min(1, "Category is required"),
-  amount: z.number().int().min(1, "Minimum donation is €1"),
-  donorName: z.string().optional(),
-  donorEmail: z.string().email("Please enter a valid email address"),
-  provider: z.enum(["stripe", "paypal", "bank_transfer"]),
-  coverProcessingFee: z.boolean().optional(),
+export const eventRegistrationSchema = z.object({
+  eventId: z.string().min(1, "Event is required"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  phone: z
+    .string()
+    .optional()
+    .nullable()
+    .refine((value) => !value || value.trim() === "" || value.trim().length >= 7, {
+      message: "Please enter a valid phone number",
+    }),
+  notes: z.string().optional().nullable(),
+  privacyConsent: z.boolean().refine((value) => value === true, {
+    message: "You must agree to the Privacy Policy",
+  }),
+});
+
+export const nikahEnquirySchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  phone: z
+    .string()
+    .optional()
+    .nullable()
+    .refine((value) => !value || value.trim() === "" || value.trim().length >= 7, {
+      message: "Please enter a valid phone number",
+    }),
+  preferredDate: z.string().optional().nullable(),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+  privacyConsent: z.boolean().refine((value) => value === true, {
+    message: "You must agree to the Privacy Policy",
+  }),
+});
+
+export const donationFormSchema = z
+  .object({
+    category: z.string().min(1, "Category is required"),
+    amount: z.number().int().min(1, "Minimum donation is €1"),
+    donorName: z.string().optional(),
+    donorEmail: z.string().email("Please enter a valid email address"),
+    provider: z.enum(["stripe", "paypal", "bank_transfer"]),
+    coverProcessingFee: z.boolean().optional(),
+    fitrahPeopleCount: z.number().int().min(1).max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.category.trim().toLowerCase() !== "fitrah") {
+      return;
+    }
+    if (!data.fitrahPeopleCount) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Enter how many people you are paying Fitrah for",
+        path: ["fitrahPeopleCount"],
+      });
+    }
+  });
+
+export const fitrahRateSchema = z.object({
+  year: z.number().int().min(2000, "Enter a valid year").max(2100, "Enter a valid year"),
+  rateEuros: z.number().min(1, "Fitrah rate must be at least €1").max(1000),
 });
 
 const paymentGatewayTypeSchema = z.enum(["STRIPE", "PAYPAL", "BANK_TRANSFER"]);
@@ -250,6 +305,7 @@ export const eventFormSchema = z
       .union([storedImageUrlSchema, z.literal("")])
       .optional()
       .nullable(),
+    registrationOpen: z.boolean().optional(),
     publishAt: z.string().datetime().optional().nullable(),
     unpublishAt: z.string().datetime().optional().nullable(),
   })
@@ -351,6 +407,8 @@ export const prayerTimesOverrideSchema = z.object({
 export type ContactFormValues = z.infer<typeof contactFormSchema>;
 export type ClassFormValues = z.infer<typeof classSchema>;
 export type RegistrationFormValues = z.infer<typeof registrationSchema>;
+export type EventRegistrationFormValues = z.infer<typeof eventRegistrationSchema>;
+export type NikahEnquiryFormValues = z.infer<typeof nikahEnquirySchema>;
 export type DonationFormValues = z.infer<typeof donationFormSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;

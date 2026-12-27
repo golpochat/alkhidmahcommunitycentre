@@ -66,6 +66,8 @@ export interface DonationExportRow {
   feeCoveredByDonor: boolean;
   currency: string;
   category: string;
+  fitrahPeopleCount: number | null;
+  fitrahRate: number | null;
   provider: string;
   status: string;
   statusKey: DonationStatus;
@@ -111,6 +113,9 @@ export function mapDonationsToExportRows(
       feeCoveredByDonor: accounting.coverFee,
       currency,
       category: getCategoryLabel(donation.category, categories),
+      fitrahPeopleCount: donation.fitrahPeopleCount ?? null,
+      fitrahRate:
+        donation.fitrahRateCents != null ? donation.fitrahRateCents / 100 : null,
       provider: formatProviderLabel(donation.provider),
       status: formatStatementStatus(donation.status),
       statusKey: donation.status as DonationStatus,
@@ -139,7 +144,7 @@ function escapeCsv(value: string) {
 
 export function donationsToCsv(rows: DonationExportRow[]) {
   const header =
-    "Donor Name,Donor Email,Charged,Processing Fee,Net Received,Fee Covered By Donor,Currency,Category,Provider,Status,Transaction ID,Date";
+    "Donor Name,Donor Email,Charged,Processing Fee,Net Received,Fee Covered By Donor,Currency,Category,Fitrah People,Fitrah Rate,Provider,Status,Transaction ID,Date";
   const body = rows.map((row) =>
     [
       escapeCsv(row.donorName),
@@ -150,6 +155,8 @@ export function donationsToCsv(rows: DonationExportRow[]) {
       row.feeCoveredByDonor ? "Yes" : "No",
       row.currency,
       escapeCsv(row.category),
+      row.fitrahPeopleCount ?? "",
+      row.fitrahRate != null ? row.fitrahRate.toFixed(2) : "",
       row.provider,
       row.status,
       escapeCsv(row.transactionId),
@@ -170,6 +177,8 @@ export function donationsToXlsxBuffer(rows: DonationExportRow[]) {
       "Fee Covered By Donor": row.feeCoveredByDonor ? "Yes" : "No",
       Currency: row.currency,
       Category: row.category,
+      "Fitrah People": row.fitrahPeopleCount ?? "",
+      "Fitrah Rate": row.fitrahRate ?? "",
       Provider: row.provider,
       Status: row.status,
       "Transaction ID": row.transactionId,

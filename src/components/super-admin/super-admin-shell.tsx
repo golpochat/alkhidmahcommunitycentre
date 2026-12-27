@@ -6,9 +6,16 @@ interface SuperAdminShellProps {
   email: string;
   name?: string | null;
   siteName: string;
+  copyrightText: string;
 }
 
-export function SuperAdminShell({ children, email, name, siteName }: SuperAdminShellProps) {
+export function SuperAdminShell({
+  children,
+  email,
+  name,
+  siteName,
+  copyrightText,
+}: SuperAdminShellProps) {
   return (
     <DashboardShell
       email={email}
@@ -18,6 +25,7 @@ export function SuperAdminShell({ children, email, name, siteName }: SuperAdminS
       defaultTitle="Super Admin"
       basePath="/super-admin"
       siteName={siteName}
+      copyrightText={copyrightText}
     >
       {children}
     </DashboardShell>

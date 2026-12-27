@@ -9,6 +9,8 @@ export default async function sitemap(): Promise<import("next").MetadataRoute.Si
   const staticRoutes = [
     "",
     "/about",
+    "/services",
+    "/services/nikah",
     "/education",
     "/events",
     "/gallery",

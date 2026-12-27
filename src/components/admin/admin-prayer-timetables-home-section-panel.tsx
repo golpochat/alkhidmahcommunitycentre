@@ -42,28 +42,24 @@ export function AdminPrayerTimetablesHomeSectionPanel() {
   }
 
   const sectionVisible = overview.sectionVisible;
-  const monthlyLive = overview.monthly.published && overview.sectionVisible;
   const ramadanLive = overview.ramadan.published && overview.sectionVisible;
 
   return (
     <AdminHomepagePublishPanel
       title="Prayer timetables section"
-      description="Master switch for the homepage download bar. Individual Ramadan and monthly links are controlled in their tabs."
       checked={sectionVisible}
       badgeLabel={
         sectionVisible
-          ? monthlyLive || ramadanLive
+          ? ramadanLive
             ? "Live on homepage"
             : "Section enabled"
           : "Hidden from homepage"
       }
-      badgeTone={sectionVisible && (monthlyLive || ramadanLive) ? "live" : "muted"}
+      badgeTone={sectionVisible && ramadanLive ? "live" : "muted"}
       statusDetail={
-        sectionVisible
-          ? monthlyLive || ramadanLive
-            ? "At least one timetable link is currently visible on the homepage."
-            : "The section is enabled, but no timetable links are published yet."
-          : "The entire prayer timetables bar is hidden on the homepage."
+        sectionVisible && !ramadanLive
+          ? "No timetable links published yet."
+          : undefined
       }
       saving={saving}
       onCheckedChange={(next) => void handleVisibleChange(next)}

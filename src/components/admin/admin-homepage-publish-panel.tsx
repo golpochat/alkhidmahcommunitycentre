@@ -10,11 +10,10 @@ export type HomepagePublishBadgeTone = "live" | "muted" | "warning";
 
 interface AdminHomepagePublishPanelProps {
   title: string;
-  description: string;
   checked: boolean;
   badgeLabel: string;
   badgeTone?: HomepagePublishBadgeTone;
-  statusDetail: string;
+  statusDetail?: string;
   saving: boolean;
   publishDisabled?: boolean;
   onCheckedChange: (checked: boolean) => void;
@@ -28,7 +27,6 @@ const BADGE_TONE_CLASS: Record<HomepagePublishBadgeTone, string> = {
 
 export function AdminHomepagePublishPanel({
   title,
-  description,
   checked,
   badgeLabel,
   badgeTone = "muted",
@@ -52,8 +50,9 @@ export function AdminHomepagePublishPanel({
                 {badgeLabel}
               </Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            <p className="mt-2 text-sm text-foreground/85">{statusDetail}</p>
+            {statusDetail ? (
+              <p className="mt-2 text-sm text-foreground/85">{statusDetail}</p>
+            ) : null}
           </div>
         </div>
 

@@ -17,6 +17,7 @@ import {
 } from "@/lib/display-cache";
 import { getSeasonalFlags } from "@/lib/seasonal";
 import { CLONDLAKIN_COORDS } from "@/lib/constants";
+import { getSiteBranding } from "@/lib/site-branding";
 
 import type { WeatherPayload } from "@/lib/display-types";
 import { getRotationQueue } from "@/lib/message-rotation";
@@ -126,8 +127,15 @@ export async function getDisplayAyat() {
 }
 
 export async function getDisplaySettingsPayload() {
-  const settings = await ensureDisplaySettings();
-  return serializeDisplaySettings(settings);
+  const [settings, branding] = await Promise.all([
+    ensureDisplaySettings(),
+    getSiteBranding(),
+  ]);
+  return {
+    ...serializeDisplaySettings(settings),
+    siteName: branding.siteName,
+    logoPath: branding.logoPath,
+  };
 }
 
 const WEATHER_DESCRIPTIONS: Record<number, string> = {

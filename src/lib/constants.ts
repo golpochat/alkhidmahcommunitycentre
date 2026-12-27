@@ -38,6 +38,11 @@ export const EDUCATION_PATH = "/education";
 export const EDUCATION_API_PATH = "/api/education";
 export const ADMIN_EDUCATION_PATH = "/admin/education";
 
+export const SERVICES_NAV_LABEL = "Services";
+export const SERVICES_PATH = "/services";
+export const NIKAH_PATH = "/services/nikah";
+export const EVENTS_PATH = "/events";
+
 export const DISPLAY_ADMIN_NAV_LABEL = "Screen & Announcements";
 export const DISPLAY_ADMIN_PATH = "/admin/display";
 
@@ -57,8 +62,7 @@ export const ABOUT_PAGE_VISIBILITY = {
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
-  { href: EDUCATION_PATH, label: EDUCATION_NAV_LABEL },
-  { href: "/events", label: "Events" },
+  { href: SERVICES_PATH, label: SERVICES_NAV_LABEL },
   { href: "/gallery", label: "Gallery" },
   { href: "/donations", label: "Donations" },
   { href: "/contact", label: "Contact" },

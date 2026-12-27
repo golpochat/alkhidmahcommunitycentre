@@ -9,8 +9,20 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { slugify, type SerializedClass } from "@/lib/classes";
+import {
+  CLASS_AUDIENCE_OPTIONS,
+  slugify,
+  type ClassAudience,
+  type SerializedClass,
+} from "@/lib/classes";
 import { ADMIN_EDUCATION_PATH, EDUCATION_API_PATH } from "@/lib/constants";
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from "@/lib/events";
 import { classSchema, type ClassFormValues } from "@/lib/validations";
@@ -38,6 +50,7 @@ export function ClassForm({ classItem, mode }: ClassFormProps) {
       slug: classItem?.slug ?? "",
       description: classItem?.description ?? "",
       ageGroup: classItem?.ageGroup ?? "",
+      audience: (classItem?.audience as ClassAudience | null) ?? null,
       schedule: classItem?.schedule ?? "",
       fee: classItem?.fee ?? null,
       teacher: classItem?.teacher ?? "",
@@ -60,6 +73,7 @@ export function ClassForm({ classItem, mode }: ClassFormProps) {
       const payload = {
         ...values,
         ageGroup: values.ageGroup || null,
+        audience: values.audience || null,
         schedule: values.schedule || null,
         fee: values.fee ?? null,
         teacher: values.teacher || null,
@@ -130,15 +144,45 @@ export function ClassForm({ classItem, mode }: ClassFormProps) {
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="ageGroup">Age Group (optional)</Label>
-          <Input id="ageGroup" {...register("ageGroup")} placeholder="Ages 5–16" />
+          <Input id="ageGroup" {...register("ageGroup")} />
           {errors.ageGroup && (
             <p className="text-sm text-destructive">{errors.ageGroup.message}</p>
           )}
         </div>
 
         <div className="space-y-2">
+          <Label>Audience (optional)</Label>
+          <Select
+            value={watch("audience") ?? "none"}
+            onValueChange={(value) =>
+              setValue(
+                "audience",
+                value === "none" ? null : (value as ClassAudience),
+              )
+            }
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select audience" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Not set</SelectItem>
+              {CLASS_AUDIENCE_OPTIONS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.audience && (
+            <p className="text-sm text-destructive">{errors.audience.message}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-2">
           <Label htmlFor="teacher">Teacher (optional)</Label>
-          <Input id="teacher" {...register("teacher")} placeholder="Ustadh Ahmed" />
+          <Input id="teacher" {...register("teacher")} />
           {errors.teacher && (
             <p className="text-sm text-destructive">{errors.teacher.message}</p>
           )}
@@ -148,7 +192,7 @@ export function ClassForm({ classItem, mode }: ClassFormProps) {
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="schedule">Schedule (optional)</Label>
-          <Input id="schedule" {...register("schedule")} placeholder="Saturday 10:00–12:00" />
+          <Input id="schedule" {...register("schedule")} />
           {errors.schedule && (
             <p className="text-sm text-destructive">{errors.schedule.message}</p>
           )}

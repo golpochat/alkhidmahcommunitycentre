@@ -81,6 +81,7 @@ async function main() {
         location: "Main Prayer Hall",
         category: "lecture",
         imageUrl: IMAGES.events.tafseer,
+        registrationOpen: false,
       },
       {
         title: "Community Iftar Gathering",
@@ -92,6 +93,7 @@ async function main() {
         location: "Community Hall",
         category: "ramadan",
         imageUrl: IMAGES.events.iftar,
+        registrationOpen: true,
       },
       {
         title: "Youth Leadership Workshop",
@@ -103,6 +105,7 @@ async function main() {
         location: "Youth Room",
         category: "youth",
         imageUrl: IMAGES.events.youth,
+        registrationOpen: true,
       },
       {
         title: "Sisters' Halaqah",
@@ -114,6 +117,7 @@ async function main() {
         location: "Sisters' Hall",
         category: "sisters",
         imageUrl: IMAGES.events.sisters,
+        registrationOpen: true,
       },
       {
         title: "Mosque Open Day",
@@ -125,6 +129,7 @@ async function main() {
         location: "Al Khidmah Community Centre",
         category: "community",
         imageUrl: IMAGES.events.openDay,
+        registrationOpen: false,
       },
     ],
   });
@@ -172,6 +177,7 @@ async function main() {
         description:
           "Structured Quran memorisation and tajweed for children aged 5–16, taught in a supportive and engaging environment.",
         ageGroup: "Ages 5–16",
+        audience: "children",
         schedule: "Saturday 10:00–12:00 | Weekdays 17:00–18:30",
         fee: 0,
         teacher: "Ustadh Ahmed",
@@ -182,6 +188,7 @@ async function main() {
         description:
           "Quran reading, tajweed, and memorisation for adults at all levels — from beginners to advanced students.",
         ageGroup: "Adults",
+        audience: "mixed",
         schedule: "Tuesday & Thursday 19:30–21:00",
         fee: 0,
         teacher: "Ustadh Ibrahim",
@@ -192,6 +199,7 @@ async function main() {
         description:
           "An introductory Arabic course covering reading, writing, and basic conversational skills for everyday use.",
         ageGroup: "Teens & Adults",
+        audience: "mixed",
         schedule: "Wednesday 18:00–19:30",
         fee: 25,
         teacher: "Ustadha Fatima",

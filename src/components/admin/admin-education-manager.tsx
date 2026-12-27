@@ -8,13 +8,7 @@ import { EDUCATION_NAV_LABEL } from "@/lib/constants";
 export function AdminEducationManager() {
   return (
     <div className="admin-education-manager">
-      <div className="mb-6">
-        <h1 className="sr-only">{EDUCATION_NAV_LABEL}</h1>
-        <p className="mt-2 text-muted-foreground">
-          Manage programmes, registrations, and teacher profiles for the public education
-          page.
-        </p>
-      </div>
+      <h1 className="sr-only">{EDUCATION_NAV_LABEL}</h1>
 
       <Tabs defaultValue="programmes">
         <TabsList>

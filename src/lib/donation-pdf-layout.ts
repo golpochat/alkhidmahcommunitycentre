@@ -26,7 +26,7 @@ export const STATEMENT_TITLE_RULE_CLEARANCE = 12;
 export const STATEMENT_TABLE_HEADER_HEIGHT = 18;
 export const STATEMENT_TABLE_ROW_HEIGHT = 16;
 
-/** Shared timetable PDF letterhead/title spacing (monthly + Ramadan). */
+/** Shared timetable PDF letterhead/title spacing (Ramadan). */
 export const PDF_LETTERHEAD_FONT_SCALE = 1.1;
 export const PDF_LETTERHEAD_LOGO_SCALE = 1.1;
 export const PDF_SECTION_GAP = 8 * PDF_LETTERHEAD_FONT_SCALE;

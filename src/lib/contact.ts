@@ -6,12 +6,6 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/site-contact-settings";
 
-export const OPENING_HOURS = [
-  { label: "Monday – Friday", value: "9:00 AM – 9:00 PM" },
-  { label: "Saturday – Sunday", value: "9:00 AM – 9:00 PM" },
-  { label: "Prayer Times", value: "Open for all daily prayers" },
-] as const;
-
 export function getWhatsAppUrlForSettings(
   settings: SiteContactSettings,
   message?: string

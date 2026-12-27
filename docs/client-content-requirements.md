@@ -207,7 +207,6 @@ The home page now uses a compact **Explore** section (links to Donations, Events
 | Eid prayer times (Fitr & Adha) | Required | (Set before each Eid) | | Admin → Prayer Timetable → Eid |
 | Daily prayer overrides (if different from calculated times) | As needed | (Optional) | | Admin → Prayer Timetable |
 | Ramadan timetable — start date, moon sighting notes, PDF | Before Ramadan | (Configure each year) | | Admin → Prayer Timetable → Ramadan |
-| Monthly timetable PDF (optional homepage banner) | As needed | (Configure each month) | | Admin → Prayer Timetable → Monthly |
 
 ---
 

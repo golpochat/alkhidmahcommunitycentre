@@ -207,9 +207,6 @@ export function PaymentGatewayModal({
           <div className="space-y-2">
             <Label className="text-gold">Currency</Label>
             <Input value="EUR (€)" readOnly disabled className="bg-muted" />
-            <p className="text-xs text-muted-foreground">
-              All donations are processed in Euro.
-            </p>
           </div>
 
           {type === "STRIPE" && (
@@ -396,7 +393,6 @@ export function PaymentGatewayModal({
                   id="referenceNote"
                   rows={3}
                   {...register("referenceNote")}
-                  placeholder="e.g. Include your name and donation category in the transfer reference"
                 />
               </div>
             </>

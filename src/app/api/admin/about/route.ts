@@ -25,6 +25,13 @@ const aboutCommitteeSchema = z.object({
 });
 
 const aboutContentSchema = z.object({
+  missionTitle: z.string().min(2).max(80),
+  missionDescription: z.string().min(10).max(4000),
+  missionImageUrl: z.string().max(500).optional().default(""),
+  historyTitle: z.string().min(2).max(80),
+  historyDescription: z.string().min(10).max(4000),
+  historyImageUrl: z.string().max(500).optional().default(""),
+  establishedDate: z.string().min(2).max(40),
   valuesVisible: z.boolean(),
   committeeVisible: z.boolean(),
   values: z.array(aboutValueSchema).min(1).max(12),

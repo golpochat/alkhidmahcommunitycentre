@@ -43,8 +43,7 @@ function RegisterCheckEmailContent() {
           </div>
           <CardTitle className="font-heading text-2xl">Check Your Email</CardTitle>
           <CardDescription>
-            We sent a verification link{email ? ` to ${email}` : ""}. Open it to activate your
-            member account before signing in.
+            We sent a verification link{email ? ` to ${email}` : ""}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-center text-sm">

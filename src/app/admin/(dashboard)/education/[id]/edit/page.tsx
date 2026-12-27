@@ -16,7 +16,7 @@ export default async function EditEducationPage({ params }: EditEducationPagePro
 
   return (
     <div className="max-w-3xl">
-      <h1 className="mb-8 font-heading text-3xl font-semibold">Edit Programme</h1>
+      <h1 className="sr-only">Edit Programme</h1>
       <Card>
         <CardHeader>
           <CardTitle className="font-heading">{classItem.title}</CardTitle>

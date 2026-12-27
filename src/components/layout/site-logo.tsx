@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePublicSiteBranding } from "@/components/layout/site-branding-context";
 import { LOGO_PATH, withBrandAssetVersion } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -22,12 +25,13 @@ export function SiteLogo({
   link = true,
   logoPath = LOGO_PATH,
 }: SiteLogoProps) {
+  const { siteName } = usePublicSiteBranding();
   const headerLogo = isHeaderVariant(variant);
 
   const image = (
     <Image
       src={withBrandAssetVersion(logoPath)}
-      alt="Al Khidmah Community Centre"
+      alt={siteName}
       width={753}
       height={504}
       className={cn(headerLogo ? "header-logo-image" : footerSizeClasses, className)}

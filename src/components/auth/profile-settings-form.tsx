@@ -168,7 +168,6 @@ export function ProfileSettingsForm() {
       <Card>
         <CardHeader>
           <CardTitle className="font-heading">Account Details</CardTitle>
-          <CardDescription>Your current account information</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <div>
@@ -185,7 +184,6 @@ export function ProfileSettingsForm() {
       <Card>
         <CardHeader>
           <CardTitle className="font-heading">Display Name</CardTitle>
-          <CardDescription>Update the name shown in your account</CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -212,7 +210,6 @@ export function ProfileSettingsForm() {
       <Card>
         <CardHeader>
           <CardTitle className="font-heading">Change Password</CardTitle>
-          <CardDescription>Choose a new password for your account</CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -269,7 +266,7 @@ export function ProfileSettingsForm() {
         <CardHeader>
           <CardTitle className="font-heading">Change Email</CardTitle>
           <CardDescription>
-            A verification link will be sent to your new email address
+            A verification link will be sent to the new address.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -283,7 +280,6 @@ export function ProfileSettingsForm() {
                 id="newEmail"
                 type="email"
                 {...emailForm.register("newEmail")}
-                placeholder="you@example.com"
               />
               {emailForm.formState.errors.newEmail && (
                 <p className="text-sm text-destructive">

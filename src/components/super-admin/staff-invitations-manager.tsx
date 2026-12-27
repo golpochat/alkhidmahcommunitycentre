@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Loader2, Mail, RefreshCw, Send, Trash2, UserPlus } from "lucide-react";
@@ -171,15 +170,6 @@ export function StaffInvitationsManager() {
 
   return (
     <div>
-      <p className="mb-8 text-muted-foreground">
-        Invite level 2 staff by email. They complete setup via the link (valid for{" "}
-        <strong>7 days</strong>) and only appear under{" "}
-        <Link href="/super-admin/users" className="text-gold hover:underline">
-          Staff &amp; Users
-        </Link>{" "}
-        after activation.
-      </p>
-
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="font-heading flex items-center gap-2">
@@ -197,7 +187,6 @@ export function StaffInvitationsManager() {
                 onChange={(event) =>
                   setInviteForm({ ...inviteForm, name: event.target.value })
                 }
-                placeholder="Full name"
               />
             </div>
             <div className="space-y-2">
@@ -210,7 +199,6 @@ export function StaffInvitationsManager() {
                 onChange={(event) =>
                   setInviteForm({ ...inviteForm, email: event.target.value })
                 }
-                placeholder="user@example.com"
               />
             </div>
             <div className="space-y-2">

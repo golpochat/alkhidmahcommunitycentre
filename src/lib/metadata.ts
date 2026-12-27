@@ -7,7 +7,12 @@ import {
   SITE_URL,
   withBrandAssetVersion,
 } from "./constants";
+import {
+  DEFAULT_OPENING_HOURS,
+  DEFAULT_OPENING_HOURS_NOTE,
+} from "@/lib/opening-hours";
 import type { SiteBranding } from "@/lib/site-branding";
+import { getSiteBranding } from "@/lib/site-branding";
 
 export function buildDefaultMetadata(branding: SiteBranding): Metadata {
   return {
@@ -73,14 +78,17 @@ export const defaultMetadata: Metadata = buildDefaultMetadata({
   address: "",
   phone: "",
   email: "",
+  copyrightText: "All rights reserved.",
   whatsapp: "",
+  openingHours: DEFAULT_OPENING_HOURS,
+  openingHoursNote: DEFAULT_OPENING_HOURS_NOTE,
   socialFacebook: "",
   socialInstagram: "",
   socialYoutube: "",
   socialTwitter: "",
 });
 
-export function createPageMetadata(
+export async function createPageMetadata(
   title: string,
   description: string,
   options?: {
@@ -89,9 +97,10 @@ export function createPageMetadata(
     canonical?: string;
     type?: "website" | "article";
   },
-): Metadata {
+): Promise<Metadata> {
   const trimmedDescription = description.slice(0, 160);
-  const siteName = options?.siteName ?? SITE_NAME;
+  const siteName =
+    options?.siteName ?? (await getSiteBranding()).siteName ?? SITE_NAME;
 
   return {
     title,

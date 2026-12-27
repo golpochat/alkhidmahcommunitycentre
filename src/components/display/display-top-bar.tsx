@@ -10,13 +10,20 @@ interface DisplayTopBarProps {
   schedule: PrayerTimesResponse;
   now?: Date | null;
   variant?: "default" | "landscape" | "portrait";
+  siteName?: string;
+  logoPath?: string;
 }
 
 export function DisplayTopBar({
   schedule,
   now = null,
   variant = "default",
+  siteName = SITE_NAME,
+  logoPath = LOGO_PATH,
 }: DisplayTopBarProps) {
+  const logoSrc = withBrandAssetVersion(logoPath || LOGO_PATH);
+  const displayName = siteName || SITE_NAME;
+
   if (variant === "landscape" || variant === "portrait") {
     const topBarClass =
       variant === "portrait"
@@ -36,8 +43,8 @@ export function DisplayTopBar({
       <header className={topBarClass}>
         <div className={logoBlockClass}>
           <img
-            src={withBrandAssetVersion(LOGO_PATH)}
-            alt="Al Khidmah Logo"
+            src={logoSrc}
+            alt={displayName}
             className={logoClass}
           />
         </div>
@@ -51,14 +58,14 @@ export function DisplayTopBar({
     <header className="display-top-bar">
       <div className="display-logo-block">
         <Image
-          src={withBrandAssetVersion(LOGO_PATH)}
+          src={logoSrc}
           alt=""
           width={56}
           height={56}
           className="display-logo"
           priority
         />
-        <p className="display-site-name">{SITE_NAME}</p>
+        <p className="display-site-name">{displayName}</p>
       </div>
       <header className="display-clock">
         <DisplayLandscapeDates schedule={schedule} now={now} />

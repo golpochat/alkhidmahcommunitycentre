@@ -10,7 +10,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   filterPublishOverviewForSession,
-  getDashboardSubtitle,
   getDashboardVisibility,
 } from "@/lib/admin-dashboard-access";
 import { getPublishStatusOverview } from "@/lib/admin-publish-status";
@@ -163,7 +162,7 @@ export default async function AdminDashboardPage() {
     stats.push({
       title: "Upcoming Events",
       value: analytics.stats.upcomingEvents,
-      sub: "Scheduled ahead",
+      sub: "",
       icon: Calendar,
       color: "text-gold",
     });
@@ -183,7 +182,7 @@ export default async function AdminDashboardPage() {
     stats.push({
       title: "Gallery Images",
       value: analytics.stats.galleryImages,
-      sub: "Published photos",
+      sub: "",
       icon: Image,
       color: "text-gold",
     });
@@ -198,16 +197,11 @@ export default async function AdminDashboardPage() {
   return (
     <div>
       <h1 className="sr-only">Dashboard</h1>
-      <p className="mb-8 text-muted-foreground">
-        {getDashboardSubtitle(session)}
-      </p>
 
       {!visibility.hasAnyContent ? (
         <Card>
           <CardContent className="py-8">
-            <p className="text-muted-foreground">
-              Use the sidebar to open the areas you manage.
-            </p>
+            <p className="text-muted-foreground">No dashboard items available.</p>
           </CardContent>
         </Card>
       ) : null}
@@ -237,7 +231,9 @@ export default async function AdminDashboardPage() {
               </CardHeader>
               <CardContent>
                 <p className="font-heading text-2xl font-bold">{stat.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.sub}</p>
+                {stat.sub ? (
+                  <p className="mt-1 text-xs text-muted-foreground">{stat.sub}</p>
+                ) : null}
               </CardContent>
             </Card>
           ))}
@@ -297,7 +293,6 @@ export default async function AdminDashboardPage() {
                 <p className="font-heading text-2xl font-bold">
                   {analytics.stats.pendingContactMessages}
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">Pending messages</p>
               </CardContent>
             </Card>
           ) : null}

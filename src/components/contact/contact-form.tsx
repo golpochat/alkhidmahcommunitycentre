@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
-export function ContactForm() {
+export function ContactForm({ defaultSubject = "" }: { defaultSubject?: string }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -29,7 +29,7 @@ export function ContactForm() {
     defaultValues: {
       name: "",
       email: "",
-      subject: "",
+      subject: defaultSubject,
       message: "",
       privacyConsent: false,
     },
@@ -53,9 +53,7 @@ export function ContactForm() {
       }
 
       setSubmitted(true);
-      toast.success("Message sent successfully!", {
-        description: "We will get back to you as soon as possible.",
-      });
+      toast.success("Message sent");
       reset();
     } catch (error) {
       toast.error(
@@ -77,9 +75,6 @@ export function ContactForm() {
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
             <div>
               <p className="font-medium text-gold">Message sent</p>
-              <p className="text-sm text-muted-foreground">
-                Thank you for contacting us. We will reply as soon as possible.
-              </p>
             </div>
           </div>
         )}
@@ -93,7 +88,6 @@ export function ContactForm() {
               <Input
                 id="name"
                 {...register("name")}
-                placeholder="Your name"
                 aria-invalid={Boolean(errors.name)}
                 className={cn("contact-form-input", errors.name && "contact-form-input-error")}
               />
@@ -110,7 +104,6 @@ export function ContactForm() {
                 id="email"
                 type="email"
                 {...register("email")}
-                placeholder="you@example.com"
                 aria-invalid={Boolean(errors.email)}
                 className={cn("contact-form-input", errors.email && "contact-form-input-error")}
               />
@@ -127,7 +120,6 @@ export function ContactForm() {
             <Input
               id="subject"
               {...register("subject")}
-              placeholder="How can we help?"
               aria-invalid={Boolean(errors.subject)}
               className={cn("contact-form-input", errors.subject && "contact-form-input-error")}
             />
@@ -143,7 +135,6 @@ export function ContactForm() {
             <Textarea
               id="message"
               {...register("message")}
-              placeholder="Your message..."
               rows={6}
               aria-invalid={Boolean(errors.message)}
               className={cn("contact-form-input", errors.message && "contact-form-input-error")}

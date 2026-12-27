@@ -73,7 +73,7 @@ export function ClassRegistrationForm({
 
       <div className="space-y-2">
         <Label htmlFor={`name-${classId}`}>Full Name</Label>
-        <Input id={`name-${classId}`} {...register("name")} placeholder="Your full name" />
+        <Input id={`name-${classId}`} {...register("name")} />
         {errors.name && (
           <p className="text-sm text-destructive">{errors.name.message}</p>
         )}
@@ -85,7 +85,6 @@ export function ClassRegistrationForm({
           id={`email-${classId}`}
           type="email"
           {...register("email")}
-          placeholder="you@example.com"
         />
         {errors.email && (
           <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -94,7 +93,7 @@ export function ClassRegistrationForm({
 
       <div className="space-y-2">
         <Label htmlFor={`phone-${classId}`}>Phone (optional)</Label>
-        <Input id={`phone-${classId}`} {...register("phone")} placeholder="+353 ..." />
+        <Input id={`phone-${classId}`} {...register("phone")} />
         {errors.phone && (
           <p className="text-sm text-destructive">{errors.phone.message}</p>
         )}
@@ -106,7 +105,6 @@ export function ClassRegistrationForm({
           id={`notes-${classId}`}
           rows={4}
           {...register("notes")}
-          placeholder="Any additional information..."
         />
         {errors.notes && (
           <p className="text-sm text-destructive">{errors.notes.message}</p>

@@ -91,10 +91,6 @@ export function AdminAyatSection({
       <header className="admin-messages-panel-header admin-messages-panel-header-row">
         <div>
           <h2 className="admin-messages-panel-title">Ayat &amp; Hadith</h2>
-          <p className="admin-messages-panel-description">
-            General rotation content. Shown with announcements when no priority
-            messages are active.
-          </p>
         </div>
         <div className="admin-display-ayat-section-actions">
           <AdminDisplaySectionSwitch
@@ -125,7 +121,7 @@ export function AdminAyatSection({
             {total === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="admin-table-empty">
-                  No entries yet. Click &quot;Add Ayat / Hadith&quot; to create one.
+                  No entries yet.
                 </TableCell>
               </TableRow>
             ) : (

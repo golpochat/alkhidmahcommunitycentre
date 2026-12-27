@@ -8,14 +8,13 @@ import {
   PrayerTimesClockHeader,
   PrayerTimesCountdownFooter,
 } from "@/components/prayer-times/prayer-times-live-status";
-import { SITE_NAME } from "@/lib/constants";
 import { useLiveNow } from "@/hooks/useLiveNow";
 import type { PrayerTimesResponse } from "@/lib/prayer-times-client";
 import { withJumuahTablePreview } from "@/lib/prayer-times-client";
 
 const PRAYER_CACHE_KEY = "alkhidmah-prayer-cache-v1";
 
-export function PrayerTimesWidget() {
+export function PrayerTimesWidget({ siteName }: { siteName: string }) {
   const [schedule, setSchedule] = useState<PrayerTimesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -81,7 +80,7 @@ export function PrayerTimesWidget() {
         <Card className="mx-auto max-w-4xl border-gold/20 shadow-gold">
           <CardHeader className="pb-0 text-center">
             <CardTitle className="font-heading text-xl md:text-2xl">
-              {SITE_NAME} Prayer Timetable
+              {siteName} Prayer Timetable
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-6">

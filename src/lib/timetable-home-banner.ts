@@ -1,7 +1,6 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { getMonthlyTimetablePublishState } from "@/lib/monthly-timetable";
 import { getSettingsMap } from "@/lib/queries";
 import { getRamadanTimetableHomePublishState } from "@/lib/ramadan-timetable";
 import { SETTING_KEYS } from "@/lib/settings";
@@ -34,15 +33,13 @@ export async function setPrayerTimetablesHomeBannerVisible(visible: boolean) {
 }
 
 export async function getTimetableHomePublishOverview() {
-  const [sectionVisible, monthly, ramadan] = await Promise.all([
+  const [sectionVisible, ramadan] = await Promise.all([
     isPrayerTimetablesHomeBannerVisible(),
-    getMonthlyTimetablePublishState(),
     getRamadanTimetableHomePublishState(),
   ]);
 
   return {
     sectionVisible,
-    monthly,
     ramadan,
   };
 }

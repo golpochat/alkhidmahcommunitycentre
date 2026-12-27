@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { format, parseISO } from "date-fns";
-import { ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Eye, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { GalleryUploadForm } from "@/components/admin/gallery-upload-form";
 import { Lightbox } from "@/components/gallery/lightbox";
@@ -16,6 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { SerializedGalleryItem } from "@/lib/gallery";
 
 interface AlbumDetail {
@@ -190,7 +198,7 @@ export function AdminGalleryAlbumDetail({ albumId }: AdminGalleryAlbumDetailProp
         <div>
           <h1 className="font-heading text-3xl font-semibold">{album.name}</h1>
           <p className="mt-2 text-muted-foreground">
-            {album.photoCount} photo{album.photoCount === 1 ? "" : "s"} in this album
+            {album.photoCount} photo{album.photoCount === 1 ? "" : "s"}
           </p>
         </div>
         {canManage && (
@@ -204,68 +212,103 @@ export function AdminGalleryAlbumDetail({ albumId }: AdminGalleryAlbumDetailProp
       {album.items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-10 text-center">
           <p className="text-muted-foreground">
-            No photos in this album yet.
-            {canManage && " Use Upload Images to add one or more."}
+            No photos yet.
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {album.items.map((item, index) => (
-            <div
-              key={item.id}
-              className="gallery-image-card overflow-hidden rounded-lg border border-border"
-            >
-              <div className="relative aspect-square">
-                <Image
-                  src={item.imageUrl}
-                  alt="Gallery image"
-                  fill
-                  className="image-card-islamic"
-                  sizes="250px"
-                />
-              </div>
-              <div className="space-y-2 p-4">
-                <p className="text-xs text-muted-foreground">
-                  {format(parseISO(item.createdAt), "d MMM yyyy")}
-                </p>
-                {canManage ? (
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={item.published}
-                      onCheckedChange={(checked) =>
-                        handlePublishedChange(item.id, Boolean(checked))
-                      }
-                      aria-label={`${item.published ? "Published" : "Hidden"} image`}
-                    />
-                    <span className="text-xs text-muted-foreground">
-                      {item.published ? "Published" : "Hidden"}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="border-border hover:border-gold hover:text-gold"
-                    onClick={() => setPreviewIndex(index)}
-                  >
-                    View
-                  </Button>
-                  {canDelete && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteImage(item.id)}
-                      aria-label="Delete image"
+        <div className="admin-table-wrap">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Photo</TableHead>
+                <TableHead className="admin-table-col-hide-md">Date</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="admin-table-col-actions text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {album.items.map((item, index) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <button
+                      type="button"
+                      className="relative block h-14 w-14 overflow-hidden rounded-md border border-border"
+                      onClick={() => setPreviewIndex(index)}
+                      aria-label="View image"
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+                      <Image
+                        src={item.imageUrl}
+                        alt="Gallery image"
+                        fill
+                        className="object-cover"
+                        sizes="56px"
+                      />
+                    </button>
+                  </TableCell>
+                  <TableCell className="admin-table-col-hide-md">
+                    {format(parseISO(item.createdAt), "d MMM yyyy")}
+                  </TableCell>
+                  <TableCell>
+                    {canManage ? (
+                      <div className="flex items-center gap-3">
+                        <Switch
+                          checked={item.published}
+                          className="role-status-switch"
+                          onCheckedChange={(checked) =>
+                            handlePublishedChange(item.id, Boolean(checked))
+                          }
+                          aria-label={`${item.published ? "Published" : "Hidden"} image`}
+                        />
+                        <span
+                          className={
+                            item.published
+                              ? "admin-table-status-label text-emerald"
+                              : "admin-table-status-label text-muted-foreground"
+                          }
+                        >
+                          {item.published ? "Published" : "Hidden"}
+                        </span>
+                      </div>
+                    ) : (
+                      <span
+                        className={
+                          item.published
+                            ? "admin-table-status-label text-emerald"
+                            : "admin-table-status-label text-muted-foreground"
+                        }
+                      >
+                        {item.published ? "Published" : "Hidden"}
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="admin-table-col-actions text-right">
+                    <div className="admin-table-action-group">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setPreviewIndex(index)}
+                        aria-label="View image"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      {canDelete && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteImage(item.id)}
+                          aria-label="Delete image"
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
 

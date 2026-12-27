@@ -24,10 +24,6 @@ export function AdminPublishChecklist({ overview }: AdminPublishChecklistProps) 
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-muted-foreground">
-          Seed content starts unpublished. Review each area below and publish what
-          should appear on the public website.
-        </p>
         <ul className="admin-publish-checklist-list">
           {unpublishedRows.map((row) => (
             <li key={row.key} className="admin-publish-checklist-item">

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Eye, Pencil, Plus } from "lucide-react";
 import { IconActionButton } from "@/components/admin/icon-action-button";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -70,10 +70,6 @@ export function PermissionsTab({
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="font-heading">Permissions by module</CardTitle>
-            <CardDescription className="max-w-2xl">
-              Expand a module to manage individual permissions. Assign active
-              permissions to roles using the key icon on the Roles tab.
-            </CardDescription>
           </div>
           <Button type="button" className="btn-gold shrink-0" onClick={onCreate}>
             <Plus className="mr-2 h-4 w-4" />

@@ -44,7 +44,7 @@ This app is a mosque community platform (public site, admin, prayer TV display, 
 | Next.js production (`next start`) | Yes |
 | Postgres on same box | Yes, for this scale |
 | TV display API polling | Yes (light HTTP) |
-| Occasional Ramadan / monthly PDF | Yes (bursty, not continuous) |
+| Occasional Ramadan PDF | Yes (bursty, not continuous) |
 | Heavy multi-tenant SaaS / huge media | Not the goal |
 
 **Important:** share 4 GB RAM between app + Postgres. Do not also run heavy extras (mail server, CI, large Docker stacks) on the same box.

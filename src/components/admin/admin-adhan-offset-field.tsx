@@ -112,7 +112,6 @@ export function AdminAdhanField({
         <Input
           disabled={disabled}
           className="admin-adhan-field-value admin-adhan-field-text"
-          placeholder="e.g. After Maghrib"
           value={config.text || ""}
           onChange={(event) => updateConfig({ text: event.target.value })}
         />

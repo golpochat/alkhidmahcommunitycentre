@@ -48,6 +48,7 @@ export interface SerializedEvent {
   location: string | null;
   imageUrl: string | null;
   published: boolean;
+  registrationOpen: boolean;
   publishAt: string | null;
   unpublishAt: string | null;
   createdAt: string;
@@ -74,6 +75,7 @@ export function serializeEvent(event: {
   location: string | null;
   imageUrl: string | null;
   published: boolean;
+  registrationOpen: boolean;
   publishAt: Date | null;
   unpublishAt: Date | null;
   createdAt: Date;
@@ -90,6 +92,7 @@ export function serializeEvent(event: {
     location: event.location,
     imageUrl: event.imageUrl,
     published: event.published,
+    registrationOpen: event.registrationOpen,
     publishAt: event.publishAt?.toISOString() ?? null,
     unpublishAt: event.unpublishAt?.toISOString() ?? null,
     createdAt: event.createdAt.toISOString(),

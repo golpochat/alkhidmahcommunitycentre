@@ -32,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AdminDonationCategoriesTab } from "@/components/admin/admin-donation-categories-tab";
+import { AdminFitrahRatePanel } from "@/components/admin/admin-fitrah-rate-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DEFAULT_DONATION_PAGE_SIZE,
@@ -179,17 +180,13 @@ export function AdminDonationsManager() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="sr-only">Donations</h1>
-        <p className="mt-2 text-muted-foreground">
-          Review donation activity and manage public donation categories.
-        </p>
-      </div>
+      <h1 className="sr-only">Donations</h1>
 
       <Tabs defaultValue="transactions" className="admin-prayer-times-tabs">
         <TabsList variant="line" className="admin-prayer-times-tabs-list">
           <TabsTrigger value="transactions">Transactions</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
+          <TabsTrigger value="fitrah">Fitrah</TabsTrigger>
         </TabsList>
 
         <TabsContent value="transactions" className="admin-prayer-times-tab-content">
@@ -323,8 +320,8 @@ export function AdminDonationsManager() {
           </CardTitle>
           {from && to && (
             <p className="text-sm text-muted-foreground">
-              Showing donations from {format(parseISO(`${from}T12:00:00`), "d MMM yyyy")}{" "}
-              to {format(parseISO(`${to}T12:00:00`), "d MMM yyyy")}
+              {format(parseISO(`${from}T12:00:00`), "d MMM yyyy")} –{" "}
+              {format(parseISO(`${to}T12:00:00`), "d MMM yyyy")}
             </p>
           )}
         </CardHeader>
@@ -335,7 +332,7 @@ export function AdminDonationsManager() {
             </div>
           ) : donations.length === 0 ? (
             <p className="text-muted-foreground">
-              No donations found for the selected date range and filters.
+              No donations found.
             </p>
           ) : (
             <>
@@ -348,6 +345,7 @@ export function AdminDonationsManager() {
                     <TableHead className="admin-table-col-hide-md">Fee</TableHead>
                     <TableHead className="admin-table-col-hide-md">Net</TableHead>
                     <TableHead className="admin-table-col-hide-lg">Category</TableHead>
+                    <TableHead className="admin-table-col-hide-lg">Fitrah</TableHead>
                     <TableHead className="admin-table-col-hide-lg">Provider</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Date</TableHead>
@@ -388,6 +386,16 @@ export function AdminDonationsManager() {
                       </TableCell>
                       <TableCell className="admin-table-col-hide-lg">
                         {getCategoryLabel(donation.category, categoryOptions)}
+                      </TableCell>
+                      <TableCell className="admin-table-col-hide-lg text-sm">
+                        {donation.fitrahPeopleCount && donation.fitrahRateCents ? (
+                          <>
+                            {donation.fitrahPeopleCount} ×{" "}
+                            {formatDonationCents(donation.fitrahRateCents, donation.currency)}
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell className="admin-table-col-hide-lg capitalize">{donation.provider}</TableCell>
                       <TableCell>
@@ -477,6 +485,10 @@ export function AdminDonationsManager() {
 
         <TabsContent value="categories" className="admin-prayer-times-tab-content">
           <AdminDonationCategoriesTab />
+        </TabsContent>
+
+        <TabsContent value="fitrah" className="admin-prayer-times-tab-content">
+          <AdminFitrahRatePanel />
         </TabsContent>
       </Tabs>
     </div>

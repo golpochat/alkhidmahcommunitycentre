@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -71,9 +70,6 @@ export function RegisterForm() {
             <UserPlus className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Create Account</CardTitle>
-          <CardDescription>
-            Register as a community member
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -82,7 +78,6 @@ export function RegisterForm() {
               <Input
                 id="name"
                 {...register("name")}
-                placeholder="Your name"
               />
               {errors.name && (
                 <p className="text-sm text-destructive">{errors.name.message}</p>
@@ -94,7 +89,6 @@ export function RegisterForm() {
                 id="email"
                 type="email"
                 {...register("email")}
-                placeholder="you@example.com"
               />
               {errors.email && (
                 <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -105,7 +99,6 @@ export function RegisterForm() {
               <PasswordInput
                 id="password"
                 {...register("password")}
-                placeholder="At least 6 characters"
               />
               {errors.password && (
                 <p className="text-sm text-destructive">

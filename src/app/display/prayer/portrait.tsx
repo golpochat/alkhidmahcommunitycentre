@@ -23,7 +23,13 @@ export function PortraitDisplayLayout({
   return (
     <div className="display-portrait-root">
       <div className="display-portrait-padded">
-        <DisplayTopBar schedule={schedule} now={now} variant="portrait" />
+        <DisplayTopBar
+          schedule={schedule}
+          now={now}
+          variant="portrait"
+          siteName={settings.siteName}
+          logoPath={settings.logoPath}
+        />
 
         <div className="display-portrait-main display-portrait-section">
           <SeasonalModeWrapper seasonal={seasonal} schedule={schedule} now={now}>

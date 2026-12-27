@@ -14,7 +14,7 @@ export const IMAGES = {
   youth: "/images/events/youth.jpg",
   education: "/images/classes/quran-class.jpg",
   fundraising: "/images/events/fundraising.jpg",
-  outreach: "/images/heroes/donations.jpg",
+  outreach: "/images/heroes/donations-hero.jpg",
   galleryDefault: "/images/gallery/default.jpg",
 
   classes: {
@@ -50,11 +50,14 @@ export const IMAGES = {
   heroes: {
     home: "/images/hero/masjid-hero.jpg",
     about: "/images/heroes/about.jpg",
+    services: "/images/heroes/services.jpg",
     classes: "/images/heroes/classes.jpg",
     events: "/images/heroes/events.jpg",
+    nikah: "/images/heroes/nikah.jpg",
     gallery: "/images/heroes/gallery.jpg",
-    donations: "/images/heroes/donations.jpg",
+    donations: "/images/heroes/donations-hero.jpg",
     contact: "/images/heroes/contact.jpg",
+    legal: "/images/heroes/legal.jpg",
   },
 } as const;
 

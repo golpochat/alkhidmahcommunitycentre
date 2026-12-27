@@ -3,7 +3,7 @@
 import { KeyRound, Pencil, Plus } from "lucide-react";
 import { IconActionButton } from "@/components/admin/icon-action-button";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -48,10 +48,6 @@ export function RolesTab({
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="font-heading">Roles</CardTitle>
-            <CardDescription className="max-w-2xl">
-              Manage roles and permissions by module. Assign roles to people on Staff
-              &amp; Users.
-            </CardDescription>
           </div>
           <Button type="button" className="btn-gold shrink-0" onClick={onCreate}>
             <Plus className="mr-2 h-4 w-4" />

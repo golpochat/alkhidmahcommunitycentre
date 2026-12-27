@@ -33,6 +33,8 @@ export interface SerializedDisplaySettings {
   autoFullscreen: boolean;
   lastSeenAt: string | null;
   lastOrientation: string | null;
+  siteName?: string;
+  logoPath?: string;
 }
 
 export const FALLBACK_DISPLAY_SETTINGS: SerializedDisplaySettings = {
@@ -51,6 +53,8 @@ export const FALLBACK_DISPLAY_SETTINGS: SerializedDisplaySettings = {
   autoFullscreen: false,
   lastSeenAt: null,
   lastOrientation: null,
+  siteName: "Al Khidmah Community Centre",
+  logoPath: "/logo/logo.png",
 };
 
 export function isWeatherEnabled(enabledPanels: string[]) {

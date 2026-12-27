@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -196,23 +197,23 @@ export async function verifySession(token: string): Promise<SessionUser | null> 
   }
 }
 
-export async function getSession(): Promise<SessionUser | null> {
+export const getSession = cache(async (): Promise<SessionUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;
   if (!token) {
     return null;
   }
   return verifySession(token);
-}
+});
 
-export async function getFreshSession(): Promise<SessionUser | null> {
+export const getFreshSession = cache(async (): Promise<SessionUser | null> => {
   const cached = await getSession();
   if (!cached) {
     return null;
   }
 
   return getSessionUserFromDb(cached);
-}
+});
 
 export async function requireSession(): Promise<SessionUser> {
   const session = await getFreshSession();

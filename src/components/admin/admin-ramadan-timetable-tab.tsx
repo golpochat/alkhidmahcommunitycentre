@@ -296,18 +296,11 @@ export function AdminRamadanTimetableTab() {
     <div className="admin-prayer-times-tab-section space-y-6">
       <AdminHomepagePublishPanel
         title="Ramadan timetable"
-        description="Controls the Ramadan PDF download button in the homepage prayer timetables section."
         checked={isRamadanPublished}
         badgeLabel={ramadanBadge}
         badgeTone={isLiveOnHomepage ? "live" : isRamadanPublished ? "warning" : "muted"}
         statusDetail={
-          isLiveOnHomepage
-            ? year
-              ? `Visitors can download the Ramadan ${year} timetable on the homepage.`
-              : "Visitors can download the active Ramadan timetable on the homepage."
-            : isRamadanPublished
-              ? "Ramadan is published, but the master section switch is currently off."
-              : "The Ramadan download link is hidden on the homepage."
+          isRamadanPublished && !isLiveOnHomepage ? "Master switch is off." : undefined
         }
         saving={publishSaving}
         publishDisabled={!hasLoaded || rows.length === 0}
@@ -333,9 +326,7 @@ export function AdminRamadanTimetableTab() {
                 onConfigChange={handleConfigChange}
               />
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Click Load to fetch the upcoming Ramadan season and timetable.
-              </p>
+              <p className="text-sm text-muted-foreground">No timetable loaded.</p>
             )}
 
             <div className="admin-ramadan-timetable-toolbar-actions">

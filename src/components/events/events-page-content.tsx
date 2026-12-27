@@ -6,8 +6,6 @@ import { EventFilters } from "@/components/events/event-filters";
 import { EventList } from "@/components/events/event-list";
 import type { SerializedEvent } from "@/lib/events";
 import { IMAGES } from "@/lib/images";
-import { SITE_NAME } from "@/lib/constants";
-
 interface EventsPageContentProps {
   events: SerializedEvent[];
 }
@@ -20,7 +18,6 @@ export function EventsPageContent({ events }: EventsPageContentProps) {
       <PageHero
         badge="Events"
         title="Community Events"
-        description={`Community gatherings, youth programmes, sisters' circles, and Ramadan activities at ${SITE_NAME}.`}
         image={IMAGES.heroes.events}
         imageAlt="Community events at Al Khidmah"
       />

@@ -56,11 +56,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   return (
     <>
       <JsonLdScript id="event-jsonld" data={jsonLd} />
-      <EventDetail
-        event={event}
-        galleryItems={galleryItems}
-        siteName={branding.siteName}
-      />
+      <EventDetail event={event} galleryItems={galleryItems} />
     </>
   );
 }

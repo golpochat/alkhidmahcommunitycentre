@@ -5,13 +5,7 @@ export default function UserDonationsPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="sr-only">My Donations</h1>
-          <p className="text-muted-foreground">
-            Donations linked to your account email, including past gifts made before
-            you registered.
-          </p>
-        </div>
+        <h1 className="sr-only">My Donations</h1>
         <ButtonLink href="/donations" className="btn-gold">
           Make a donation
         </ButtonLink>

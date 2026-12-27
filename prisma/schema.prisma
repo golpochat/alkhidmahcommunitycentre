@@ -168,23 +168,39 @@ model LegalPolicy {
 }
 
 model Event {
-  id          String    @id @default(cuid())
-  title       String
-  slug        String    @unique
-  description String
-  category    String?
-  startAt     DateTime
-  endAt       DateTime?
-  location    String?
-  imageUrl    String?
-  published   Boolean   @default(false)
-  publishAt   DateTime?
-  unpublishAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id               String              @id @default(cuid())
+  title            String
+  slug             String              @unique
+  description      String
+  category         String?
+  startAt          DateTime
+  endAt            DateTime?
+  location         String?
+  imageUrl         String?
+  published        Boolean             @default(false)
+  registrationOpen Boolean             @default(false)
+  publishAt        DateTime?
+  unpublishAt      DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  registrations    EventRegistration[]
 
   @@index([published, publishAt])
   @@index([published, unpublishAt])
+}
+
+model EventRegistration {
+  id               String    @id @default(cuid())
+  name             String
+  email            String
+  phone            String?
+  notes            String?
+  eventId          String
+  privacyConsentAt DateTime?
+  createdAt        DateTime  @default(now())
+  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
 }
 
 model Class {
@@ -193,6 +209,7 @@ model Class {
   slug          String         @unique
   description   String
   ageGroup      String?
+  audience      String?
   schedule      String?
   fee           Int?
   teacher       String?
@@ -256,12 +273,21 @@ model Donation {
   provider           String
   providerId         String?
   status             String   @default("pending")
+  fitrahPeopleCount  Int?
+  fitrahRateCents    Int?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   user               User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([donorEmail])
+}
+
+model FitrahRateHistory {
+  id        String   @id @default(cuid())
+  year      Int      @unique
+  rateCents Int
+  createdAt DateTime @default(now())
 }
 
 model DonationCategory {
@@ -440,30 +466,6 @@ model RamadanPaymentQR {
 
   @@unique([year, order])
   @@index([year])
-}
-
-model MonthlyTimetable {
-  id           String   @id @default(cuid())
-  month        Int
-  year         Int
-  date         DateTime @db.Date
-  fajrAdhan    String?
-  fajrIqama    String?
-  dhuhrAdhan   String?
-  dhuhrIqama   String?
-  asrAdhan     String?
-  asrIqama     String?
-  maghribAdhan String?
-  maghribIqama String?
-  ishaAdhan    String?
-  ishaIqama    String?
-  sunrise      String?
-  notes        String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@unique([month, year, date])
-  @@index([month, year])
 }
 
 model PrayerTimingCache {

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { IconActionButton } from "@/components/admin/icon-action-button";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -215,11 +215,6 @@ export function EmailSettingsTab() {
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="font-heading">Email Settings</CardTitle>
-            <CardDescription className="max-w-2xl">
-              Manage SMTP providers for outgoing mail. Only the profile marked
-              Default is used for receipts, contact forms, and account emails.
-              Set the notification inbox under Site settings.
-            </CardDescription>
           </div>
           <Button type="button" className="btn-gold shrink-0" onClick={openCreate}>
             <Plus className="mr-2 h-4 w-4" />

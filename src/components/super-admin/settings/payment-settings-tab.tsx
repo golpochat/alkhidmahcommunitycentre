@@ -5,7 +5,7 @@ import { Eye, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { IconActionButton } from "@/components/admin/icon-action-button";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -205,10 +205,6 @@ export function PaymentSettingsTab() {
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="font-heading">Payment Settings</CardTitle>
-            <CardDescription className="max-w-2xl">
-              Add and manage payment gateways for donations. All enabled gateways
-              appear on the public donate page (Stripe, PayPal, bank transfer, etc.).
-            </CardDescription>
           </div>
           <Button type="button" className="btn-gold shrink-0" onClick={openCreate}>
             <Plus className="mr-2 h-4 w-4" />

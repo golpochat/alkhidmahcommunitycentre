@@ -58,11 +58,6 @@ export function DonationProcessingFeeOption({
         </span>
       </label>
 
-      <div className="text-[clamp(0.85rem,1.2vw,1rem)] text-white/80 leading-relaxed mt-1">
-        By covering the small processing fee, you ensure your full donation reaches the
-        mosque — and your reward remains complete.
-      </div>
-
       <dl className="donation-fee-summary">
         <div className="donation-fee-summary-row">
           <dt>Donation</dt>
@@ -79,12 +74,6 @@ export function DonationProcessingFeeOption({
           <dd>{totalLabel}</dd>
         </div>
       </dl>
-
-      <p className="donation-fee-option-note text-xs text-muted-foreground">
-        {coverProcessingFee
-          ? "The extra amount covers card or PayPal fees so the full donation reaches the mosque."
-          : "Payment provider fees are deducted from your donation amount."}
-      </p>
     </div>
   );
 }

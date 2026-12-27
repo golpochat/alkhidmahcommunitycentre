@@ -153,8 +153,6 @@ export function AcceptInvitationForm() {
     );
   }
 
-  const displayName = preview.name?.trim() || preview.email.split("@")[0];
-
   return (
     <div className="auth-page-shell">
       <Card className="card-mosque w-full max-w-md">
@@ -168,21 +166,6 @@ export function AcceptInvitationForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <ol className="space-y-3 text-sm text-muted-foreground">
-            <li>
-              <span className="font-medium text-foreground">1. Verify your email</span>
-              <p>Signing in as {preview.email}</p>
-            </li>
-            <li>
-              <span className="font-medium text-foreground">2. Activate your account</span>
-              <p>Welcome, {displayName}</p>
-            </li>
-            <li>
-              <span className="font-medium text-foreground">3. Set your password</span>
-              <p>Create a secure password below</p>
-            </li>
-          </ol>
-
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <input type="hidden" {...register("token")} value={token} />
             <div className="space-y-2">

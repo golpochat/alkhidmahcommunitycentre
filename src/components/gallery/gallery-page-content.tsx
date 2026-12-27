@@ -7,8 +7,6 @@ import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { Lightbox } from "@/components/gallery/lightbox";
 import type { SerializedGalleryItem } from "@/lib/gallery";
 import { IMAGES } from "@/lib/images";
-import { SITE_NAME } from "@/lib/constants";
-
 interface GalleryPageContentProps {
   images: SerializedGalleryItem[];
 }
@@ -89,7 +87,6 @@ export function GalleryPageContent({ images }: GalleryPageContentProps) {
       <PageHero
         badge="Gallery"
         title="Photo Gallery"
-        description={`Moments of worship, community, and celebration at ${SITE_NAME}.`}
         image={IMAGES.heroes.gallery}
         imageAlt="Community gallery"
       />

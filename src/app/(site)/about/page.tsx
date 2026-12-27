@@ -4,16 +4,44 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PageHero } from "@/components/layout/page-hero";
 import { AboutValuesSection } from "@/components/about/about-values-section";
 import { getAboutPageContent } from "@/lib/about-content";
-import { ESTABLISHED_DATE } from "@/lib/constants";
 import { getSiteBranding } from "@/lib/site-branding";
 import { IMAGES } from "@/lib/images";
 import { createPageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata() {
   const branding = await getSiteBranding();
-  return createPageMetadata(
+  return await createPageMetadata(
     "About Us",
     `Learn about ${branding.siteName}'s mission and history serving the Muslim community of Clondalkin.`,
+  );
+}
+
+function StoryDescription({ text }: { text: string }) {
+  const paragraphs = text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="space-y-4 text-muted-foreground">
+      {paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+    </div>
+  );
+}
+
+function StoryImage({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="image-frame-card relative aspect-video overflow-hidden rounded-lg">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        className="object-cover brightness-105"
+        sizes="(max-width: 1024px) 100vw, 50vw"
+      />
+    </div>
   );
 }
 
@@ -28,55 +56,50 @@ export default async function AboutPage() {
       <PageHero
         badge="About Us"
         title={`About ${branding.siteName}`}
-        description={`${branding.siteName} has been a cornerstone of the Muslim community in Clondalkin since ${ESTABLISHED_DATE}, providing a spiritual home for worship, learning, and charitable service.`}
         image={IMAGES.heroes.about}
         imageAlt={`${branding.siteName} masjid`}
       />
 
       <section className="section-padding">
-        <div className="section-container grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <h2 className="heading-section mb-6">Our Mission</h2>
-            <p className="mb-4 text-muted-foreground">
-              To serve the Muslim community of Clondalkin by providing a centre
-              for the five daily prayers, Jumu&apos;ah, Islamic education, and
-              charitable outreach — while fostering understanding and good
-              relations with our neighbours.
-            </p>
-            <p className="text-muted-foreground">
-              We strive to nurture faith, knowledge, and compassion in every
-              member of our community, from the youngest child learning their
-              first surah to elders sharing wisdom and experience.
-            </p>
+        <div
+          className={
+            content.missionImageUrl
+              ? "section-container grid gap-12 lg:grid-cols-2 lg:items-center"
+              : "section-container"
+          }
+        >
+          <div className={content.missionImageUrl ? undefined : "max-w-3xl"}>
+            <h2 className="heading-section mb-6">{content.missionTitle}</h2>
+            <StoryDescription text={content.missionDescription} />
           </div>
-          <div className="image-frame-card relative aspect-video overflow-hidden rounded-lg">
-            <Image
-              src={IMAGES.communityGathering}
+          {content.missionImageUrl ? (
+            <StoryImage
+              src={content.missionImageUrl}
               alt={`${branding.siteName} community gathering`}
-              fill
-              className="object-cover brightness-105"
-              sizes="(max-width: 1024px) 100vw, 50vw"
             />
-          </div>
+          ) : null}
         </div>
       </section>
 
       <section className="section-padding bg-secondary/30">
         <div className="section-container">
-          <h2 className="heading-section mb-6">Our History</h2>
-          <div className="max-w-3xl space-y-4 text-muted-foreground">
-            <p>
-              Established on {ESTABLISHED_DATE} by a group of dedicated community
-              members, Al Khidmah began as a small prayer space serving a handful
-              of families in Clondalkin. Through the generosity of donors and
-              volunteers, we expanded into a full community centre.
-            </p>
-            <p>
-              Today, we serve hundreds of families with daily prayers, weekend
-              Quran classes, youth programmes, Ramadan iftars, and charitable
-              initiatives. Our registered charity status ensures transparency
-              and accountability in all our financial operations.
-            </p>
+          <div
+            className={
+              content.historyImageUrl
+                ? "grid gap-12 lg:grid-cols-2 lg:items-center"
+                : undefined
+            }
+          >
+            <div className={content.historyImageUrl ? undefined : "max-w-3xl"}>
+              <h2 className="heading-section mb-6">{content.historyTitle}</h2>
+              <StoryDescription text={content.historyDescription} />
+            </div>
+            {content.historyImageUrl ? (
+              <StoryImage
+                src={content.historyImageUrl}
+                alt={`${branding.siteName} history`}
+              />
+            ) : null}
           </div>
 
           <Card className="mt-8 max-w-lg border-gold/30 bg-gold/5">
@@ -96,7 +119,9 @@ export default async function AboutPage() {
                     Company registration number: {branding.companyNumber}
                   </p>
                 ) : null}
-                <p className="text-xs text-gold">Established {ESTABLISHED_DATE}</p>
+                <p className="text-xs text-gold">
+                  Established {content.establishedDate}
+                </p>
               </div>
             </CardContent>
           </Card>

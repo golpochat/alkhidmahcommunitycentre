@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -39,7 +38,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ADMIN_ACTION_REASONS } from "@/lib/admin-action-reasons";
-import Link from "next/link";
 import { AccountTier } from "@/lib/account-tier";
 import { cn } from "@/lib/utils";
 
@@ -264,17 +262,6 @@ export function AdminUsersManager() {
 
   return (
     <div>
-      <p className="mb-8 text-muted-foreground">
-        Staff and members who can sign in. Level 2 (staff) roles can be changed here;
-        level 3 (member) accounts are created via public signup only and cannot be
-        assigned a role from this page. The platform owner is not listed here. To invite
-        new staff, use{" "}
-        <Link href="/super-admin/invitations" className="text-gold hover:underline">
-          Staff invitations
-        </Link>
-        .
-      </p>
-
       <div className="users-table-wrap rounded-lg border border-border">
         <Table>
           <TableHeader>
@@ -353,11 +340,8 @@ export function AdminUsersManager() {
               roles={roles}
               value={assignRoleId}
               onValueChange={setAssignRoleId}
-              placeholder="Select a staff role..."
+              placeholder="Select a staff role"
             />
-            <p className="text-xs text-muted-foreground">
-              Member is not listed — level 3 accounts are signup-only.
-            </p>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setAssignRoleOpen(false)}>
@@ -374,11 +358,9 @@ export function AdminUsersManager() {
       <Dialog open={statusOpen} onOpenChange={setStatusOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-heading">Change Admin Status</DialogTitle>
-            <DialogDescription>
-              You are about to {selectedUser?.isActive ? "deactivate" : "activate"} the
-              following user.
-            </DialogDescription>
+            <DialogTitle className="font-heading">
+              {selectedUser?.isActive ? "Deactivate user" : "Activate user"}
+            </DialogTitle>
           </DialogHeader>
           {selectedUser && (
             <UserContextBox
@@ -427,7 +409,6 @@ export function AdminUsersManager() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-heading">Reset Password</DialogTitle>
-            <DialogDescription>Send a password reset email to:</DialogDescription>
           </DialogHeader>
           {selectedUser && (
             <UserContextBox name={selectedUser.name} email={selectedUser.email} />

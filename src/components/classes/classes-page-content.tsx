@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -14,7 +13,7 @@ import { ClassRegistrationForm } from "@/components/classes/class-registration-f
 import { EducationTeachersSection } from "@/components/education/education-teachers-section";
 import type { SerializedClass } from "@/lib/classes";
 import { IMAGES } from "@/lib/images";
-import { EDUCATION_NAV_LABEL, SITE_NAME } from "@/lib/constants";
+import { EDUCATION_NAV_LABEL } from "@/lib/constants";
 import type { EducationTeacher } from "@/types";
 
 interface ClassesPageContentProps {
@@ -35,7 +34,6 @@ export function ClassesPageContent({
       <PageHero
         badge={EDUCATION_NAV_LABEL}
         title="Qur&apos;an &amp; Islamic Classes"
-        description={`Structured learning programmes for children, youth, and adults at ${SITE_NAME}.`}
         image={IMAGES.heroes.classes}
         imageAlt="Qur'an and Islamic education"
       />
@@ -56,9 +54,6 @@ export function ClassesPageContent({
             <DialogTitle className="font-heading">
               Register for {selectedClass?.title}
             </DialogTitle>
-            <DialogDescription>
-              Complete the form below and we will contact you with enrolment details.
-            </DialogDescription>
           </DialogHeader>
           {selectedClass && (
             <ClassRegistrationForm

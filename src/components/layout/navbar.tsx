@@ -8,7 +8,12 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SiteLogo } from "@/components/layout/site-logo";
-import { NAV_ITEMS } from "@/lib/constants";
+import {
+  EDUCATION_PATH,
+  EVENTS_PATH,
+  NAV_ITEMS,
+  SERVICES_PATH,
+} from "@/lib/constants";
 import type { SiteAuthNav } from "@/lib/site-auth-nav";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -42,8 +47,17 @@ export function Navbar({ authNav, logoPath }: NavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === SERVICES_PATH) {
+      return (
+        pathname.startsWith(SERVICES_PATH) ||
+        pathname.startsWith(EDUCATION_PATH) ||
+        pathname.startsWith(EVENTS_PATH)
+      );
+    }
+    return pathname.startsWith(href);
+  };
 
   const donationsActive = pathname.startsWith("/donations");
 
@@ -108,7 +122,7 @@ export function Navbar({ authNav, logoPath }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="section-container flex min-h-[106px] items-center justify-between md:min-h-[7.5rem]">
+      <div className="section-container flex min-h-16 items-center justify-between md:min-h-[4.5rem]">
         <SiteLogo variant="navbar" logoPath={logoPath} />
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -155,7 +169,7 @@ export function Navbar({ authNav, logoPath }: NavbarProps) {
               <Menu className="h-5 w-5" />
             </SheetTrigger>
             <SheetContent side="right" className="w-80" showCloseButton={false}>
-              <div className="flex flex-col gap-6 pt-8">
+              <div className="flex flex-col gap-6 pt-6">
                 <div className="flex items-center justify-between">
                   <SiteLogo variant="compact" link={false} logoPath={logoPath} />
                   <Button

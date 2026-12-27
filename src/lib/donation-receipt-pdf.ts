@@ -48,6 +48,8 @@ export interface DonationReceiptInput {
   provider: string;
   providerId: string | null;
   status: string;
+  fitrahPeopleCount?: number | null;
+  fitrahRateCents?: number | null;
   createdAt: Date;
 }
 
@@ -64,6 +66,8 @@ export function donationFromRecord(donation: Donation): DonationReceiptInput {
     provider: donation.provider,
     providerId: donation.providerId,
     status: donation.status,
+    fitrahPeopleCount: donation.fitrahPeopleCount,
+    fitrahRateCents: donation.fitrahRateCents,
     createdAt: donation.createdAt,
   };
 }
@@ -169,6 +173,16 @@ export async function donationReceiptToPdfBuffer(
       value: formatDonationCents(accounting.totalChargedCents, currency),
       highlight: true,
     });
+  }
+
+  if (donation.fitrahPeopleCount && donation.fitrahRateCents) {
+    details.push(
+      { label: "People", value: String(donation.fitrahPeopleCount) },
+      {
+        label: "Fitrah rate",
+        value: formatDonationCents(donation.fitrahRateCents, currency),
+      },
+    );
   }
 
   details.push(

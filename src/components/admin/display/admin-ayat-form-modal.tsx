@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -43,10 +42,6 @@ export function AdminAyatFormModal({
           <DialogTitle>
             {editingId ? "Edit Ayat / Hadith" : "Add Ayat / Hadith"}
           </DialogTitle>
-          <DialogDescription>
-            These entries rotate on the TV with normal announcements when no
-            priority messages are active.
-          </DialogDescription>
         </DialogHeader>
 
         <div className="admin-messages-form-fields">
@@ -83,7 +78,6 @@ export function AdminAyatFormModal({
               onChange={(event) =>
                 onChange({ ...form, source: event.target.value })
               }
-              placeholder="e.g. Qur'an 2:255"
             />
           </div>
         </div>

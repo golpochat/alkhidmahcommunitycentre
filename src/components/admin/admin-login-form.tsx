@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +39,7 @@ export function AdminLoginForm() {
         const result = await response.json();
         if (result.code === "EMAIL_NOT_VERIFIED") {
           toast.error(result.error || "Please verify your email first");
+          setSubmitting(false);
           router.push(
             `/register/check-email?email=${encodeURIComponent(formData.email)}`,
           );
@@ -49,13 +50,12 @@ export function AdminLoginForm() {
 
       const result = await response.json();
       toast.success("Login successful");
-      router.push(result.redirect || "/login");
-      router.refresh();
+      window.location.assign(result.redirect || "/login");
+      return;
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Invalid email or password",
       );
-    } finally {
       setSubmitting(false);
     }
   }
@@ -68,9 +68,6 @@ export function AdminLoginForm() {
             <Lock className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Sign In</CardTitle>
-          <CardDescription>
-            Sign in to your mosque account
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -80,7 +77,6 @@ export function AdminLoginForm() {
                 id="email"
                 type="email"
                 {...register("email")}
-                placeholder="you@example.com"
               />
               {errors.email && (
                 <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -99,7 +95,6 @@ export function AdminLoginForm() {
               <PasswordInput
                 id="password"
                 {...register("password")}
-                placeholder="Enter password"
               />
               {errors.password && (
                 <p className="text-sm text-destructive">

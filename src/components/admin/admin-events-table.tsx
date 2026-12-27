@@ -83,13 +83,8 @@ export function AdminEventsTable({ events, canDelete }: AdminEventsTableProps) {
 
   return (
     <div>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-heading text-3xl font-semibold">Manage Events</h1>
-          <p className="mt-2 text-muted-foreground">
-            Create, edit, and publish community events.
-          </p>
-        </div>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+        <h1 className="sr-only">Events</h1>
         <ButtonLink href="/admin/events/new" className="btn-gold">
           <Plus className="mr-2 h-4 w-4" />
           New Event
@@ -111,7 +106,7 @@ export function AdminEventsTable({ events, canDelete }: AdminEventsTableProps) {
             {events.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  No events yet. Create your first event.
+                  No events yet.
                 </TableCell>
               </TableRow>
             ) : (

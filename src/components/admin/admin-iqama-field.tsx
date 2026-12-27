@@ -101,7 +101,7 @@ export function AdminIqamaField({
         <Input
           disabled={disabled}
           className="admin-iqama-field-value"
-          placeholder="Minutes after adhan (e.g. 15)"
+          placeholder="Minutes after adhan"
           value={getIntervalTextValue(config)}
           onChange={(event) =>
             updateConfig({ intervalText: event.target.value })
@@ -113,7 +113,6 @@ export function AdminIqamaField({
         <Input
           disabled={disabled}
           className="admin-iqama-field-value admin-iqama-field-text"
-          placeholder="e.g. After Maghrib"
           value={config.text || ""}
           onChange={(event) => updateConfig({ text: event.target.value })}
         />

@@ -1,8 +1,6 @@
 import "server-only";
 
-import { format } from "date-fns";
 import { db } from "@/lib/db";
-import { getMonthlyTimetablePublishState } from "@/lib/monthly-timetable";
 import { getRamadanTimetableHomePublishState } from "@/lib/ramadan-timetable";
 
 export interface PublishStatusRow {
@@ -31,7 +29,6 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
     albumsUnpublished,
     categoriesPublished,
     categoriesUnpublished,
-    publishedMonthly,
     publishedRamadan,
   ] = await Promise.all([
     db.event.count({ where: { published: true } }),
@@ -42,18 +39,8 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
     db.galleryAlbum.count({ where: { published: false } }),
     db.donationCategory.count({ where: { isActive: true } }),
     db.donationCategory.count({ where: { isActive: false } }),
-    getMonthlyTimetablePublishState(),
     getRamadanTimetableHomePublishState(),
   ]);
-
-  const monthlyPublished = publishedMonthly.published ? 1 : 0;
-  const monthlyUnpublished = publishedMonthly.published ? 0 : 1;
-  const monthlyDetail = publishedMonthly.published && publishedMonthly.month && publishedMonthly.year
-    ? format(
-        new Date(publishedMonthly.year, publishedMonthly.month - 1, 1),
-        "MMMM yyyy",
-      )
-    : "Not published on homepage";
 
   const ramadanPublished = publishedRamadan.published ? 1 : 0;
   const ramadanUnpublished = publishedRamadan.published ? 0 : 1;
@@ -91,14 +78,6 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
       published: categoriesPublished,
       unpublished: categoriesUnpublished,
       adminHref: "/admin/donations",
-    },
-    {
-      key: "monthly-timetable",
-      label: "Monthly timetable (homepage)",
-      published: monthlyPublished,
-      unpublished: monthlyUnpublished,
-      adminHref: "/admin/special-prayers",
-      detail: monthlyDetail,
     },
     {
       key: "ramadan-timetable",

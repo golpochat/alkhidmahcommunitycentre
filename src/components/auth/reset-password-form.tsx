@@ -84,7 +84,6 @@ export function ResetPasswordForm() {
             <Lock className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Reset Password</CardTitle>
-          <CardDescription>Choose a new password for your account</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

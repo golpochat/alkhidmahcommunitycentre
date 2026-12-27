@@ -124,12 +124,6 @@ export function GalleryImageUpload({
             : "Upload Image"}
       </Button>
 
-      {multiple && (
-        <p className="text-xs text-muted-foreground">
-          You can select multiple images at once (JPEG, PNG, or WebP, max 5MB each).
-        </p>
-      )}
-
       <input
         ref={inputRef}
         type="file"

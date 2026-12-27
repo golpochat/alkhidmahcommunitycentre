@@ -4,13 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { parseJsonResponse } from "@/lib/parse-json-response";
 import { TIMETABLE_HOME_PUBLISH_CHANGED_EVENT } from "@/lib/timetable-home-publish-events";
 
-interface MonthlyPublishState {
-  published: boolean;
-  month: number | null;
-  year: number | null;
-  hasData: boolean;
-}
-
 interface RamadanPublishState {
   published: boolean;
   year: number | null;
@@ -19,18 +12,11 @@ interface RamadanPublishState {
 
 export interface TimetableHomePublishOverview {
   sectionVisible: boolean;
-  monthly: MonthlyPublishState;
   ramadan: RamadanPublishState;
 }
 
 const EMPTY_OVERVIEW: TimetableHomePublishOverview = {
   sectionVisible: true,
-  monthly: {
-    published: false,
-    month: null,
-    year: null,
-    hasData: false,
-  },
   ramadan: {
     published: false,
     year: null,

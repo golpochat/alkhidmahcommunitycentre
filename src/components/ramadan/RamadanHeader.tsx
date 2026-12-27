@@ -5,7 +5,7 @@ import {
   formatRamadanArabicSubtitle,
   formatRamadanTimetableTitle,
 } from "@/lib/ramadan-format";
-import { CONTACT, LOGO_PATH, SITE_URL, withBrandAssetVersion } from "@/lib/constants";
+import { CONTACT, LOGO_PATH, SITE_NAME, SITE_URL, withBrandAssetVersion } from "@/lib/constants";
 
 interface RamadanHeaderProps {
   year: number;
@@ -13,30 +13,40 @@ interface RamadanHeaderProps {
   endDate: string;
   hijriYear?: number | null;
   logoUrl?: string;
+  siteName?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
 }
 
 export function RamadanHeader({
   year,
   hijriYear,
   logoUrl = LOGO_PATH,
+  siteName = SITE_NAME,
+  address = CONTACT.address,
+  phone = CONTACT.phone,
+  email = CONTACT.email,
+  website = SITE_URL,
 }: RamadanHeaderProps) {
   return (
     <header className="ramadan-header">
       <div className="ramadan-header-logo-wrap">
         <Image
           src={withBrandAssetVersion(logoUrl)}
-          alt="Al Khidmah logo"
+          alt={siteName}
           width={96}
           height={64}
           className="ramadan-header-logo"
         />
       </div>
       <div className="ramadan-header-contact">
-        <p>{CONTACT.address}</p>
+        <p>{address}</p>
         <p>
-          {CONTACT.phone} · {CONTACT.email}
+          {phone} · {email}
         </p>
-        <p>{SITE_URL.replace(/^https?:\/\//, "")}</p>
+        <p>{website.replace(/^https?:\/\//, "")}</p>
       </div>
       <div className="ramadan-header-copy">
         <h2 className="ramadan-header-title">{formatRamadanTimetableTitle(year)}</h2>

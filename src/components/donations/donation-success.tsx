@@ -127,6 +127,22 @@ export function DonationSuccess({ provider, donationId }: DonationSuccessProps) 
                 {getCategoryLabel(donation.category)}
               </dd>
             </div>
+            {donation.fitrahPeopleCount && donation.fitrahRateCents ? (
+              <>
+                <div className="donation-success-summary-row">
+                  <dt className="donation-success-summary-label">People</dt>
+                  <dd className="donation-success-summary-value">
+                    {donation.fitrahPeopleCount}
+                  </dd>
+                </div>
+                <div className="donation-success-summary-row">
+                  <dt className="donation-success-summary-label">Fitrah rate</dt>
+                  <dd className="donation-success-summary-value">
+                    {formatDonationCents(donation.fitrahRateCents, donation.currency)}
+                  </dd>
+                </div>
+              </>
+            ) : null}
             {donation.coverFee && donation.processingFeeCents > 0 ? (
               <>
                 <div className="donation-success-summary-row">
@@ -201,14 +217,13 @@ export function DonationSuccess({ provider, donationId }: DonationSuccessProps) 
 
           {!loadingReceipt && donationId && !receiptReady && isPending && (
             <p className="text-sm text-muted-foreground">
-              Your payment is still being confirmed. Refresh this page shortly or check
-              your email for the receipt.
+              Payment confirmation is still in progress.
             </p>
           )}
 
           {!loadingReceipt && !donationId && (
             <p className="text-sm text-muted-foreground">
-              If you provided an email address, your receipt is on its way.
+              Receipt sent if an email was provided.
             </p>
           )}
         </div>

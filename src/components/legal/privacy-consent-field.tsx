@@ -27,7 +27,10 @@ export function PrivacyConsentField({
           onCheckedChange={(value) => onCheckedChange(Boolean(value))}
           aria-invalid={Boolean(error)}
         />
-        <Label htmlFor="privacy-consent" className="text-sm leading-6 text-muted-foreground">
+        <Label
+          htmlFor="privacy-consent"
+          className="block min-w-0 flex-1 text-sm font-normal leading-6 text-muted-foreground"
+        >
           I agree to the{" "}
           <Link href="/legal/privacy-policy" className="text-gold underline-offset-4 hover:underline">
             Privacy Policy

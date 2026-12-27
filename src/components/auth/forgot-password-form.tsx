@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { forgotPasswordSchema, type ForgotPasswordFormValues } from "@/lib/validations";
@@ -56,9 +56,6 @@ export function ForgotPasswordForm() {
             <Mail className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Forgot Password</CardTitle>
-          <CardDescription>
-            Enter your registered email and we will send you a reset link
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {submitted ? (
@@ -79,7 +76,6 @@ export function ForgotPasswordForm() {
                   id="email"
                   type="email"
                   {...register("email")}
-                  placeholder="you@alkhidmah.ie"
                 />
                 {errors.email && (
                   <p className="text-sm text-destructive">{errors.email.message}</p>

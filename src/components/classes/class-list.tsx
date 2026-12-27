@@ -26,7 +26,7 @@ export function ClassList({ classes, onRegister }: ClassListProps) {
   if (classes.length === 0) {
     return (
       <p className="py-12 text-center text-muted-foreground">
-        No education programmes are available at the moment. Please check back soon.
+        No programmes available.
       </p>
     );
   }

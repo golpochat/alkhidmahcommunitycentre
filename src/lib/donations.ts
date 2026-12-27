@@ -51,6 +51,8 @@ export interface SerializedDonation {
   provider: DonationProvider;
   providerId: string | null;
   status: DonationStatus;
+  fitrahPeopleCount: number | null;
+  fitrahRateCents: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -76,6 +78,8 @@ export function serializeDonation(
     provider: donation.provider as DonationProvider,
     providerId: donation.providerId,
     status: donation.status as DonationStatus,
+    fitrahPeopleCount: donation.fitrahPeopleCount ?? null,
+    fitrahRateCents: donation.fitrahRateCents ?? null,
     createdAt: donation.createdAt.toISOString(),
     updatedAt: donation.updatedAt.toISOString(),
   };

@@ -20,6 +20,7 @@ interface DashboardShellProps {
   defaultTitle: string;
   basePath: string;
   siteName: string;
+  copyrightText: string;
 }
 
 export function DashboardShell({
@@ -31,6 +32,7 @@ export function DashboardShell({
   defaultTitle,
   basePath,
   siteName,
+  copyrightText,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -79,7 +81,7 @@ export function DashboardShell({
 
       <footer className="admin-dashboard-footer">
         <p>
-          &copy; {new Date().getFullYear()} {siteName}. All rights reserved.
+          &copy; {new Date().getFullYear()} {siteName}. {copyrightText}
         </p>
       </footer>
     </div>

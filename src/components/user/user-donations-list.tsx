@@ -64,10 +64,7 @@ export function UserDonationsList() {
   if (donations.length === 0) {
     return (
       <div className="user-portal-empty">
-        <p className="mb-6 text-muted-foreground">
-          No donations are linked to your account yet. Donations made with your
-          login email will appear here automatically.
-        </p>
+        <p className="mb-6 text-muted-foreground">No donations yet.</p>
         <ButtonLink href="/donations" className="btn-gold">
           Make a donation
         </ButtonLink>

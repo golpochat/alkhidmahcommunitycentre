@@ -3,7 +3,7 @@
 import { Clock, Euro, GraduationCap, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ClassRegistrationForm } from "@/components/classes/class-registration-form";
-import { formatClassFee, type SerializedClass } from "@/lib/classes";
+import { formatClassAudience, formatClassFee, type SerializedClass } from "@/lib/classes";
 
 interface ClassDetailProps {
   classItem: SerializedClass;
@@ -17,6 +17,11 @@ export function ClassDetail({ classItem }: ClassDetailProps) {
           <Badge variant="outline" className="border-gold text-gold">
             {formatClassFee(classItem.fee)}
           </Badge>
+          {formatClassAudience(classItem.audience) && (
+            <Badge variant="secondary">
+              {formatClassAudience(classItem.audience)}
+            </Badge>
+          )}
           {classItem.ageGroup && (
             <Badge variant="secondary">{classItem.ageGroup}</Badge>
           )}
@@ -64,10 +69,7 @@ export function ClassDetail({ classItem }: ClassDetailProps) {
       </div>
 
       <div className="rounded-lg border border-gold/20 bg-secondary/20 p-6">
-        <h2 className="mb-2 font-heading text-2xl font-semibold">Register for this class</h2>
-        <p className="mb-6 text-sm text-muted-foreground">
-          Complete the form below and we will contact you with enrolment details.
-        </p>
+        <h2 className="mb-6 font-heading text-2xl font-semibold">Register for this class</h2>
         <ClassRegistrationForm
           classId={classItem.id}
           classTitle={classItem.title}

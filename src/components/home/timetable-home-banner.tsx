@@ -8,7 +8,6 @@ import {
   isRamadanTimetableHomePublished,
   listRamadanTimetable,
 } from "@/lib/ramadan-timetable";
-import { getPublishedMonthlyTimetable } from "@/lib/monthly-timetable";
 import { isPrayerTimetablesHomeBannerVisible } from "@/lib/timetable-home-banner";
 
 export async function TimetableHomeBanner() {
@@ -16,10 +15,7 @@ export async function TimetableHomeBanner() {
     return null;
   }
 
-  const [ramadanYear, publishedMonthly] = await Promise.all([
-    getActiveRamadanYear(),
-    getPublishedMonthlyTimetable(),
-  ]);
+  const ramadanYear = await getActiveRamadanYear();
 
   let ramadanLink: string | null = null;
   let ramadanLabel: string | null = null;
@@ -40,16 +36,9 @@ export async function TimetableHomeBanner() {
     }
   }
 
-  if (!ramadanLink && !publishedMonthly) {
+  if (!ramadanLink || !ramadanLabel) {
     return null;
   }
-
-  const monthlyLink = publishedMonthly
-    ? `/api/monthly/pdf?month=${publishedMonthly.month}&year=${publishedMonthly.year}`
-    : null;
-  const monthlyLabel = publishedMonthly
-    ? `${format(new Date(publishedMonthly.year, publishedMonthly.month - 1, 1), "MMMM yyyy")} prayer timetable`
-    : null;
 
   return (
     <section className="border-y border-gold/20 bg-secondary/40 py-8">
@@ -59,28 +48,20 @@ export async function TimetableHomeBanner() {
           <div>
             <h2 className="font-heading text-xl font-semibold text-gold">Prayer timetables</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Download the latest Ramadan and monthly prayer schedules for Al Khidmah.
+              Download the latest Ramadan prayer schedule for Al Khidmah.
             </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          {ramadanLink && ramadanLabel && (
-            <Link
-              href={ramadanLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center rounded-lg border border-gold/40 px-4 py-2 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
-            >
-              <FileDown className="mr-2 h-4 w-4" />
-              {ramadanLabel}
-            </Link>
-          )}
-          {monthlyLink && monthlyLabel && (
-            <Link href={monthlyLink} target="_blank" rel="noopener noreferrer" className="btn-gold inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium">
-              <FileDown className="mr-2 h-4 w-4" />
-              {monthlyLabel}
-            </Link>
-          )}
+          <Link
+            href={ramadanLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-lg border border-gold/40 px-4 py-2 text-sm font-medium text-gold transition-colors hover:bg-gold/10"
+          >
+            <FileDown className="mr-2 h-4 w-4" />
+            {ramadanLabel}
+          </Link>
         </div>
       </div>
     </section>

@@ -8,22 +8,25 @@ import type { SiteContactSettings } from "@/lib/site-contact-settings";
 
 interface ContactPageContentProps {
   site: SiteContactSettings;
+  defaultSubject?: string;
 }
 
-export function ContactPageContent({ site }: ContactPageContentProps) {
+export function ContactPageContent({
+  site,
+  defaultSubject,
+}: ContactPageContentProps) {
   return (
     <>
       <PageHero
         badge="Contact"
         title="Get in Touch"
-        description="We welcome your questions, feedback, and enquiries. Reach out by form, phone, email, or WhatsApp."
         image={IMAGES.heroes.contact}
-        imageAlt="Al Khidmah masjid interior"
+        imageAlt="Mosque entrance"
       />
 
       <section className="section-padding">
         <div className="section-container grid gap-10 lg:grid-cols-2">
-          <ContactForm />
+          <ContactForm defaultSubject={defaultSubject} />
 
           <div className="space-y-6">
             <ContactMap site={site} />
