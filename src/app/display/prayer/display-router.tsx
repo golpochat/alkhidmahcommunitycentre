@@ -7,6 +7,7 @@ import { LandscapeDisplayLayout } from "@/app/display/prayer/landscape";
 import { PortraitDisplayLayout } from "@/app/display/prayer/portrait";
 import { BackgroundPattern } from "@/components/display/background-pattern";
 import { DisplayFullscreenControls } from "@/components/display/display-fullscreen-controls";
+import { DisplaySalahModeOverlay } from "@/components/display/display-salah-mode-overlay";
 import { DisplayPinGate } from "@/components/display/display-pin-gate";
 import type { DisplayTodayResponse } from "@/components/display/display-layout-props";
 import type { CachedAyah } from "@/lib/display-cache";
@@ -327,6 +328,12 @@ export function DisplayRouter({
         </div>
         <DisplayFullscreenControls autoFullscreen={settings.autoFullscreen} />
       </div>
+      <DisplaySalahModeOverlay
+        schedule={schedule}
+        seasonal={seasonal}
+        salahMode={settings.salahMode}
+        now={now}
+      />
     </DisplayPinGate>
   );
 }

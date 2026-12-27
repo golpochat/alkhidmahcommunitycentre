@@ -1,3 +1,8 @@
+import {
+  DEFAULT_SALAH_MODE,
+  type SalahModeSettings,
+} from "@/lib/display-salah-mode";
+
 export type DisplayTheme = "hybrid" | "dark" | "light";
 
 export type OrientationOverride = "landscape" | "portrait" | null;
@@ -31,6 +36,7 @@ export interface SerializedDisplaySettings {
   brightnessSchedule: unknown;
   orientationOverride: OrientationOverride;
   autoFullscreen: boolean;
+  salahMode: SalahModeSettings;
   lastSeenAt: string | null;
   lastOrientation: string | null;
   siteName?: string;
@@ -51,6 +57,7 @@ export const FALLBACK_DISPLAY_SETTINGS: SerializedDisplaySettings = {
   brightnessSchedule: null,
   orientationOverride: null,
   autoFullscreen: false,
+  salahMode: DEFAULT_SALAH_MODE,
   lastSeenAt: null,
   lastOrientation: null,
   siteName: "Al Khidmah Community Centre",

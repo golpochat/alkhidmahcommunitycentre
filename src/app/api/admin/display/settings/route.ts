@@ -9,6 +9,7 @@ import {
   serializeDisplaySettings,
 } from "@/lib/display-settings";
 import { syncAllDisplaySectionPanels } from "@/lib/display-section-sync";
+import { parseSalahModeSettings } from "@/lib/display-salah-mode";
 import { displaySettingsSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -52,6 +53,11 @@ export async function PUT(request: NextRequest) {
         brightnessSchedule,
         orientationOverride: validated.orientationOverride ?? null,
         autoFullscreen: validated.autoFullscreen ?? false,
+        salahMode: validated.salahMode
+          ? (parseSalahModeSettings(
+              validated.salahMode,
+            ) as unknown as Prisma.InputJsonValue)
+          : undefined,
       },
     });
 

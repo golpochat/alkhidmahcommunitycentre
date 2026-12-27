@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "@/lib/db";
+import { parseSalahModeSettings } from "@/lib/display-salah-mode";
 import type {
   DisplayTheme,
   OrientationOverride,
@@ -72,6 +73,7 @@ export function serializeDisplaySettings(
         ? settings.orientationOverride
         : null,
     autoFullscreen: settings.autoFullscreen ?? false,
+    salahMode: parseSalahModeSettings(settings.salahMode),
     lastSeenAt: settings.lastSeenAt?.toISOString() ?? null,
     lastOrientation: settings.lastOrientation ?? null,
   };

@@ -4325,6 +4325,14 @@
     filter: brightness(var(--display-brightness, 1));
   }
 
+  .admin-salah-mode-duration-grid {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .display-salah-mode {
+    @apply fixed inset-0 z-50 bg-black;
+  }
+
   .admin-table-status-label {
     @apply text-sm;
   }

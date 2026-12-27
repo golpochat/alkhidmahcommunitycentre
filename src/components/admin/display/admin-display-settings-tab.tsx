@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { AdminSalahModeEditor } from "@/components/admin/display/admin-salah-mode-editor";
 import { BrightnessScheduleEditor } from "@/components/admin/display/brightness-schedule-editor";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,6 +20,10 @@ import {
   type BrightnessPeriod,
 } from "@/lib/display-brightness";
 import {
+  parseSalahModeSettings,
+  type SalahModeSettings,
+} from "@/lib/display-salah-mode";
+import {
   isWeatherEnabled,
   type SerializedDisplaySettings,
 } from "@/lib/display-settings-types";
@@ -29,6 +34,7 @@ export interface DisplaySettingsFormState {
   pinCode: string;
   orientationOverride: SerializedDisplaySettings["orientationOverride"];
   autoFullscreen: boolean;
+  salahMode: SalahModeSettings;
   brightnessPeriods: BrightnessPeriod[];
 }
 
@@ -41,6 +47,7 @@ export function settingsToForm(
     pinCode: settings.pinCode ?? "",
     orientationOverride: settings.orientationOverride,
     autoFullscreen: settings.autoFullscreen,
+    salahMode: parseSalahModeSettings(settings.salahMode),
     brightnessPeriods: brightnessPeriodsFromStorage(settings.brightnessSchedule),
   };
 }
@@ -52,6 +59,7 @@ export function formToSavePayload(form: DisplaySettingsFormState) {
     pinCode: form.pinCode.trim() || null,
     orientationOverride: form.orientationOverride,
     autoFullscreen: form.autoFullscreen,
+    salahMode: parseSalahModeSettings(form.salahMode),
     brightnessSchedule: brightnessPeriodsToStorage(form.brightnessPeriods),
   };
 }
@@ -158,6 +166,13 @@ export function AdminDisplaySettingsTab({
               />
               <span>Prompt for full screen on load</span>
             </label>
+
+            <div className="admin-display-settings-span-full">
+              <AdminSalahModeEditor
+                value={form.salahMode}
+                onChange={(salahMode) => onChange({ ...form, salahMode })}
+              />
+            </div>
 
             <div className="admin-display-settings-span-full">
               <BrightnessScheduleEditor

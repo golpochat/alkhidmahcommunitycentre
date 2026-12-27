@@ -523,6 +523,7 @@ model DisplaySettings {
   brightnessSchedule  Json?
   orientationOverride String?
   autoFullscreen      Boolean   @default(false)
+  salahMode           Json?
   lastSeenAt          DateTime?
   lastOrientation     String?
   createdAt           DateTime  @default(now())

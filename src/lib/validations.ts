@@ -579,6 +579,22 @@ const brightnessPeriodSchema = z.object({
   brightness: z.number().min(0.2).max(1),
 });
 
+const salahModeDurationSchema = z.number().int().min(1).max(180);
+
+const salahModeSchema = z.object({
+  enabled: z.boolean(),
+  startDelayMinutes: z.number().int().min(0).max(15),
+  durations: z.object({
+    fajr: salahModeDurationSchema,
+    dhuhr: salahModeDurationSchema,
+    asr: salahModeDurationSchema,
+    maghrib: salahModeDurationSchema,
+    isha: salahModeDurationSchema,
+    jumuah: salahModeDurationSchema,
+    ramadanIsha: salahModeDurationSchema,
+  }),
+});
+
 export const displaySettingsSchema = z.object({
   rotationSpeed: z.number().int().min(5).max(120),
   showWeather: z.boolean(),
@@ -586,6 +602,7 @@ export const displaySettingsSchema = z.object({
   brightnessSchedule: z.array(brightnessPeriodSchema).optional().nullable(),
   orientationOverride: z.enum(["landscape", "portrait"]).nullable().optional(),
   autoFullscreen: z.boolean().optional(),
+  salahMode: salahModeSchema.optional(),
 });
 
 export const ayahRotationSchema = z.object({
