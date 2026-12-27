@@ -18,7 +18,9 @@ function buildFilename(theme: FlyerTheme, categorySlug: string) {
   return `flyer-${theme}-${categorySlug}-${Date.now()}.png`;
 }
 
-/** Persists a PNG buffer under public/flyers/ and returns the public URL. */
+/** Persists a PNG buffer under public/flyers/ and returns the public URL.
+ * Production Next.js only serves public files that existed at startup, so
+ * /flyers/[filename] reads these files from disk on each request. */
 export async function saveFlyerPng(
   buffer: Buffer,
   options: {

@@ -10,6 +10,9 @@ cd "$APP_DIR"
 echo "==> Pulling latest code"
 git pull --ff-only
 
+echo "==> Ensuring runtime upload folders exist"
+mkdir -p public/flyers public/uploads/about public/uploads/education public/uploads/events public/uploads/favicon public/uploads/gallery public/uploads/logo public/uploads/ramadan
+
 echo "==> Installing dependencies"
 npm install --no-fund
 
