@@ -1990,10 +1990,6 @@
     @apply h-screen w-screen overflow-hidden;
   }
 
-  .display-prayer-screen .display-fullscreen-button {
-    @apply hidden;
-  }
-
   .display-root {
     @apply min-h-screen overflow-hidden bg-black;
   }
@@ -2623,6 +2619,22 @@
 
   .display-fullscreen-button {
     @apply absolute bottom-[clamp(0.5rem,1vw,1.25rem)] right-[clamp(0.5rem,1vw,1.25rem)] z-20 border-gold/40 bg-black/40 text-gold hover:bg-gold/10;
+  }
+
+  .display-fullscreen-prompt {
+    @apply absolute inset-0 z-40 flex cursor-pointer flex-col items-center justify-center gap-3 border-0 bg-black/75 px-6 text-center text-gold;
+  }
+
+  .display-fullscreen-prompt-title {
+    @apply font-heading text-[clamp(1.5rem,3vw,2.5rem)] font-semibold tracking-wide;
+  }
+
+  .display-fullscreen-prompt-copy {
+    @apply max-w-xl text-[clamp(0.9rem,1.4vw,1.15rem)] text-gold/80;
+  }
+
+  .display-fullscreen-exit-pad {
+    @apply absolute bottom-0 left-0 z-30 h-[clamp(4.5rem,10vw,7rem)] w-[clamp(4.5rem,10vw,7rem)] cursor-default border-0 bg-transparent p-0;
   }
 
   .display-prayer-screen {

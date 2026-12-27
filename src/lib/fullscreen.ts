@@ -1,33 +1,56 @@
+function fullscreenDocument() {
+  return document as Document & {
+    webkitFullscreenElement?: Element | null;
+    webkitExitFullscreen?: () => Promise<void> | void;
+  };
+}
+
 export function isFullscreen(): boolean {
   if (typeof document === "undefined") return false;
-  return Boolean(document.fullscreenElement);
+  const doc = fullscreenDocument();
+  return Boolean(doc.fullscreenElement || doc.webkitFullscreenElement);
 }
 
 export async function requestFullscreen(): Promise<void> {
   if (typeof document === "undefined") return;
-  const element = document.documentElement;
+  const element = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void;
+  };
+
   if (element.requestFullscreen) {
     await element.requestFullscreen();
     return;
   }
-  const legacy = element as HTMLElement & {
-    webkitRequestFullscreen?: () => Promise<void> | void;
-  };
-  if (legacy.webkitRequestFullscreen) {
-    await legacy.webkitRequestFullscreen();
+
+  if (element.webkitRequestFullscreen) {
+    await Promise.resolve(element.webkitRequestFullscreen());
   }
 }
 
 export async function exitFullscreen(): Promise<void> {
   if (typeof document === "undefined") return;
-  if (document.exitFullscreen) {
-    await document.exitFullscreen();
+  const doc = fullscreenDocument();
+
+  if (doc.fullscreenElement && doc.exitFullscreen) {
+    await doc.exitFullscreen();
     return;
   }
-  const legacy = document as Document & {
-    webkitExitFullscreen?: () => Promise<void> | void;
-  };
-  if (legacy.webkitExitFullscreen) {
-    await legacy.webkitExitFullscreen();
+
+  if (doc.webkitExitFullscreen) {
+    await Promise.resolve(doc.webkitExitFullscreen());
   }
+}
+
+export function subscribeFullscreenChange(listener: () => void) {
+  if (typeof document === "undefined") {
+    return () => undefined;
+  }
+
+  document.addEventListener("fullscreenchange", listener);
+  document.addEventListener("webkitfullscreenchange", listener);
+
+  return () => {
+    document.removeEventListener("fullscreenchange", listener);
+    document.removeEventListener("webkitfullscreenchange", listener);
+  };
 }

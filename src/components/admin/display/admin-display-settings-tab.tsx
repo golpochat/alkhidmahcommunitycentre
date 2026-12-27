@@ -156,7 +156,7 @@ export function AdminDisplaySettingsTab({
                   onChange({ ...form, autoFullscreen: checked === true })
                 }
               />
-              <span>Auto full screen on load</span>
+              <span>Prompt for full screen on load</span>
             </label>
 
             <div className="admin-display-settings-span-full">

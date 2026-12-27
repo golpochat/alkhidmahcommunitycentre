@@ -2,7 +2,6 @@
 
 import type { DisplayLayoutProps } from "@/components/display/display-layout-props";
 import { DisplayBottomBar } from "@/components/display/display-bottom-bar";
-import { DisplayFullscreenButton } from "@/components/display/display-fullscreen-button";
 import { DisplayTopBar } from "@/components/display/display-top-bar";
 import { PrayerTimesPanel } from "@/components/display/prayer-times-panel";
 import { RotationContainer } from "@/components/display/rotation-container";
@@ -61,8 +60,6 @@ export function PortraitDisplayLayout({
         showWeather={showWeather}
         variant="portrait"
       />
-
-      <DisplayFullscreenButton />
     </div>
   );
 }

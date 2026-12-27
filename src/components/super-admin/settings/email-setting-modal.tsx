@@ -99,6 +99,7 @@ export function EmailSettingModal({
   const encryption = watch("encryption");
   const isDefault = watch("isDefault");
   const portIsCustom = !isPresetPort(smtpPort);
+  const providerPreset = findProviderPreset(provider);
 
   useEffect(() => {
     if (!open) {
@@ -134,6 +135,9 @@ export function EmailSettingModal({
       setValue("smtpHost", preset.smtpHost);
       setValue("smtpPort", preset.smtpPort);
       setValue("encryption", preset.encryption);
+    }
+    if (mode === "create") {
+      setValue("smtpUsername", preset.smtpUsername ?? "");
     }
   }
 
@@ -272,6 +276,11 @@ export function EmailSettingModal({
               id="smtpUsername"
               {...register("smtpUsername")}
             />
+            {providerPreset?.usernameHint ? (
+              <p className="text-xs text-muted-foreground">
+                {providerPreset.usernameHint}
+              </p>
+            ) : null}
             {errors.smtpUsername && (
               <p className="text-sm text-destructive">
                 {errors.smtpUsername.message}
@@ -293,6 +302,11 @@ export function EmailSettingModal({
                   : "Enter password"
               }
             />
+            {providerPreset?.passwordHint ? (
+              <p className="text-xs text-muted-foreground">
+                {providerPreset.passwordHint}
+              </p>
+            ) : null}
             {mode === "edit" && setting?.hasPassword && (
               <p className="text-xs text-muted-foreground">
                 Leave unchanged to keep the current password.
