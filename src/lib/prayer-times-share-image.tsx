@@ -1,7 +1,7 @@
 import "server-only";
 
 import satori from "satori";
-import { loadFlyerFonts, loadFlyerLogoDataUrl } from "@/lib/flyers/fonts";
+import { loadFlyerFonts } from "@/lib/flyers/fonts";
 import {
   buildPrayerTimesShareRows,
   type PrayerTimesShareRow,
@@ -10,13 +10,15 @@ import type { PrayerTimesResponse } from "@/lib/prayer-times";
 
 const SHARE_IMAGE_WIDTH = 1080;
 const GOLD = "#D4AF37";
-const BACKGROUND = "#0B0B0B";
-const CARD = "#141414";
-const MUTED = "#C8C8C8";
-const WHITE = "#F5F5F5";
+const GOLD_SOFT = "rgba(212,175,55,0.14)";
+const BACKGROUND = "#090909";
+const CARD = "#121212";
+const MUTED = "#BDBDBD";
+const WHITE = "#F7F7F7";
+const ROW = "#1A1A1A";
 
 function shareImageHeight(rowCount: number, hasNotice: boolean) {
-  return 470 + rowCount * 82 + (hasNotice ? 56 : 0) + 160;
+  return 292 + rowCount * 92 + (hasNotice ? 48 : 0) + 140;
 }
 
 function ShareRow({
@@ -39,12 +41,14 @@ function ShareRow({
           display: "flex",
           width: "100%",
           alignItems: "center",
+          marginBottom: 10,
           padding: "18px 28px",
-          backgroundColor: index % 2 === 0 ? "rgba(212,175,55,0.08)" : "transparent",
+          borderRadius: 16,
+          backgroundColor: index % 2 === 0 ? GOLD_SOFT : ROW,
           color: row.muted ? MUTED : WHITE,
         }}
       >
-        <div style={{ display: "flex", flex: 1.3, fontSize: 30, fontWeight: 600 }}>
+        <div style={{ display: "flex", flex: 1.25, fontSize: 36, fontWeight: 600 }}>
           {row.name}
         </div>
         <div
@@ -52,8 +56,8 @@ function ShareRow({
             display: "flex",
             flex: 1,
             justifyContent: "flex-end",
-            fontSize: 30,
-            fontWeight: 600,
+            fontSize: 38,
+            fontWeight: 700,
           }}
         >
           {row.adhan}
@@ -63,8 +67,8 @@ function ShareRow({
             display: "flex",
             flex: 1,
             justifyContent: "flex-end",
-            fontSize: 30,
-            fontWeight: 600,
+            fontSize: 38,
+            fontWeight: 700,
             color: row.muted ? MUTED : GOLD,
           }}
         >
@@ -75,9 +79,10 @@ function ShareRow({
         <div
           style={{
             display: "flex",
-            padding: "0 28px 16px",
+            marginBottom: 10,
+            padding: "0 28px",
             color: GOLD,
-            fontSize: 22,
+            fontSize: 24,
           }}
         >
           {row.notice}
@@ -99,11 +104,11 @@ export async function renderPrayerTimesShareImage({
   const rows = buildPrayerTimesShareRows(schedule);
   const hasNotice = rows.some((row) => Boolean(row.notice));
   const height = shareImageHeight(rows.length, hasNotice);
-  const [fonts, logoDataUrl] = await Promise.all([
-    loadFlyerFonts(),
-    loadFlyerLogoDataUrl(),
-  ]);
+  const fonts = await loadFlyerFonts();
   const website = siteUrl.replace(/^https?:\/\//, "");
+  const dateLine = [schedule.englishDate, schedule.hijriDate]
+    .filter(Boolean)
+    .join("  ·  ");
 
   const svg = await satori(
     <div
@@ -112,7 +117,7 @@ export async function renderPrayerTimesShareImage({
         width: "100%",
         height: "100%",
         backgroundColor: BACKGROUND,
-        padding: 36,
+        padding: 28,
         fontFamily: "Poppins",
       }}
     >
@@ -125,7 +130,7 @@ export async function renderPrayerTimesShareImage({
           border: `2px solid ${GOLD}`,
           borderRadius: 28,
           backgroundColor: CARD,
-          padding: "40px 36px 40px",
+          padding: "36px 32px 36px",
         }}
       >
         <div
@@ -136,18 +141,13 @@ export async function renderPrayerTimesShareImage({
             marginBottom: 28,
           }}
         >
-          {logoDataUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoDataUrl} width={168} height={112} alt="" />
-          ) : null}
           <div
             style={{
               display: "flex",
-              marginTop: 16,
               color: GOLD,
-              fontSize: 28,
+              fontSize: 30,
               fontWeight: 600,
-              letterSpacing: 1,
+              letterSpacing: 0.5,
               textAlign: "center",
             }}
           >
@@ -156,15 +156,15 @@ export async function renderPrayerTimesShareImage({
           <div
             style={{
               display: "flex",
-              marginTop: 10,
+              marginTop: 8,
               color: WHITE,
-              fontSize: 42,
+              fontSize: 52,
               fontWeight: 700,
             }}
           >
             Prayer Timetable
           </div>
-          {schedule.englishDate ? (
+          {dateLine ? (
             <div
               style={{
                 display: "flex",
@@ -173,19 +173,7 @@ export async function renderPrayerTimesShareImage({
                 fontSize: 26,
               }}
             >
-              {schedule.englishDate}
-            </div>
-          ) : null}
-          {schedule.hijriDate ? (
-            <div
-              style={{
-                display: "flex",
-                marginTop: 4,
-                color: GOLD,
-                fontSize: 24,
-              }}
-            >
-              {schedule.hijriDate}
+              {dateLine}
             </div>
           ) : null}
         </div>
@@ -194,14 +182,15 @@ export async function renderPrayerTimesShareImage({
           style={{
             display: "flex",
             width: "100%",
-            padding: "12px 28px 16px",
+            marginBottom: 12,
+            padding: "0 28px",
             color: GOLD,
             fontSize: 22,
             fontWeight: 600,
-            letterSpacing: 1,
+            letterSpacing: 1.4,
           }}
         >
-          <div style={{ display: "flex", flex: 1.3 }}>PRAYER</div>
+          <div style={{ display: "flex", flex: 1.25 }}>PRAYER</div>
           <div style={{ display: "flex", flex: 1, justifyContent: "flex-end" }}>
             ADHAN
           </div>
@@ -221,10 +210,10 @@ export async function renderPrayerTimesShareImage({
             display: "flex",
             marginTop: "auto",
             justifyContent: "center",
-            paddingTop: 36,
-            paddingBottom: 8,
+            paddingTop: 22,
+            paddingBottom: 6,
             color: GOLD,
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: 600,
           }}
         >

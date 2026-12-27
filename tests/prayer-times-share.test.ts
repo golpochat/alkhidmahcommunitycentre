@@ -85,6 +85,27 @@ describe("prayer times share", () => {
     expect(rows[5]).toMatchObject({ adhan: "17:43", iqama: "19:30" });
   });
 
+  it("keeps the saved Isha adhan when Iqama was entered as a morning time", () => {
+    const rows = buildPrayerTimesShareRows(
+      schedule({
+        prayers: {
+          ...schedule().prayers,
+          isha: {
+            adhan: "17:43",
+            iqama: "07:30",
+            iqamaDisplay: "07:30",
+            adhanDisplay: "17:43",
+          },
+        },
+      }),
+    );
+
+    expect(rows.find((row) => row.name === "Isha")).toMatchObject({
+      adhan: "17:43",
+      iqama: "07:30",
+    });
+  });
+
   it("uses Jumu'ah rows on Friday", () => {
     const rows = buildPrayerTimesShareRows(
       schedule({

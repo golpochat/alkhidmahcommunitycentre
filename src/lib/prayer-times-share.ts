@@ -7,7 +7,6 @@ import {
   getEidPrayerLabel,
   getEidPrayerTime,
   getJumuahOrdinalLabel,
-  isCombinedMaghribIsha,
   type PrayerTimesResponse,
 } from "@/lib/prayer-times-client";
 
@@ -29,6 +28,17 @@ export function buildWhatsAppShareUrl(text: string) {
 
 export function buildPrayerTimesShareFilename(date: string) {
   return `prayer-times-${date}.png`;
+}
+
+function isExplicitCombinedMaghribIsha(schedule: PrayerTimesResponse) {
+  const isha = schedule.prayers.isha;
+  if (isha.iqamaDisplay === FOLLOWS_MAGHRIB_LABEL) return true;
+
+  const adhanText = isha.adhanDisplay?.trim().toLowerCase();
+  const iqamaText = isha.iqamaDisplay?.trim().toLowerCase();
+  return Boolean(
+    adhanText?.includes("maghrib") || iqamaText?.includes("maghrib"),
+  );
 }
 
 export function buildPrayerTimesShareRows(
@@ -71,7 +81,7 @@ export function buildPrayerTimesShareRows(
     });
   }
 
-  const combinedMaghribIsha = isCombinedMaghribIsha(schedule);
+  const combinedMaghribIsha = isExplicitCombinedMaghribIsha(schedule);
   const afterMaghribLabel =
     schedule.prayers.isha.iqamaDisplay ??
     schedule.prayers.isha.adhanDisplay ??
