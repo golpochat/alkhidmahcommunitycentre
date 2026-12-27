@@ -153,13 +153,11 @@ export function PrayerTimesDisplay({
 
   return (
     <div>
-      {showBadges && (
+      {showBadges && schedule.isFriday && (
         <div className="mb-4 flex flex-wrap gap-2">
-          {schedule.isFriday && (
-            <Badge className="border-gold/30 bg-gold/10 text-gold">
-              Friday (Jumu&apos;ah)
-            </Badge>
-          )}
+          <Badge className="border-gold/30 bg-gold/10 text-gold">
+            Friday (Jumu&apos;ah)
+          </Badge>
         </div>
       )}
 

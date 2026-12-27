@@ -999,6 +999,30 @@
     @apply font-heading text-4xl font-semibold tabular-nums text-gold md:text-5xl;
   }
 
+  .home-prayer-timetable {
+    @apply py-3 md:py-6;
+  }
+
+  .home-prayer-timetable-inner {
+    @apply mx-auto w-full max-w-5xl px-3 sm:px-4 md:px-6;
+  }
+
+  .home-prayer-timetable .prayer-times-clock-header {
+    @apply mb-3 pb-3 md:mb-5 md:pb-4;
+  }
+
+  .home-prayer-timetable .prayer-times-live-clock {
+    @apply my-1 text-3xl md:my-2 md:text-5xl;
+  }
+
+  .home-prayer-timetable .prayer-times-countdown-footer {
+    @apply mt-3 pt-3 md:mt-5 md:pt-4;
+  }
+
+  .home-prayer-timetable .prayer-times-countdown-timer {
+    @apply text-3xl md:text-5xl;
+  }
+
   .eid-prayer-banner {
     @apply rounded-lg border border-gold/40 bg-gold p-5 text-mosque-black shadow-gold md:p-6;
   }

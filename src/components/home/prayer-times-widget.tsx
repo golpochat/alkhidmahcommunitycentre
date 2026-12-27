@@ -75,15 +75,15 @@ export function PrayerTimesWidget({ siteName }: { siteName: string }) {
   }, [schedule]);
 
   return (
-    <section id="prayer-times" className="section-padding bg-secondary/50">
-      <div className="section-container">
-        <Card className="mx-auto max-w-4xl border-gold/20 shadow-gold">
-          <CardHeader className="pb-0 text-center">
-            <CardTitle className="font-heading text-xl md:text-2xl">
+    <section id="prayer-times" className="home-prayer-timetable bg-secondary/50">
+      <div className="home-prayer-timetable-inner">
+        <Card className="home-prayer-timetable-card mx-auto w-full max-w-5xl gap-2 border-gold/20 py-3 shadow-gold md:gap-3 md:py-4">
+          <CardHeader className="home-prayer-timetable-header px-3 pb-0 text-center md:px-5">
+            <CardTitle className="font-heading text-lg leading-snug sm:text-xl md:text-2xl">
               {siteName} Prayer Timetable
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent className="home-prayer-timetable-body px-3 pt-3 md:px-5 md:pt-4">
             {loading && (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="h-8 w-8 animate-spin text-gold" />
