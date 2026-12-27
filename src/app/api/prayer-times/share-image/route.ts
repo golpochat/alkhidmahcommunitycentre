@@ -1,0 +1,36 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getPrayerTimesForDate } from "@/lib/prayer-times";
+import { buildPrayerTimesShareFilename } from "@/lib/prayer-times-share";
+import { renderPrayerTimesShareImage } from "@/lib/prayer-times-share-image";
+import { getSiteBranding } from "@/lib/site-branding";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  const date = new URL(request.url).searchParams.get("date");
+
+  try {
+    const [schedule, branding] = await Promise.all([
+      getPrayerTimesForDate(date),
+      getSiteBranding(),
+    ]);
+    const png = await renderPrayerTimesShareImage({
+      schedule,
+      siteName: branding.siteName,
+      siteUrl: branding.siteUrl,
+    });
+
+    return new NextResponse(new Uint8Array(png), {
+      headers: {
+        "Content-Type": "image/png",
+        "Content-Disposition": `inline; filename="${buildPrayerTimesShareFilename(schedule.date)}"`,
+        "Cache-Control": "no-store, max-age=0",
+      },
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to create prayer times image";
+    return NextResponse.json({ error: message }, { status: 503 });
+  }
+}

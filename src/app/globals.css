@@ -1011,6 +1011,10 @@
     @apply mb-3 pb-3 md:mb-5 md:pb-4;
   }
 
+  .home-prayer-timetable-header .prayer-times-whatsapp-share {
+    @apply mt-3;
+  }
+
   .home-prayer-timetable .prayer-times-live-clock {
     @apply my-1 text-3xl md:my-2 md:text-5xl;
   }
@@ -1645,7 +1649,7 @@
   }
 
   .prayer-times-whatsapp-share {
-    @apply mt-4 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-gold bg-transparent px-4 py-2.5 text-sm font-medium text-gold transition-all duration-200 hover:bg-gold/10 hover:shadow-[0_0_18px_rgba(212,175,55,0.35)];
+    @apply flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-gold bg-transparent px-4 py-2.5 text-sm font-medium text-gold transition-all duration-200 hover:bg-gold/10 hover:shadow-[0_0_18px_rgba(212,175,55,0.35)] disabled:cursor-wait disabled:opacity-70;
   }
 
   .profile-settings-grid {

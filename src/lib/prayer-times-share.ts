@@ -1,81 +1,114 @@
 import {
+  FOLLOWS_MAGHRIB_LABEL,
   formatAdhanDisplay,
   formatIqamaDisplay,
+  formatJumuahNoticeLine,
   formatPrayerTime24h,
+  getEidPrayerLabel,
+  getEidPrayerTime,
   getJumuahOrdinalLabel,
+  isCombinedMaghribIsha,
   type PrayerTimesResponse,
 } from "@/lib/prayer-times-client";
 
-function prayerLine(name: string, adhan: string, iqama: string) {
-  return `${name}: Adhan ${adhan} · Iqama ${iqama}`;
+export interface PrayerTimesShareRow {
+  name: string;
+  adhan: string;
+  iqama: string;
+  muted?: boolean;
+  notice?: string;
 }
 
-export function buildPrayerTimesShareText(
-  schedule: PrayerTimesResponse,
-  siteName: string,
-  pageUrl: string,
-) {
-  const lines = [
-    siteName,
-    `Prayer Timetable${schedule.englishDate ? ` — ${schedule.englishDate}` : ""}`,
-    "",
-    prayerLine(
-      "Fajr",
-      formatAdhanDisplay(schedule.prayers.fajr),
-      formatIqamaDisplay(schedule.prayers.fajr),
-    ),
-  ];
-
-  if (schedule.sunrise) {
-    lines.push(`Sunrise: ${formatPrayerTime24h(schedule.sunrise)}`);
-  }
-
-  if (schedule.isFriday && schedule.jumuah.length > 0) {
-    lines.push(
-      prayerLine(
-        "Dhuhr",
-        formatPrayerTime24h(schedule.prayers.dhuhr?.adhan),
-        formatPrayerTime24h(schedule.prayers.dhuhr?.iqama),
-      ),
-    );
-    for (const slot of schedule.jumuah) {
-      lines.push(
-        `${getJumuahOrdinalLabel(slot.index)}: Adhan ${formatPrayerTime24h(slot.adhan)} · Iqama ${formatPrayerTime24h(slot.iqama ?? slot.adhan)}`,
-      );
-    }
-  } else if (schedule.prayers.dhuhr) {
-    lines.push(
-      prayerLine(
-        "Dhuhr",
-        formatAdhanDisplay(schedule.prayers.dhuhr),
-        formatIqamaDisplay(schedule.prayers.dhuhr),
-      ),
-    );
-  }
-
-  lines.push(
-    prayerLine(
-      "Asr",
-      formatAdhanDisplay(schedule.prayers.asr),
-      formatIqamaDisplay(schedule.prayers.asr),
-    ),
-    prayerLine(
-      "Maghrib",
-      formatAdhanDisplay(schedule.prayers.maghrib),
-      formatIqamaDisplay(schedule.prayers.maghrib),
-    ),
-    prayerLine(
-      "Isha",
-      formatAdhanDisplay(schedule.prayers.isha),
-      formatIqamaDisplay(schedule.prayers.isha),
-    ),
-    "",
-    pageUrl,
-  );
-
-  return lines.join("\n");
+export function buildPrayerTimesShareCaption(siteName: string, pageUrl: string) {
+  return `${siteName} prayer times\n${pageUrl}`;
 }
 
 export function buildWhatsAppShareUrl(text: string) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function buildPrayerTimesShareFilename(date: string) {
+  return `prayer-times-${date}.png`;
+}
+
+export function buildPrayerTimesShareRows(
+  schedule: PrayerTimesResponse,
+): PrayerTimesShareRow[] {
+  const rows: PrayerTimesShareRow[] = [
+    {
+      name: "Fajr",
+      adhan: formatAdhanDisplay(schedule.prayers.fajr),
+      iqama: formatIqamaDisplay(schedule.prayers.fajr),
+    },
+  ];
+
+  if (schedule.sunrise) {
+    rows.push({
+      name: "Sunrise",
+      adhan: formatPrayerTime24h(schedule.sunrise),
+      iqama: "—",
+      muted: true,
+    });
+  }
+
+  if (schedule.isFriday && schedule.jumuah.length > 0) {
+    for (const slot of schedule.jumuah) {
+      rows.push({
+        name: getJumuahOrdinalLabel(slot.index),
+        adhan: formatPrayerTime24h(slot.adhan),
+        iqama: formatPrayerTime24h(slot.iqama ?? slot.adhan),
+      });
+    }
+  } else if (schedule.prayers.dhuhr) {
+    rows.push({
+      name: "Dhuhr",
+      adhan: formatAdhanDisplay(schedule.prayers.dhuhr),
+      iqama: formatIqamaDisplay(schedule.prayers.dhuhr),
+      notice:
+        schedule.configuredJumuah.length > 0
+          ? formatJumuahNoticeLine(schedule.configuredJumuah)
+          : undefined,
+    });
+  }
+
+  const combinedMaghribIsha = isCombinedMaghribIsha(schedule);
+  const afterMaghribLabel =
+    schedule.prayers.isha.iqamaDisplay ??
+    schedule.prayers.isha.adhanDisplay ??
+    FOLLOWS_MAGHRIB_LABEL;
+
+  rows.push(
+    {
+      name: "Asr",
+      adhan: formatAdhanDisplay(schedule.prayers.asr),
+      iqama: formatIqamaDisplay(schedule.prayers.asr),
+    },
+    {
+      name: "Maghrib",
+      adhan: formatAdhanDisplay(schedule.prayers.maghrib),
+      iqama: formatIqamaDisplay(schedule.prayers.maghrib),
+    },
+    {
+      name: "Isha",
+      adhan: combinedMaghribIsha
+        ? afterMaghribLabel
+        : formatAdhanDisplay(schedule.prayers.isha),
+      iqama: combinedMaghribIsha
+        ? afterMaghribLabel
+        : formatIqamaDisplay(schedule.prayers.isha),
+    },
+  );
+
+  if (schedule.eid.type && schedule.eid.prayers.length > 0) {
+    for (const prayer of schedule.eid.prayers) {
+      const time = formatPrayerTime24h(getEidPrayerTime(prayer));
+      rows.push({
+        name: getEidPrayerLabel(prayer.index),
+        adhan: time,
+        iqama: time,
+      });
+    }
+  }
+
+  return rows;
 }

@@ -83,6 +83,12 @@ export function PrayerTimesWidget({ siteName }: { siteName: string }) {
             <CardTitle className="font-heading text-lg leading-snug sm:text-xl md:text-2xl">
               {siteName} Prayer Timetable
             </CardTitle>
+            {!loading && !error && schedule && displaySchedule ? (
+              <PrayerTimesWhatsAppShare
+                schedule={displaySchedule}
+                siteName={siteName}
+              />
+            ) : null}
           </CardHeader>
           <CardContent className="home-prayer-timetable-body px-3 pt-3 md:px-5 md:pt-4">
             {loading && (
@@ -115,10 +121,6 @@ export function PrayerTimesWidget({ siteName }: { siteName: string }) {
                 />
                 <PrayerTimesDisplay schedule={displaySchedule} now={now} />
                 <PrayerTimesCountdownFooter schedule={displaySchedule} />
-                <PrayerTimesWhatsAppShare
-                  schedule={displaySchedule}
-                  siteName={siteName}
-                />
               </>
             )}
           </CardContent>
