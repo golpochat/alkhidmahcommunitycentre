@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PrayerTimesDisplay } from "@/components/prayer-times/prayer-times-display";
+import { PrayerTimesWhatsAppShare } from "@/components/prayer-times/prayer-times-whatsapp-share";
 import {
   PrayerTimesClockHeader,
   PrayerTimesCountdownFooter,
@@ -114,6 +115,10 @@ export function PrayerTimesWidget({ siteName }: { siteName: string }) {
                 />
                 <PrayerTimesDisplay schedule={displaySchedule} now={now} />
                 <PrayerTimesCountdownFooter schedule={displaySchedule} />
+                <PrayerTimesWhatsAppShare
+                  schedule={displaySchedule}
+                  siteName={siteName}
+                />
               </>
             )}
           </CardContent>

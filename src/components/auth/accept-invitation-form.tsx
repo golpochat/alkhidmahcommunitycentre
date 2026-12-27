@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/card";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import {
   acceptStaffInvitationSchema,
   type AcceptStaffInvitationFormValues,
@@ -124,9 +125,12 @@ export function AcceptInvitationForm() {
 
   if (!token || previewError) {
     return (
-      <div className="auth-page-shell">
+      <AuthPageShell>
         <Card className="card-mosque w-full max-w-md">
           <CardHeader className="text-center">
+            <div className="auth-page-icon">
+              <UserPlus className="h-6 w-6 text-mosque-black" />
+            </div>
             <CardTitle className="font-heading text-2xl">
               {expired ? "Invitation expired" : "Invalid link"}
             </CardTitle>
@@ -136,25 +140,25 @@ export function AcceptInvitationForm() {
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
-            <Link href="/login" className="text-gold hover:underline">
+            <Link href="/login" className="auth-page-switch-link">
               Go to sign in
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </AuthPageShell>
     );
   }
 
   if (loadingPreview || !preview) {
     return (
-      <div className="auth-page-shell">
+      <AuthPageShell>
         <Loader2 className="h-8 w-8 animate-spin text-gold" />
-      </div>
+      </AuthPageShell>
     );
   }
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="card-mosque w-full max-w-md">
         <CardHeader className="text-center">
           <div className="auth-page-icon">
@@ -194,6 +198,6 @@ export function AcceptInvitationForm() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }

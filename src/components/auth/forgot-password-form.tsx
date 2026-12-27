@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { forgotPasswordSchema, type ForgotPasswordFormValues } from "@/lib/validations";
 
 export function ForgotPasswordForm() {
@@ -49,7 +50,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
           <div className="auth-page-icon">
@@ -64,7 +65,7 @@ export function ForgotPasswordForm() {
                 If an account exists for that email, a password reset link has been
                 sent. Please check your inbox.
               </p>
-              <Link href="/login" className="text-gold hover:underline">
+              <Link href="/login" className="auth-page-switch-link">
                 Back to sign in
               </Link>
             </div>
@@ -86,7 +87,7 @@ export function ForgotPasswordForm() {
                 Send Reset Link
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                <Link href="/login" className="text-gold hover:underline">
+                <Link href="/login" className="auth-page-switch-link">
                   Back to sign in
                 </Link>
               </p>
@@ -94,6 +95,6 @@ export function ForgotPasswordForm() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }

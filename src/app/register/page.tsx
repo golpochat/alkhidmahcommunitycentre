@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getFreshSession, getHomeRouteForSession, getSession } from "@/lib/auth";
+import { AuthBranding } from "@/components/auth/auth-branding";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export default async function RegisterPage() {
@@ -13,6 +14,9 @@ export default async function RegisterPage() {
     redirect("/api/auth/clear-session");
   }
 
-  return <RegisterForm />;
+  return (
+    <AuthBranding>
+      <RegisterForm />
+    </AuthBranding>
+  );
 }
-

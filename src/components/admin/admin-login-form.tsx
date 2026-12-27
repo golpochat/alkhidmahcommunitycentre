@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { loginSchema, type LoginFormValues } from "@/lib/validations";
 
 export function AdminLoginForm() {
@@ -61,10 +62,10 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold">
+          <div className="auth-page-icon">
             <Lock className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Sign In</CardTitle>
@@ -109,12 +110,12 @@ export function AdminLoginForm() {
           </form>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Need a member account?{" "}
-            <Link href="/register" className="text-gold hover:underline">
+            <Link href="/register" className="auth-page-switch-link">
               Register here
             </Link>
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }

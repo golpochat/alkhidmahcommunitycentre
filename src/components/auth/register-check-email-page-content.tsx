@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 function RegisterCheckEmailContent() {
@@ -35,7 +36,7 @@ function RegisterCheckEmailContent() {
   }
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
           <div className="auth-page-icon">
@@ -60,13 +61,13 @@ function RegisterCheckEmailContent() {
             </Button>
           )}
           <p>
-            <Link href="/login" className="text-gold hover:underline">
+            <Link href="/login" className="auth-page-switch-link">
               Back to sign in
             </Link>
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }
 
@@ -74,9 +75,9 @@ export function RegisterCheckEmailPageContent() {
   return (
     <Suspense
       fallback={
-        <div className="auth-page-shell">
+        <AuthPageShell>
           <Loader2 className="h-8 w-8 animate-spin text-gold" />
-        </div>
+        </AuthPageShell>
       }
     >
       <RegisterCheckEmailContent />

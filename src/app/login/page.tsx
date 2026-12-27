@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getFreshSession, getHomeRouteForSession, getSession } from "@/lib/auth";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { AuthBranding } from "@/components/auth/auth-branding";
 
 export default async function LoginPage() {
   const session = await getFreshSession();
@@ -13,6 +14,9 @@ export default async function LoginPage() {
     redirect("/api/auth/clear-session");
   }
 
-  return <AdminLoginForm />;
+  return (
+    <AuthBranding>
+      <AdminLoginForm />
+    </AuthBranding>
+  );
 }
-

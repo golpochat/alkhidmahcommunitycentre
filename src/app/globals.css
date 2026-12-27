@@ -1620,8 +1620,32 @@
     background-color: color-mix(in srgb, var(--secondary) 30%, transparent);
   }
 
+  .auth-page-stack {
+    @apply flex w-full max-w-md flex-col items-center gap-5;
+  }
+
+  .auth-page-brand {
+    @apply flex flex-col items-center gap-2 text-center;
+  }
+
+  .auth-page-brand-name {
+    @apply font-heading text-sm font-semibold tracking-wide text-gold sm:text-base;
+  }
+
+  .auth-page-home-link {
+    @apply text-sm text-gold hover:underline;
+  }
+
+  .auth-page-switch-link {
+    @apply whitespace-nowrap text-gold hover:underline;
+  }
+
   .auth-page-icon {
     @apply mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold;
+  }
+
+  .prayer-times-whatsapp-share {
+    @apply mt-4 flex w-full items-center justify-center gap-2 rounded-lg border-2 border-gold bg-transparent px-4 py-2.5 text-sm font-medium text-gold transition-all duration-200 hover:bg-gold/10 hover:shadow-[0_0_18px_rgba(212,175,55,0.35)];
   }
 
   .profile-settings-grid {

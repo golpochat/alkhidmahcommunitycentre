@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { resetPasswordSchema, type ResetPasswordFormValues } from "@/lib/validations";
 
 export function ResetPasswordForm() {
@@ -58,26 +59,29 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="auth-page-shell">
+      <AuthPageShell>
         <Card className="w-full max-w-md card-mosque">
           <CardHeader className="text-center">
+            <div className="auth-page-icon">
+              <Lock className="h-6 w-6 text-mosque-black" />
+            </div>
             <CardTitle className="font-heading text-2xl">Invalid Link</CardTitle>
             <CardDescription>
               This password reset link is missing or invalid.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
-            <Link href="/forgot-password" className="text-gold hover:underline">
+            <Link href="/forgot-password" className="auth-page-switch-link">
               Request a new reset link
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </AuthPageShell>
     );
   }
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
           <div className="auth-page-icon">
@@ -114,6 +118,6 @@ export function ResetPasswordForm() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }

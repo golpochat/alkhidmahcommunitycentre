@@ -1,5 +1,10 @@
+import { AuthBranding } from "@/components/auth/auth-branding";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 export default function ForgotPasswordPage() {
-  return <ForgotPasswordForm />;
+  return (
+    <AuthBranding>
+      <ForgotPasswordForm />
+    </AuthBranding>
+  );
 }

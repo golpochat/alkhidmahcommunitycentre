@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2, MailCheck } from "lucide-react";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function VerifyEmailPageContent() {
@@ -47,7 +48,7 @@ export function VerifyEmailPageContent() {
   }, [token]);
 
   return (
-    <div className="auth-page-shell">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
           <div className="auth-page-icon">
@@ -69,12 +70,12 @@ export function VerifyEmailPageContent() {
             </p>
           )}
           {status !== "loading" && (
-            <Link href="/login" className="text-gold hover:underline">
+            <Link href="/login" className="auth-page-switch-link">
               Back to sign in
             </Link>
           )}
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }

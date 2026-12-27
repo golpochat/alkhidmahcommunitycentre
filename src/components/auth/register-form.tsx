@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { AuthPageShell } from "@/components/auth/auth-page-shell";
 import { registerSchema, type RegisterFormValues } from "@/lib/validations";
 
 export function RegisterForm() {
@@ -63,10 +64,10 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary/30 p-4">
+    <AuthPageShell>
       <Card className="w-full max-w-md card-mosque">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold">
+          <div className="auth-page-icon">
             <UserPlus className="h-6 w-6 text-mosque-black" />
           </div>
           <CardTitle className="font-heading text-2xl">Create Account</CardTitle>
@@ -124,12 +125,12 @@ export function RegisterForm() {
           </form>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href="/login" className="text-gold hover:underline">
+            <Link href="/login" className="auth-page-switch-link">
               Sign in
             </Link>
           </p>
         </CardContent>
       </Card>
-    </div>
+    </AuthPageShell>
   );
 }
