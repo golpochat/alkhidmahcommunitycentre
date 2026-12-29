@@ -34,8 +34,8 @@ ROWS = [
     # 2 Contact
     ("2. Contact Details", "Full postal address", "Required", "Unit 4, Monastery Road, Clondalkin, Dublin 22, D22 YX82", "", "Super Admin → Settings → Site"),
     ("2. Contact Details", "Phone number", "Required", "+353 1 457 8900", "", "Super Admin → Settings → Site"),
-    ("2. Contact Details", "Public email address", "Required", "info@alkhidmahmosque.ie", "", "Super Admin → Settings → Site"),
-    ("2. Contact Details", "Staff notification email (donations, registrations, contact form)", "Required", "info@alkhidmahmosque.ie", "", "Super Admin → Settings → Site"),
+    ("2. Contact Details", "Public email address", "Required", "info@alkhidmah.ie", "", "Super Admin → Settings → Site"),
+    ("2. Contact Details", "Staff notification email (donations, registrations, contact form)", "Required", "info@alkhidmah.ie", "", "Super Admin → Settings → Site"),
     ("2. Contact Details", "WhatsApp number", "Recommended", "+353851234567", "", "Super Admin → Settings → Site"),
     ("2. Contact Details", "Facebook URL", "If applicable", "https://facebook.com/alkhidmahmosque", "", "Super Admin → Settings → Site"),
     ("2. Contact Details", "Instagram URL", "If applicable", "https://instagram.com/alkhidmahmosque", "", "Super Admin → Settings → Site"),

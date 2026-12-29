@@ -79,7 +79,7 @@ const ESSENTIAL_CONTENT = [
   {
     section: "2. Contact Details",
     field: "Email address",
-    currentText: "info@alkhidmahmosque.ie",
+    currentText: "info@alkhidmah.ie",
     whereToEdit: "Super Admin → Settings → Contact",
     priority: "Required",
   },

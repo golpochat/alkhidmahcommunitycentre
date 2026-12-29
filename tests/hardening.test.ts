@@ -221,13 +221,13 @@ describe("legal policy placeholders", () => {
         charityNumber: "RCN 20150334",
         address: "Unit 3, Ninth Lock Road",
         phone: "+353 1 457 8900",
-        email: "info@alkhidmahmosque.ie",
+        email: "info@alkhidmah.ie",
         website: "https://alkhidmah.ie",
       },
     );
 
     expect(rendered).toBe(
-      "Al Khidmah Community Centre · RCN 20150334 · info@alkhidmahmosque.ie",
+      "Al Khidmah Community Centre · RCN 20150334 · info@alkhidmah.ie",
     );
   });
 });

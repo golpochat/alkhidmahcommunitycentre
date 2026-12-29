@@ -170,9 +170,13 @@ export async function sendTestEmail(options?: {
     );
   }
 
+  const { getSiteContactSettings } = await import("@/lib/site-contact-settings");
+  const site = await getSiteContactSettings();
+
   return sendEmail(
     {
       to: recipient,
+      replyTo: site.email || undefined,
       subject: `Test Email — ${siteName}`,
       html: `
       <h2>SMTP Test Successful</h2>

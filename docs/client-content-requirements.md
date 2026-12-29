@@ -75,8 +75,8 @@ The following are managed ongoing in the admin panel after launch — no need to
 |-------|----------|---------------------|----------------------------|-----------------|
 | Full postal address | Required | Unit 4, Monastery Road, Clondalkin, Dublin 22, D22 YX82 | | Super Admin → Settings → Site |
 | Phone number | Required | +353 1 457 8900 | | Super Admin → Settings → Site |
-| Public email address | Required | info@alkhidmahmosque.ie | | Super Admin → Settings → Site |
-| Staff notification email (donations, registrations, contact form) | Required | info@alkhidmahmosque.ie | | Super Admin → Settings → Site |
+| Public email address | Required | info@alkhidmah.ie | | Super Admin → Settings → Site |
+| Staff notification email (donations, registrations, contact form) | Required | info@alkhidmah.ie | | Super Admin → Settings → Site |
 | WhatsApp number | Recommended | +353851234567 | | Super Admin → Settings → Site |
 | Facebook URL | If applicable | https://facebook.com/alkhidmahmosque | | Super Admin → Settings → Site |
 | Instagram URL | If applicable | https://instagram.com/alkhidmahmosque | | Super Admin → Settings → Site |

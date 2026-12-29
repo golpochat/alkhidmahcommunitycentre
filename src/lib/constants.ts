@@ -21,7 +21,7 @@ export const COMPANY_NUMBER = "545322";
 export const CONTACT = {
   address: "Unit 3, Ninth Lock Road, Clondalkin, Dublin 22",
   phone: "+353 1 457 8900",
-  email: "info@alkhidmahmosque.ie",
+  email: "info@alkhidmah.ie",
   whatsapp: "+353851234567",
   charityNumber: "RCN 20150334",
   companyNumber: COMPANY_NUMBER,

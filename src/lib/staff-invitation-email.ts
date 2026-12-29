@@ -43,17 +43,20 @@ export function buildStaffInvitationEmailHtml(data: {
   siteName?: string;
   website?: string;
   logoUrl?: string;
+  email?: string;
 }) {
   const defaults = getDefaultEmailBranding();
   const siteName = data.siteName ?? defaults.siteName;
   const website = data.website ?? defaults.website;
   const logoUrl = escapeHtml(data.logoUrl ?? defaults.logoUrl);
+  const contactEmail = (data.email ?? defaults.email).trim();
 
   const greetingName = escapeHtml(data.recipientName);
   const roleName = escapeHtml(data.roleName);
   const acceptUrl = escapeHtml(data.acceptUrl);
   const brand = escapeHtml(siteName);
   const siteLink = escapeHtml(website);
+  const emailLabel = escapeHtml(contactEmail);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -110,9 +113,17 @@ export function buildStaffInvitationEmailHtml(data: {
                   </td>
                 </tr>
               </table>
-              <p style="margin:0;font-size:13px;line-height:1.55;color:${textMuted};font-family:Arial,Helvetica,sans-serif;text-align:center;">
+              <p style="margin:0 0 12px;font-size:13px;line-height:1.55;color:${textMuted};font-family:Arial,Helvetica,sans-serif;text-align:center;">
                 If you did not expect this email, you can safely ignore it.
               </p>
+              ${
+                contactEmail
+                  ? `<p style="margin:0;font-size:13px;line-height:1.55;color:${textMuted};font-family:Arial,Helvetica,sans-serif;text-align:center;">
+                Questions? Reply to this email or contact
+                <a href="mailto:${emailLabel}" style="color:${emerald};text-decoration:none;font-weight:600;">${emailLabel}</a>.
+              </p>`
+                  : ""
+              }
             </td>
           </tr>
           <tr>
@@ -121,6 +132,12 @@ export function buildStaffInvitationEmailHtml(data: {
                 <a href="${siteLink}" style="color:${emerald};text-decoration:none;font-weight:600;">${brand}</a>
                 <span style="color:${border};"> · </span>
                 Staff invitation
+                ${
+                  contactEmail
+                    ? `<span style="color:${border};"> · </span>
+                <a href="mailto:${emailLabel}" style="color:${emerald};text-decoration:none;font-weight:600;">${emailLabel}</a>`
+                    : ""
+                }
               </p>
             </td>
           </tr>
@@ -141,8 +158,11 @@ export function buildStaffInvitationEmailText(data: {
   roleName: string;
   acceptUrl: string;
   siteName?: string;
+  email?: string;
 }) {
-  const siteName = data.siteName ?? getDefaultEmailBranding().siteName;
+  const defaults = getDefaultEmailBranding();
+  const siteName = data.siteName ?? defaults.siteName;
+  const contactEmail = (data.email ?? defaults.email).trim();
 
   return `Hello ${data.recipientName},
 
@@ -154,6 +174,6 @@ ${data.acceptUrl}
 This link expires in 7 days.
 
 If you did not expect this email, you can safely ignore it.
-
+${contactEmail ? `\nQuestions? Reply to this email or contact ${contactEmail}.\n` : ""}
 ${siteName}`;
 }

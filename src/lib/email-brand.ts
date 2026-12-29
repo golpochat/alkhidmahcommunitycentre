@@ -1,4 +1,5 @@
 import {
+  CONTACT,
   LOGO_PATH,
   SITE_NAME,
   SITE_URL,
@@ -32,5 +33,6 @@ export function getDefaultEmailBranding() {
     siteName: SITE_NAME,
     website: SITE_URL.replace(/\/$/, ""),
     logoUrl: getEmailLogoUrl(),
+    email: CONTACT.email,
   };
 }

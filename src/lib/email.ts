@@ -9,6 +9,7 @@ import {
 import { generateDonationReceiptPdf } from "@/lib/generate-donation-receipt";
 import { getDonationStatementBranding } from "@/lib/donation-statement-branding";
 import { getSiteBranding } from "@/lib/site-branding";
+import { getSiteContactSettings } from "@/lib/site-contact-settings";
 import {
   getNotificationEmail,
   sendEmail,
@@ -20,6 +21,11 @@ export type { EmailSendResult } from "@/lib/email-service";
 async function brandedSiteName() {
   const branding = await getSiteBranding();
   return branding.siteName;
+}
+
+async function siteReplyTo() {
+  const site = await getSiteContactSettings();
+  return site.email || undefined;
 }
 
 export async function sendContactEmail(data: {
@@ -60,6 +66,7 @@ export async function sendContactAutoReply(data: {
   const siteName = await brandedSiteName();
   const result = await sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: `We received your message — ${data.subject}`,
     html: `
       <h2>Thank you for contacting us</h2>
@@ -121,6 +128,7 @@ export async function sendDonationReceipt(donation: Donation) {
 
   const result = await sendEmail({
     to: donation.donorEmail,
+    replyTo: branding.email || undefined,
     subject: `Donation Receipt — ${categoryLabel}`,
     html: htmlBody,
     text: `Thank you for your donation to ${siteName}. Amount: ${formattedAmount}. Download receipt: ${receiptUrl}`,
@@ -192,6 +200,7 @@ export async function sendRegistrationConfirmation(data: {
   const siteName = await brandedSiteName();
   const result = await sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: "Class Registration Confirmation",
     html: `
       <h2>Registration Confirmed</h2>
@@ -215,6 +224,7 @@ export async function sendEventRegistrationConfirmation(data: {
   const siteName = await brandedSiteName();
   const result = await sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: "Event Registration Confirmation",
     html: `
       <h2>Registration Confirmed</h2>
@@ -314,6 +324,7 @@ export async function sendStaffInvitationEmail(data: {
 
   const result = await sendEmail({
     to: data.email,
+    replyTo: branding.email || undefined,
     subject: `${branding.siteName} – Staff invitation (${data.roleName})`,
     html: buildStaffInvitationEmailHtml({
       recipientName,
@@ -322,12 +333,14 @@ export async function sendStaffInvitationEmail(data: {
       siteName: branding.siteName,
       website: branding.website,
       logoUrl,
+      email: branding.email,
     }),
     text: buildStaffInvitationEmailText({
       recipientName,
       roleName: data.roleName,
       acceptUrl: data.acceptUrl,
       siteName: branding.siteName,
+      email: branding.email,
     }),
   });
 
@@ -344,6 +357,7 @@ export async function sendPasswordResetEmail(data: {
 
   const result = await sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: `Password Reset — ${siteName}`,
     html: `
       <h2>Password Reset</h2>
@@ -367,6 +381,7 @@ export async function sendPasswordResetLinkEmail(data: {
   const siteName = await brandedSiteName();
   const result = await sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: `Reset Your Password — ${siteName}`,
     html: `
       <h2>Reset Your Password</h2>
@@ -389,6 +404,7 @@ export async function sendEmailChangeVerificationEmail(data: {
   const siteName = await brandedSiteName();
   return sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: `Confirm Your New Email — ${siteName}`,
     html: `
       <h2>Confirm Email Change</h2>
@@ -409,6 +425,7 @@ export async function sendRegistrationVerificationEmail(data: {
   const siteName = await brandedSiteName();
   return sendEmail({
     to: data.email,
+    replyTo: await siteReplyTo(),
     subject: `Verify Your Email — ${siteName}`,
     html: `
       <h2>Welcome to ${siteName}</h2>
