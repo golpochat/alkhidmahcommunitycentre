@@ -117,7 +117,7 @@ function MessageTableSection({
               <TableHead className="admin-table-col-drag" aria-label="Reorder" />
               <TableHead>Title</TableHead>
               <TableHead>Tier</TableHead>
-              <TableHead>Shows</TableHead>
+              <TableHead className="admin-table-col-hide-md">Shows</TableHead>
               <TableHead className="admin-table-col-hide-md">Duration</TableHead>
               <TableHead className="admin-table-col-hide-lg">Ends</TableHead>
               <TableHead>On TV</TableHead>

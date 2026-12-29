@@ -473,7 +473,7 @@
   }
 
   .admin-dashboard-navbar-title {
-    @apply font-heading text-xl font-semibold md:text-2xl;
+    @apply min-w-0 font-heading text-xl font-semibold md:text-2xl;
   }
 
   .admin-dashboard-content {
@@ -1220,7 +1220,7 @@
 
   .admin-prayer-times-adhan-adjust-cell,
   .admin-prayer-times-iqama-cell {
-    @apply min-w-0 overflow-hidden align-middle;
+    @apply min-w-0 overflow-visible align-middle;
   }
 
   .admin-prayer-times-iqama-actual-cell {
@@ -1277,6 +1277,17 @@
 
   .admin-iqama-field [data-slot="input"].admin-iqama-field-text {
     @apply min-w-0 flex-1;
+  }
+
+  @media (max-width: 1279px) {
+    .admin-adhan-field,
+    .admin-iqama-field {
+      flex-wrap: wrap;
+    }
+
+    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
+      min-width: 48rem;
+    }
   }
 
   .admin-prayer-times-tabs {
@@ -1734,14 +1745,6 @@
     overflow-x: auto;
   }
 
-  @media (min-width: 1024px) {
-    .roles-table-wrap [data-slot="table-container"],
-    .users-table-wrap [data-slot="table-container"],
-    .email-settings-table-wrap [data-slot="table-container"] {
-      overflow-x: clip;
-    }
-  }
-
   .email-settings-default-badge {
     @apply border-sky-500/30 bg-sky-500/15 text-sky-700 dark:text-sky-300;
   }
@@ -1783,7 +1786,9 @@
     white-space: normal;
   }
 
-  .users-table-wrap .icon-action-tooltip::after {
+  .users-table-wrap .icon-action-tooltip::after,
+  .roles-table-wrap .icon-action-tooltip::after,
+  .email-settings-table-wrap .icon-action-tooltip::after {
     display: none;
   }
 
@@ -1945,7 +1950,7 @@
   }
 
   .permissions-module-detail [data-slot="table-container"] {
-    overflow-x: clip;
+    overflow-x: auto;
   }
 
   .permissions-module-detail [data-slot="table-cell"] {
@@ -3706,7 +3711,7 @@
   }
 
   .admin-table-col-actions {
-    @apply w-28 text-right;
+    @apply w-auto min-w-32 whitespace-nowrap text-right;
   }
 
   .admin-table-col-drag {
@@ -3920,6 +3925,12 @@
     min-width: 0;
   }
 
+  @media (max-width: 767px) {
+    .admin-messages-table-wrap [data-slot="table"] {
+      min-width: 32rem;
+    }
+  }
+
   @media (min-width: 768px) {
     .admin-messages-table-wrap [data-slot="table"] {
       min-width: 40rem;
@@ -4086,6 +4097,7 @@
 
   .admin-messages-table-empty {
     @apply py-10 text-center text-muted-foreground;
+    white-space: normal;
   }
 
   .admin-messages-engine-layout {
@@ -4374,6 +4386,11 @@
     white-space: normal;
   }
 
+  .admin-dashboard-content [data-slot="table-cell"].admin-nowrap-cell,
+  .admin-dashboard-content [data-slot="table-head"].admin-nowrap-cell {
+    white-space: nowrap;
+  }
+
   .admin-dashboard-content .admin-table-wrap,
   .admin-dashboard-content .admin-messages-table-wrap,
   .admin-dashboard-content .admin-prayer-times-table-wrap,
@@ -4392,41 +4409,16 @@
       @apply px-2 py-2;
     }
 
-    .admin-dashboard-content .admin-table-col-actions,
-    .admin-dashboard-content [data-slot="table"] td:last-child:not([colspan]) {
-      position: sticky;
-      right: 0;
-      z-index: 1;
-      background-color: var(--background);
-      box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.28);
-    }
-
-    .admin-dashboard-content .admin-table-col-hide-md:last-child,
-    .admin-dashboard-content .admin-table-col-hide-lg:last-child {
-      position: static;
-      box-shadow: none;
-    }
-
-    .admin-table-wrap table th:first-child,
-    .admin-table-wrap table td:first-child,
-    .admin-prayer-times-table-wrap table th:first-child,
-    .admin-prayer-times-table-wrap table td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 1;
-      background-color: var(--background);
-    }
-
     .admin-prayer-times-table-wrap .admin-prayer-times-table--daily {
-      min-width: 0;
-      table-layout: fixed;
+      min-width: 46rem;
+      table-layout: auto;
       width: 100%;
     }
 
     .admin-prayer-times-table-wrap .admin-prayer-times-table--daily th,
     .admin-prayer-times-table-wrap .admin-prayer-times-table--daily td {
-      @apply px-1;
-      white-space: normal;
+      @apply px-2;
+      white-space: nowrap;
     }
 
     .admin-prayer-times-table-wrap .admin-prayer-times-table--daily [data-slot="select-trigger"],
@@ -4434,10 +4426,17 @@
       min-width: 0;
     }
 
-    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily td:last-child,
-    .admin-prayer-times-table-wrap .admin-prayer-times-table--daily th:last-child {
-      position: static;
-      box-shadow: none;
+    .admin-contact-table-wrap [data-slot="table"],
+    .admin-donations-table-wrap [data-slot="table"] {
+      min-width: 36rem;
+    }
+
+    .admin-ramadan-timetable-details table {
+      min-width: 52rem;
+    }
+
+    .admin-contact-table-actions {
+      flex-wrap: wrap;
     }
 
     .admin-jumuah-table-desktop {

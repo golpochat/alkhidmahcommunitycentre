@@ -178,7 +178,7 @@ export function AdminContactMessagesManager() {
               No contact messages found for this filter.
             </p>
           ) : (
-            <div className="admin-table-wrap">
+            <div className="admin-table-wrap admin-contact-table-wrap">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -210,11 +210,11 @@ export function AdminContactMessagesManager() {
                         {message.status === "handled" ? "Handled" : "Pending"}
                       </span>
                     </TableCell>
-                    <TableCell className="admin-table-col-hide-md text-sm text-muted-foreground">
+                    <TableCell className="admin-table-col-hide-md admin-nowrap-cell text-sm text-muted-foreground">
                       {format(parseISO(message.createdAt), "d MMM yyyy, HH:mm")}
                     </TableCell>
                     <TableCell className="admin-table-col-actions text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="admin-contact-table-actions flex justify-end gap-2">
                         <Button
                           type="button"
                           size="sm"

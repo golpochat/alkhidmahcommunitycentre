@@ -101,7 +101,9 @@ export function RamadanTable({
               <TableHead>Day</TableHead>
               <TableHead>Date</TableHead>
               {TIME_COLUMNS.map((column) => (
-                <TableHead key={column.key}>{column.label}</TableHead>
+                <TableHead key={column.key} className="admin-nowrap-cell">
+                  {column.label}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -119,15 +121,15 @@ export function RamadanTable({
                     "admin-ramadan-row--even-night",
                 )}
               >
-                <TableCell className="whitespace-nowrap text-xs">
+                <TableCell className="admin-nowrap-cell text-xs">
                   {formatRamadanDayNumber(row.hijriDay, row.hijriDate)}
                 </TableCell>
-                <TableCell className="text-xs">{row.dayName}</TableCell>
-                <TableCell className="whitespace-nowrap text-xs">
+                <TableCell className="admin-nowrap-cell text-xs">{row.dayName}</TableCell>
+                <TableCell className="admin-nowrap-cell text-xs">
                   {format(parseISO(row.date), "d MMM")}
                 </TableCell>
                 {TIME_COLUMNS.map((column) => (
-                  <TableCell key={column.key} className="text-xs">
+                  <TableCell key={column.key} className="admin-nowrap-cell text-xs">
                     {editable ? (
                       <EditableTimeCell
                         value={row[column.key]}

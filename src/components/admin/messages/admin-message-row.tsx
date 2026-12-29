@@ -103,7 +103,7 @@ export function AdminMessageRow({
         </Badge>
       </TableCell>
 
-      <TableCell>{showsBadge(showsLabel)}</TableCell>
+      <TableCell className="admin-table-col-hide-md">{showsBadge(showsLabel)}</TableCell>
 
       <TableCell className="admin-table-col-hide-md">
         {message.durationSeconds}s
@@ -139,7 +139,7 @@ export function AdminMessageRow({
       </TableCell>
 
       <TableCell
-        className="admin-messages-table-actions"
+        className="admin-messages-table-actions admin-table-col-actions"
         onMouseDown={stopRowInteraction}
         onPointerDown={stopRowInteraction}
         onDragStart={stopRowDrag}

@@ -336,7 +336,7 @@ export function AdminDonationsManager() {
             </p>
           ) : (
             <>
-              <div className="admin-table-wrap">
+              <div className="admin-table-wrap admin-donations-table-wrap">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -412,7 +412,7 @@ export function AdminDonationsManager() {
                           {donation.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="admin-nowrap-cell text-sm text-muted-foreground">
                         {format(parseISO(donation.createdAt), "d MMM yyyy HH:mm")}
                       </TableCell>
                     </TableRow>
