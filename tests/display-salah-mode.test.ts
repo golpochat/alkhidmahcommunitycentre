@@ -94,7 +94,7 @@ describe("display-salah-mode", () => {
         DEFAULT_SALAH_MODE,
         dublinDate("2026-12-25T13:20:00"),
       )?.prayer,
-    ).toBe("Jumu'ah 1");
+    ).toBe("Jumu'ah");
   });
 
   it("keeps Ramadan Isha active after midnight using the previous day", () => {

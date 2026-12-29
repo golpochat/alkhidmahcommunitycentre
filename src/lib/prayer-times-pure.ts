@@ -123,7 +123,7 @@ export interface PrayerTimesResponse {
   configuredJumuah: JumuahSlot[];
   eid: EidInfo;
   nextPrayer: NextPrayer | null;
-  /** True when live AlAdhan data could not be fetched. */
+  /** True when live IFI timetable data could not be fetched. */
   degraded?: boolean;
   warning?: string;
 }
@@ -278,12 +278,12 @@ export function formatPrayerTime12h(time?: string | null) {
   return `${hours12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
-export function getEidPrayerLabel(index: number) {
-  return `Eid prayer ${index}`;
+export function getEidPrayerLabel(index: number, total: number) {
+  return total > 1 ? `Eid prayer ${index}` : "Eid prayer";
 }
 
-export function getJumuahPrayerLabel(index: number) {
-  return `Jumu'ah Prayer ${index}`;
+export function getJumuahPrayerLabel(index: number, total: number) {
+  return total > 1 ? `Jumu'ah Prayer ${index}` : "Jumu'ah Prayer";
 }
 
 export function formatJumuahOrdinal(index: number) {
@@ -299,12 +299,21 @@ export function formatJumuahOrdinal(index: number) {
   return `${index}${suffix}`;
 }
 
-export function getJumuahOrdinalLabel(index: number) {
-  return `${formatJumuahOrdinal(index)} Jumu'ah`;
+export function getJumuahOrdinalLabel(index: number, total: number) {
+  return total > 1 ? `${formatJumuahOrdinal(index)} Jumu'ah` : "Jumu'ah";
 }
 
-export function formatJamaahLabel(index: number) {
-  return `${formatJumuahOrdinal(index)} Jama'ah`;
+export function formatJamaahLabel(index: number, total: number) {
+  return total > 1 ? `${formatJumuahOrdinal(index)} Jama'ah` : "Jama'ah";
+}
+
+export function getEidScheduleName(
+  type: "FITR" | "ADHA",
+  index: number,
+  total: number,
+) {
+  const name = type === "FITR" ? "Eid-ul-Fitr" : "Eid-ul-Adha";
+  return total > 1 ? `${name} ${index}` : name;
 }
 
 export function isCombinedMaghribIsha(schedule: PrayerTimesResponse): boolean {
@@ -330,8 +339,8 @@ export function isCombinedMaghribIsha(schedule: PrayerTimesResponse): boolean {
 export function formatNextPrayerCountdownLabel(nextPrayer: NextPrayer) {
   if (nextPrayer.type === "jumuah") {
     const match = nextPrayer.name.match(/(\d+)\s*$/);
-    const index = match ? Number(match[1]) : 1;
-    return `${getJumuahOrdinalLabel(index)} in`;
+    if (!match) return "Jumu'ah in";
+    return `${formatJumuahOrdinal(Number(match[1]))} Jumu'ah in`;
   }
 
   return `${nextPrayer.name} in`;
@@ -342,7 +351,7 @@ export function formatJumuahNoticeLine(jumuah: JumuahSlot[]) {
     .sort((a, b) => a.index - b.index)
     .map(
       (slot) =>
-        `${getJumuahOrdinalLabel(slot.index)}: ${formatPrayerTime24h(slot.adhan)}`
+        `${getJumuahOrdinalLabel(slot.index, jumuah.length)}: ${formatPrayerTime24h(slot.adhan)}`
     )
     .join(", ");
 }
@@ -572,7 +581,7 @@ function buildScheduleEntries(response: PrayerTimesResponse): ScheduleEntry[] {
 
     entries.push({
       type: "jumuah",
-      name: getJumuahPrayerLabel(jumuah.index),
+      name: getJumuahPrayerLabel(jumuah.index, response.jumuah.length),
       timeType: "adhan",
       time: jumuah.adhan,
       minutes: parseTimeToMinutes(jumuah.adhan),
@@ -581,13 +590,23 @@ function buildScheduleEntries(response: PrayerTimesResponse): ScheduleEntry[] {
 
   if (response.eid.type === "FITR") {
     for (const eid of response.eid.prayers) {
-      pushScheduleSlot(entries, "eid", `Eid-ul-Fitr ${eid.index}`, eid);
+      pushScheduleSlot(
+        entries,
+        "eid",
+        getEidScheduleName("FITR", eid.index, response.eid.prayers.length),
+        eid,
+      );
     }
   }
 
   if (response.eid.type === "ADHA") {
     for (const eid of response.eid.prayers) {
-      pushScheduleSlot(entries, "eid", `Eid-ul-Adha ${eid.index}`, eid);
+      pushScheduleSlot(
+        entries,
+        "eid",
+        getEidScheduleName("ADHA", eid.index, response.eid.prayers.length),
+        eid,
+      );
     }
   }
 

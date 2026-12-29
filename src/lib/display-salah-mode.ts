@@ -172,7 +172,7 @@ export function buildSalahModeWindows(
       pushWindow(
         windows,
         date,
-        `Jumu'ah ${slot.index}`,
+        jumuahSlots.length > 1 ? `Jumu'ah ${slot.index}` : "Jumu'ah",
         slot.iqama,
         slot.adhan,
         startDelayMinutes,

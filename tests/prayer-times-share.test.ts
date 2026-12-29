@@ -145,6 +145,18 @@ describe("prayer times share", () => {
     });
   });
 
+  it("uses a single Jumu'ah row without numbering when only one prayer is configured", () => {
+    const rows = buildPrayerTimesShareRows(
+      schedule({
+        isFriday: true,
+        jumuah: [{ index: 1, adhan: "13:30", iqama: "13:45" }],
+      }),
+    );
+
+    expect(rows.map((row) => row.name)).toContain("Jumu'ah");
+    expect(rows.map((row) => row.name)).not.toContain("1st Jumu'ah");
+  });
+
   it("uses Jumu'ah rows on Friday", () => {
     const rows = buildPrayerTimesShareRows(
       schedule({

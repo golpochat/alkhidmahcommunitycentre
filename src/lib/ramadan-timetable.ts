@@ -9,6 +9,7 @@ import {
   parseAlAdhanGregorianDate,
 } from "@/lib/prayer-times-pure";
 import { fetchAlAdhan, fetchAlAdhanHijriCalendar } from "@/lib/prayer-times-aladhan";
+import { fetchIfiTimings } from "@/lib/prayer-times-ifi";
 import {
   formatRamadanTime,
   normalizeRamadanRowTimes,
@@ -146,10 +147,14 @@ async function buildRamadanRowForGregorianDate(
   let apiTimings: { Isha?: string; Fajr?: string; Sunrise?: string; Dhuhr?: string; Asr?: string; Maghrib?: string } = {};
 
   try {
-    const aladhan = await fetchAlAdhan(parseISO(dateKey));
-    apiTimings = aladhan.data.timings;
+    apiTimings = await fetchIfiTimings(parseISO(dateKey));
   } catch {
-    // Mosque overrides still apply when the live API is unavailable.
+    try {
+      const aladhan = await fetchAlAdhan(parseISO(dateKey));
+      apiTimings = aladhan.data.timings;
+    } catch {
+      // Mosque overrides still apply when the live APIs are unavailable.
+    }
   }
 
   const fajr = resolvePrayerAdhan(

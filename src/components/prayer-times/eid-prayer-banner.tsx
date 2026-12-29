@@ -39,7 +39,7 @@ export function EidPrayerBanner({
         {eid.prayers.map((prayer) => (
           <div key={prayer.index} className="eid-prayer-banner-row">
             <span className="font-medium">
-              {getEidPrayerLabel(prayer.index)}
+              {getEidPrayerLabel(prayer.index, eid.prayers.length)}
             </span>
             <strong className="font-heading">
               {formatPrayerTime12h(getEidPrayerTime(prayer))}

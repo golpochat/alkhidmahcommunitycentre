@@ -53,7 +53,8 @@ export function JumuahFridayRow({
 
   const isNext = sorted.some(
     (slot) =>
-      nextPrayer && nextPrayer.name === getJumuahPrayerLabel(slot.index)
+      nextPrayer &&
+      nextPrayer.name === getJumuahPrayerLabel(slot.index, sorted.length)
   );
 
   if (sorted.length === 0) return null;
@@ -88,7 +89,7 @@ export function JumuahFridayRow({
                 )}
               >
                 <span className="jumuah-friday-adhan-label">
-                  {getJumuahOrdinalLabel(slot.index)}:
+                  {getJumuahOrdinalLabel(slot.index, sorted.length)}:
                 </span>
                 <span className="jumuah-friday-adhan-time">
                   {formatPrayerTime24h(slot.adhan)}

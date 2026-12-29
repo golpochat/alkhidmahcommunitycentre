@@ -90,7 +90,7 @@ export function HomePrayerCards({
       note: schedule.jumuah
         .map(
           (slot) =>
-            `${getJumuahOrdinalLabel(slot.index)} ${formatPrayerTime24h(slot.iqama ?? slot.adhan)}`,
+            `${getJumuahOrdinalLabel(slot.index, schedule.jumuah.length)} ${formatPrayerTime24h(slot.iqama ?? slot.adhan)}`,
         )
         .join(" · "),
     });

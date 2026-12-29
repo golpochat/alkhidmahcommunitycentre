@@ -151,7 +151,7 @@ export function DisplayRouter({
                   degraded: true,
                   warning:
                     current.warning ??
-                    "Using saved times. Live AlAdhan data is temporarily unavailable.",
+                    "Using saved times. Live IFI timetable is temporarily unavailable.",
                 }
               : current,
           );

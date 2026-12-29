@@ -823,7 +823,7 @@ export function AdminPrayerTimesManager() {
                               className="prayer-times-table-row"
                             >
                               <TableCell className="prayer-times-table-cell admin-prayer-times-slot-label-cell font-medium">
-                                {getJumuahPrayerLabel(jumuah.index)}
+                                {getJumuahPrayerLabel(jumuah.index, jumuahSlots.length)}
                               </TableCell>
                               <TableCell className="prayer-times-table-cell admin-prayer-times-value-cell">
                                 <Input
@@ -861,7 +861,7 @@ export function AdminPrayerTimesManager() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => removeJumuah(jumuah.index)}
-                                  aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index)}`}
+                                  aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index, jumuahSlots.length)}`}
                                 >
                                   <Trash2 className="h-4 w-4 text-destructive" />
                                 </Button>
@@ -879,14 +879,14 @@ export function AdminPrayerTimesManager() {
                         >
                           <div className="admin-jumuah-card-header">
                             <p className="font-medium">
-                              {getJumuahPrayerLabel(jumuah.index)}
+                              {getJumuahPrayerLabel(jumuah.index, jumuahSlots.length)}
                             </p>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
                               onClick={() => removeJumuah(jumuah.index)}
-                              aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index)}`}
+                              aria-label={`Delete ${getJumuahPrayerLabel(jumuah.index, jumuahSlots.length)}`}
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
@@ -1059,7 +1059,7 @@ export function AdminPrayerTimesManager() {
                               className="prayer-times-table-row"
                             >
                               <TableCell className="prayer-times-table-cell font-medium">
-                                {getEidPrayerLabel(prayer.index)}
+                                {getEidPrayerLabel(prayer.index, eidPrayers.length)}
                               </TableCell>
                               <TableCell className="prayer-times-table-cell admin-prayer-times-value-cell">
                                 <Input
@@ -1087,7 +1087,7 @@ export function AdminPrayerTimesManager() {
                                   variant="ghost"
                                   size="icon"
                                   onClick={() => removeEidPrayer(prayer.index)}
-                                  aria-label={`Delete ${getEidPrayerLabel(prayer.index)}`}
+                                  aria-label={`Delete ${getEidPrayerLabel(prayer.index, eidPrayers.length)}`}
                                 >
                                   <Trash2 className="h-4 w-4 text-destructive" />
                                 </Button>

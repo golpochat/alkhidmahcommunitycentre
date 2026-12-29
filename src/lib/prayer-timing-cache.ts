@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import {
   fetchAlAdhanGregorianCalendar,
 } from "@/lib/prayer-times-aladhan";
+import { fetchIfiTimetable } from "@/lib/prayer-times-ifi";
+import { timingsFromIfiTimetable } from "@/lib/prayer-times-ifi-pure";
 import {
   parseAlAdhanGregorianDate,
   parseDateParam,
@@ -86,18 +88,25 @@ export async function getRawPrayerTimingsForDate(
 
 async function saveCalendarMonth(month: number, year: number) {
   const calendar = await fetchAlAdhanGregorianCalendar(month, year);
+  let ifiTimetable = null;
+  try {
+    ifiTimetable = await fetchIfiTimetable();
+  } catch {
+    ifiTimetable = null;
+  }
+
   let saved = 0;
 
   for (const day of calendar.data) {
     const dateKey = parseAlAdhanGregorianDate(day.date.gregorian.date);
-    const apiTimings = normalizeRawTimings(day.timings);
+    const date = parseDateParam(dateKey);
+    const ifiTimings = ifiTimetable
+      ? timingsFromIfiTimetable(ifiTimetable, date)
+      : null;
+    const apiTimings = normalizeRawTimings(ifiTimings ?? day.timings);
     if (!apiTimings) continue;
 
-    await saveRawPrayerTimings(
-      parseDateParam(dateKey),
-      apiTimings,
-      day.date.hijri,
-    );
+    await saveRawPrayerTimings(date, apiTimings, day.date.hijri);
     saved += 1;
   }
 

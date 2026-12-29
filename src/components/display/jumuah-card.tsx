@@ -26,11 +26,13 @@ export function JumuahCard({ slots, isNext, isActive }: JumuahCardProps) {
           {isActive ? "Now" : "Next"}
         </span>
       ) : null}
-      <h3 className="display-jumuah-card-heading">Jumu&apos;ah Prayers</h3>
+      <h3 className="display-jumuah-card-heading">
+        {slots.length > 1 ? "Jumu'ah Prayers" : "Jumu'ah Prayer"}
+      </h3>
       <ul className="display-jumuah-card-list">
         {slots.map((slot) => (
           <li key={slot.index} className="display-jumuah-card-row">
-            {formatJamaahLabel(slot.index)} —{" "}
+            {formatJamaahLabel(slot.index, slots.length)} —{" "}
             {formatPrayerTime24h(slot.iqama ?? slot.adhan)}
           </li>
         ))}

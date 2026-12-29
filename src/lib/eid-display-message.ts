@@ -124,7 +124,7 @@ export function buildEidDisplayMessageBody(
     .sort((a, b) => a.index - b.index)
     .map(
       (prayer) =>
-        `${getEidPrayerLabel(prayer.index)} — ${formatPrayerTime12h(prayer.time)}`,
+        `${getEidPrayerLabel(prayer.index, prayers.length)} — ${formatPrayerTime12h(prayer.time)}`,
     );
 
   return [dateLabel, ...lines].join("\n");

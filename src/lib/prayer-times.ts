@@ -37,7 +37,8 @@ import {
   type PrayerSlot,
   type PrayerTimesResponse,
 } from "@/lib/prayer-times-pure";
-import { fetchAlAdhan } from "@/lib/prayer-times-aladhan";
+import { fetchAlAdhan, fetchHijriDate } from "@/lib/prayer-times-aladhan";
+import { fetchIfiTimings } from "@/lib/prayer-times-ifi";
 import {
   getRawPrayerTimingsForDate,
   saveRawPrayerTimings,
@@ -73,32 +74,52 @@ function buildDateLabels(
   };
 }
 
+async function resolveHijriDate(date: Date) {
+  try {
+    return await fetchHijriDate(toDateKey(date));
+  } catch {
+    return null;
+  }
+}
+
 async function resolveAlAdhanSource(date: Date): Promise<AlAdhanSource> {
   try {
-    const aladhan = await fetchAlAdhan(date);
-    void saveRawPrayerTimings(
-      date,
-      aladhan.data.timings,
-      aladhan.data.date.hijri,
-    ).catch(() => undefined);
+    const apiTimings = await fetchIfiTimings(date);
+    const hijri = await resolveHijriDate(date);
+    void saveRawPrayerTimings(date, apiTimings, hijri).catch(() => undefined);
 
     return {
-      apiTimings: aladhan.data.timings,
-      hijri: aladhan.data.date.hijri,
+      apiTimings,
+      hijri,
       degraded: false,
     };
   } catch {
-    const stored = await getRawPrayerTimingsForDate(date);
-    if (stored) {
-      return {
-        ...stored,
-        degraded: true,
-      };
-    }
+    try {
+      const aladhan = await fetchAlAdhan(date);
+      void saveRawPrayerTimings(
+        date,
+        aladhan.data.timings,
+        aladhan.data.date.hijri,
+      ).catch(() => undefined);
 
-    throw new Error(
-      "Prayer times are temporarily unavailable. Please try again shortly."
-    );
+      return {
+        apiTimings: aladhan.data.timings,
+        hijri: aladhan.data.date.hijri,
+        degraded: false,
+      };
+    } catch {
+      const stored = await getRawPrayerTimingsForDate(date);
+      if (stored) {
+        return {
+          ...stored,
+          degraded: true,
+        };
+      }
+
+      throw new Error(
+        "Prayer times are temporarily unavailable. Please try again shortly."
+      );
+    }
   }
 }
 

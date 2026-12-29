@@ -73,7 +73,7 @@ export function buildPrayerTimesShareRows(
   if (schedule.isFriday && schedule.jumuah.length > 0) {
     for (const slot of schedule.jumuah) {
       rows.push({
-        name: getJumuahOrdinalLabel(slot.index),
+        name: getJumuahOrdinalLabel(slot.index, schedule.jumuah.length),
         adhan: formatPrayerTime24h(slot.adhan),
         iqama: formatPrayerTime24h(slot.iqama ?? slot.adhan),
       });
@@ -122,7 +122,7 @@ export function buildPrayerTimesShareRows(
     for (const prayer of schedule.eid.prayers) {
       const time = formatPrayerTime24h(getEidPrayerTime(prayer));
       rows.push({
-        name: getEidPrayerLabel(prayer.index),
+        name: getEidPrayerLabel(prayer.index, schedule.eid.prayers.length),
         adhan: time,
         iqama: time,
       });

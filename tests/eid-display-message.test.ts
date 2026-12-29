@@ -76,6 +76,20 @@ describe("Eid TV priority message window", () => {
     ).toBe(true);
   });
 
+  it("omits the prayer number when there is only one Eid prayer", () => {
+    const message = buildEidDisplayMessage({
+      eidType: "ADHA",
+      eidDate,
+      prayers: [{ index: 1, time: "07:00" }],
+      maghribTime,
+      durationSeconds: 15,
+      now: new Date("2026-12-25T17:00:00.000Z"),
+    });
+
+    expect(message?.body).toContain("Eid prayer — 7:00 AM");
+    expect(message?.body).not.toContain("Eid prayer 1");
+  });
+
   it("builds a priority message with the Eid prayer times", () => {
     const message = buildEidDisplayMessage({
       eidType: "ADHA",

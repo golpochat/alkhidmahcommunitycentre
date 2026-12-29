@@ -2,7 +2,7 @@ import type { AlAdhanResponse, AlAdhanTimings } from "@/types";
 import { normalizeTime } from "@/lib/prayer-times-pure";
 
 export const SAVED_TIMES_WARNING =
-  "Using saved times. Live AlAdhan data is temporarily unavailable.";
+  "Using saved times. Live IFI timetable is temporarily unavailable.";
 
 export type RawPrayerTimings = {
   apiTimings: AlAdhanTimings;
