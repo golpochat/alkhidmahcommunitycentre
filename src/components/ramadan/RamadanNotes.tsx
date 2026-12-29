@@ -13,6 +13,8 @@ interface RamadanNotesProps {
   onSave: (latestNotes: string) => void | Promise<void>;
   saving?: boolean;
   disabled?: boolean;
+  rowCount: number;
+  qrCount: number;
 }
 
 export function RamadanNotes({
@@ -21,10 +23,13 @@ export function RamadanNotes({
   onSave,
   saving = false,
   disabled = false,
+  rowCount,
+  qrCount,
 }: RamadanNotesProps) {
   const [plainLength, setPlainLength] = useState(() => plainTextLengthFromHtml(value));
+  const [fitsPdf, setFitsPdf] = useState(true);
   const syncEditorRef = useRef<(() => string) | null>(null);
-  const overLimit = plainLength > RAMADAN_NOTES_MAX_LENGTH;
+  const overLimit = plainLength > RAMADAN_NOTES_MAX_LENGTH || !fitsPdf;
 
   async function handleSaveClick() {
     const latestNotes = syncEditorRef.current?.() ?? value;
@@ -37,10 +42,13 @@ export function RamadanNotes({
         value={value}
         onChange={onChange}
         onLengthChange={setPlainLength}
+        onFitChange={setFitsPdf}
         onRegisterSync={(sync) => {
           syncEditorRef.current = sync;
         }}
         disabled={disabled}
+        rowCount={rowCount}
+        qrCount={qrCount}
       />
       <Button
         type="button"

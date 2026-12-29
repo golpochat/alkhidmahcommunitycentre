@@ -1,7 +1,8 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { getRamadanTimetableHomePublishState } from "@/lib/ramadan-timetable";
+import { getActiveRamadanYear, listRamadanTimetable } from "@/lib/ramadan-timetable";
+import { getSavedRamadanPdfPath } from "@/lib/ramadan-pdf-storage";
 
 export interface PublishStatusRow {
   key: string;
@@ -29,7 +30,8 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
     albumsUnpublished,
     categoriesPublished,
     categoriesUnpublished,
-    publishedRamadan,
+    ramadanYear,
+    ramadanPdfPath,
   ] = await Promise.all([
     db.event.count({ where: { published: true } }),
     db.event.count({ where: { published: false } }),
@@ -39,16 +41,19 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
     db.galleryAlbum.count({ where: { published: false } }),
     db.donationCategory.count({ where: { isActive: true } }),
     db.donationCategory.count({ where: { isActive: false } }),
-    getRamadanTimetableHomePublishState(),
+    getActiveRamadanYear(),
+    getSavedRamadanPdfPath(),
   ]);
 
-  const ramadanPublished = publishedRamadan.published ? 1 : 0;
-  const ramadanUnpublished = publishedRamadan.published ? 0 : 1;
-  const ramadanDetail = publishedRamadan.published
-    ? publishedRamadan.year
-      ? `Ramadan ${publishedRamadan.year}`
-      : "Active Ramadan timetable"
-    : "Not published on homepage";
+  const ramadanRows = ramadanYear ? await listRamadanTimetable(ramadanYear) : [];
+  const ramadanPdfReady = Boolean(ramadanPdfPath) && ramadanRows.length > 0;
+  const ramadanPublished = ramadanPdfReady ? 1 : 0;
+  const ramadanUnpublished = ramadanPdfReady ? 0 : 1;
+  const ramadanDetail = ramadanPdfReady
+    ? ramadanYear
+      ? `Ramadan ${ramadanYear} PDF ready`
+      : "Ramadan timetable PDF ready"
+    : "Ramadan timetable PDF not generated yet";
 
   const rows: PublishStatusRow[] = [
     {
@@ -81,7 +86,7 @@ export async function getPublishStatusOverview(): Promise<PublishStatusOverview>
     },
     {
       key: "ramadan-timetable",
-      label: "Ramadan timetable (homepage)",
+      label: "Ramadan timetable PDF",
       published: ramadanPublished,
       unpublished: ramadanUnpublished,
       adminHref: "/admin/special-prayers",

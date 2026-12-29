@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { assertRamadanNotesWithinLimit, plainTextLengthFromHtml } from "@/lib/ramadan-notes-html";
 import { ramadanStorageYearSchema } from "@/lib/ramadan-storage-year-schema";
-import { saveRamadanTimetable } from "@/lib/ramadan-timetable";
+import { getRamadanSettings, saveRamadanTimetable } from "@/lib/ramadan-timetable";
+import { measureRamadanNotesCapacity } from "@/lib/ramadan-pdf";
+import { activeRamadanPaymentQrs, listRamadanPaymentQrs } from "@/lib/ramadan-payment-qr";
 import {
   normalizeRamadanQrSlotCount,
   RAMADAN_NOTES_HTML_MAX_LENGTH,
@@ -42,6 +44,7 @@ const settingsSchema = z.object({
   qrSlotCount: z.union([z.literal(3), z.literal(6)]).optional(),
   startDayOffset: z.number().int().min(-5).max(5).optional(),
   isThirtyDayMonth: z.boolean().optional(),
+  suhoorOffsetMinutes: z.number().int().min(0).max(30).optional(),
 });
 
 const saveSchema = z.object({
@@ -62,6 +65,27 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = saveSchema.parse(await request.json());
+    const notesMessage = body.settings?.notesMessage;
+    if (notesMessage !== undefined) {
+      const currentSettings = await getRamadanSettings(body.year);
+      const paymentQrs = activeRamadanPaymentQrs(
+        await listRamadanPaymentQrs(body.year, currentSettings.qrSlotCount),
+        currentSettings.qrSlotCount,
+      );
+      const capacity = await measureRamadanNotesCapacity({
+        notes: notesMessage,
+        qrCount: paymentQrs.length,
+        rowCount: Math.max(body.rows.length, 1),
+      });
+      if (notesMessage.trim() && !capacity.fits) {
+        return NextResponse.json(
+          {
+            error: `Notes need ${capacity.lineCount} lines, but the PDF can show ${capacity.maxLines}. Shorten the message and try again.`,
+          },
+          { status: 400 },
+        );
+      }
+    }
     const result = await saveRamadanTimetable(
       body.year,
       body.rows.map((row) => ({

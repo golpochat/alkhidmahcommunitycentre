@@ -4242,6 +4242,11 @@
     background-color: color-mix(in srgb, var(--muted) 20%, transparent);
   }
 
+  .admin-ramadan-rules-panel {
+    @apply mb-4 grid gap-3 rounded-lg border border-border p-4;
+    background-color: color-mix(in srgb, var(--muted) 16%, transparent);
+  }
+
   .admin-ramadan-timetable-toolbar-actions {
     @apply flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:gap-3 sm:pt-5;
   }

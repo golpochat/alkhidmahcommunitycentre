@@ -9,6 +9,7 @@ import { requireTimetableAdmin } from "@/lib/timetable-api-auth";
 const configSchema = z.object({
   startDayOffset: z.number().int().min(-5).max(5).optional(),
   isThirtyDayMonth: z.boolean().optional(),
+  suhoorOffsetMinutes: z.number().int().min(0).max(30).optional(),
 });
 
 export async function GET() {

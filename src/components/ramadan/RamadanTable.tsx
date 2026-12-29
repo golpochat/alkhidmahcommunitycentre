@@ -46,6 +46,7 @@ type TimeField =
 
 interface RamadanTableProps {
   rows: RamadanTableRow[];
+  editable?: boolean;
   onUpdateRow: (index: number, patch: Partial<RamadanTableRow>) => void;
 }
 
@@ -76,7 +77,11 @@ function EditableTimeCell({
   );
 }
 
-export function RamadanTable({ rows, onUpdateRow }: RamadanTableProps) {
+export function RamadanTable({
+  rows,
+  editable = false,
+  onUpdateRow,
+}: RamadanTableProps) {
   function updateTime(index: number, field: TimeField, value: string) {
     const formatted = formatRamadanTime(value);
     if (field === "maghrib") {
@@ -122,11 +127,15 @@ export function RamadanTable({ rows, onUpdateRow }: RamadanTableProps) {
                   {format(parseISO(row.date), "d MMM")}
                 </TableCell>
                 {TIME_COLUMNS.map((column) => (
-                  <TableCell key={column.key}>
-                    <EditableTimeCell
-                      value={row[column.key]}
-                      onChange={(value) => updateTime(index, column.key, value)}
-                    />
+                  <TableCell key={column.key} className="text-xs">
+                    {editable ? (
+                      <EditableTimeCell
+                        value={row[column.key]}
+                        onChange={(value) => updateTime(index, column.key, value)}
+                      />
+                    ) : (
+                      formatRamadanTime(row[column.key]) || "—"
+                    )}
                   </TableCell>
                 ))}
               </TableRow>

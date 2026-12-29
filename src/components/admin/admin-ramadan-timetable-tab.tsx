@@ -1,10 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { FileDown, Loader2, RefreshCw } from "lucide-react";
+import { FileDown, Loader2, Pencil, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { AdminHomepagePublishPanel } from "@/components/admin/admin-homepage-publish-panel";
-import { useTimetableHomePublishOverview } from "@/hooks/use-timetable-home-publish-overview";
 import { RamadanUpcomingSeasonPanel } from "@/components/admin/ramadan-upcoming-season-panel";
 import { RamadanNotes } from "@/components/ramadan/RamadanNotes";
 import { RamadanPaymentQR } from "@/components/ramadan/RamadanPaymentQR";
@@ -13,15 +11,21 @@ import {
   type RamadanTableRow,
 } from "@/components/ramadan/RamadanTable";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { openPdfInNewTabFromResponse } from "@/lib/download-pdf-blob";
+import { downloadPdfFromResponse } from "@/lib/download-pdf-blob";
 import { parseJsonResponse } from "@/lib/parse-json-response";
-import { notifyTimetableHomePublishChanged } from "@/lib/timetable-home-publish-events";
+import { addMinutesToTime } from "@/lib/prayer-times-pure";
+import { formatRamadanTime } from "@/lib/ramadan-format";
 import type { UpcomingRamadanSeasonInfo } from "@/lib/ramadan-season-types";
 import {
   EMPTY_RAMADAN_SETTINGS,
   mergePaymentQrSlots,
+  normalizeRamadanSuhoorOffsetMinutes,
   RAMADAN_QR_MAX_SLOTS,
+  RAMADAN_SUHOOR_OFFSET_MAX,
+  RAMADAN_SUHOOR_OFFSET_MIN,
   type RamadanDonationCategoryOption,
   type RamadanPaymentQRItem,
   type RamadanSettingsData,
@@ -50,8 +54,8 @@ export function AdminRamadanTimetableTab() {
   const [savingNotes, setSavingNotes] = useState(false);
   const [savingQr, setSavingQr] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
-  const [publishSaving, setPublishSaving] = useState(false);
-  const { overview } = useTimetableHomePublishOverview();
+  const [editingTimes, setEditingTimes] = useState(false);
+  const [applyingRules, setApplyingRules] = useState(false);
 
   const loadData = useCallback(async (options?: { silent?: boolean }) => {
     setLoading(true);
@@ -115,6 +119,7 @@ export function AdminRamadanTimetableTab() {
   async function handleConfigChange(patch: {
     startDayOffset?: number;
     isThirtyDayMonth?: boolean;
+    suhoorOffsetMinutes?: number;
   }) {
     setUpdatingConfig(true);
     try {
@@ -193,13 +198,11 @@ export function AdminRamadanTimetableTab() {
         body: JSON.stringify({ year }),
       });
       const pdfYear = season?.endDate.slice(0, 4) ?? String(year);
-      const { filename } = await openPdfInNewTabFromResponse(
+      const { filename } = await downloadPdfFromResponse(
         response,
         `ramadan-timetable-${pdfYear}.pdf`,
       );
-      toast.success(
-        `Ramadan timetable saved. Opened ${filename} in a new tab.`,
-      );
+      toast.success(`Ramadan timetable saved and downloaded as ${filename}.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "PDF failed");
     } finally {
@@ -251,62 +254,51 @@ export function AdminRamadanTimetableTab() {
     }
   }
 
-  const configDisabled = loading || updatingConfig || generatingPdf;
+  const configDisabled = loading || updatingConfig || generatingPdf || applyingRules;
 
-  async function handleHomePublishChange(published: boolean) {
-    setPublishSaving(true);
+  async function handleApplyMosqueRules() {
+    if (year == null) return;
+    setApplyingRules(true);
     try {
-      const response = await fetch("/api/ramadan/home-publish", {
+      await persistTimetable({ showToast: false });
+      const response = await fetch("/api/ramadan/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ published }),
+        body: JSON.stringify({ year }),
       });
-      const data = await parseJsonResponse<{ error?: string; published?: boolean }>(
-        response,
-      );
+      const data = await parseJsonResponse<{
+        error?: string;
+        rows?: RamadanRow[];
+      }>(response);
       if (!response.ok) {
-        throw new Error(data.error || "Failed to update homepage visibility");
+        throw new Error(data.error || "Failed to apply mosque rules");
       }
-
-      notifyTimetableHomePublishChanged();
-      toast.success(
-        published
-          ? "Ramadan timetable published on the homepage"
-          : "Ramadan timetable hidden from the homepage",
-      );
+      if (data.rows) setRows(data.rows);
+      toast.success("Ramadan times regenerated from the mosque prayer rules");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update homepage visibility",
+        error instanceof Error ? error.message : "Failed to apply mosque rules",
       );
     } finally {
-      setPublishSaving(false);
+      setApplyingRules(false);
     }
   }
 
-  const isRamadanPublished = overview.ramadan.published;
-  const isLiveOnHomepage =
-    isRamadanPublished && overview.sectionVisible;
-  const ramadanBadge = isLiveOnHomepage
-    ? "Live on homepage"
-    : isRamadanPublished
-      ? "Published — section hidden"
-      : "Hidden from homepage";
+  function handleSuhoorOffsetChange(value: string) {
+    const suhoorOffsetMinutes = normalizeRamadanSuhoorOffsetMinutes(value);
+    updateSettings({ suhoorOffsetMinutes });
+    setRows((current) =>
+      current.map((row) => ({
+        ...row,
+        suhoorEnd: row.fajr
+          ? formatRamadanTime(addMinutesToTime(row.fajr, -suhoorOffsetMinutes))
+          : row.suhoorEnd,
+      })),
+    );
+  }
 
   return (
     <div className="admin-prayer-times-tab-section space-y-6">
-      <AdminHomepagePublishPanel
-        title="Ramadan timetable"
-        checked={isRamadanPublished}
-        badgeLabel={ramadanBadge}
-        badgeTone={isLiveOnHomepage ? "live" : isRamadanPublished ? "warning" : "muted"}
-        statusDetail={
-          isRamadanPublished && !isLiveOnHomepage ? "Master switch is off." : undefined
-        }
-        saving={publishSaving}
-        publishDisabled={!hasLoaded || rows.length === 0}
-        onCheckedChange={(published) => void handleHomePublishChange(published)}
-      />
-
       <Tabs defaultValue="timetable" className="admin-prayer-times-tabs">
         <TabsList variant="line" className="admin-prayer-times-tabs-list">
           <TabsTrigger value="timetable">Timetable</TabsTrigger>
@@ -346,6 +338,28 @@ export function AdminRamadanTimetableTab() {
               </Button>
               <Button
                 type="button"
+                variant="outline"
+                disabled={!hasLoaded || rows.length === 0 || configDisabled}
+                onClick={() => setEditingTimes((current) => !current)}
+              >
+                <Pencil className="mr-2 h-4 w-4" />
+                {editingTimes ? "Done editing" : "Edit exceptions"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!hasLoaded || year == null || configDisabled}
+                onClick={() => void handleApplyMosqueRules()}
+              >
+                {applyingRules ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                )}
+                Apply mosque rules
+              </Button>
+              <Button
+                type="button"
                 className="btn-gold admin-ramadan-generate-button"
                 disabled={
                   !hasLoaded ||
@@ -361,12 +375,46 @@ export function AdminRamadanTimetableTab() {
                 ) : (
                   <FileDown className="mr-2 h-4 w-4" />
                 )}
-                Generate Ramadan Timetable
+                Download Ramadan Timetable
               </Button>
             </div>
           </div>
 
-          <RamadanTable rows={rows} onUpdateRow={updateRow} />
+          {hasLoaded ? (
+            <div className="admin-ramadan-rules-panel">
+              <div className="admin-ramadan-upcoming-item">
+                <Label htmlFor="ramadan-suhoor-offset">
+                  Suhoor ends before Fajr
+                </Label>
+                <div className="admin-ramadan-upcoming-control-shell admin-ramadan-upcoming-start-value">
+                  <Input
+                    id="ramadan-suhoor-offset"
+                    type="number"
+                    min={RAMADAN_SUHOOR_OFFSET_MIN}
+                    max={RAMADAN_SUHOOR_OFFSET_MAX}
+                    value={settings.suhoorOffsetMinutes}
+                    disabled={configDisabled}
+                    onChange={(event) =>
+                      handleSuhoorOffsetChange(event.target.value)
+                    }
+                    className="h-10 border-0 shadow-none"
+                  />
+                  <span className="pr-3 text-xs text-muted-foreground">min</span>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Daily Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha follow the
+                mosque prayer rules. Iftar follows Maghrib. Taraweeh follows
+                Isha. Use Edit exceptions only for a single day that must differ.
+              </p>
+            </div>
+          ) : null}
+
+          <RamadanTable
+            rows={rows}
+            editable={editingTimes}
+            onUpdateRow={updateRow}
+          />
         </TabsContent>
 
         <TabsContent value="notes" className="admin-prayer-times-tab-content">
@@ -376,6 +424,8 @@ export function AdminRamadanTimetableTab() {
             onSave={handleSaveNotes}
             saving={savingNotes}
             disabled={!hasLoaded || rows.length === 0}
+            rowCount={rows.length}
+            qrCount={paymentQrs.filter((item) => item.enabled && item.url).length}
           />
         </TabsContent>
 

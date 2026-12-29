@@ -1,4 +1,7 @@
-export const RAMADAN_NOTES_MAX_LENGTH = 1650;
+export const RAMADAN_NOTES_MAX_LENGTH = 900;
+export const RAMADAN_SUHOOR_OFFSET_MIN = 0;
+export const RAMADAN_SUHOOR_OFFSET_MAX = 30;
+export const DEFAULT_RAMADAN_SUHOOR_OFFSET_MINUTES = 10;
 /** Storage cap for HTML markup wrapping the plain-text limit. */
 export const RAMADAN_NOTES_HTML_MAX_LENGTH = 12000;
 export const RAMADAN_QR_MAX_SLOTS = 6;
@@ -18,6 +21,7 @@ export interface RamadanSettingsData {
   qrSlotCount: RamadanQrSlotCount;
   startDayOffset: number;
   isThirtyDayMonth: boolean;
+  suhoorOffsetMinutes: number;
 }
 
 export interface RamadanDonationCategoryOption {
@@ -40,7 +44,17 @@ export const EMPTY_RAMADAN_SETTINGS: RamadanSettingsData = {
   qrSlotCount: 6,
   startDayOffset: 0,
   isThirtyDayMonth: false,
+  suhoorOffsetMinutes: DEFAULT_RAMADAN_SUHOOR_OFFSET_MINUTES,
 };
+
+export function normalizeRamadanSuhoorOffsetMinutes(value: unknown): number {
+  const parsed = typeof value === "number" ? value : Number.parseInt(String(value), 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_RAMADAN_SUHOOR_OFFSET_MINUTES;
+  return Math.min(
+    RAMADAN_SUHOOR_OFFSET_MAX,
+    Math.max(RAMADAN_SUHOOR_OFFSET_MIN, Math.trunc(parsed)),
+  );
+}
 
 export function normalizeRamadanStartDayOffset(value: unknown): number {
   const parsed = typeof value === "number" ? value : Number.parseInt(String(value), 10);

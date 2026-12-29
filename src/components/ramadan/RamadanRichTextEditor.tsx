@@ -28,8 +28,11 @@ interface RamadanRichTextEditorProps {
   value: string;
   onChange: (value: string) => void;
   onLengthChange?: (length: number) => void;
+  onFitChange?: (fits: boolean) => void;
   onRegisterSync?: (sync: () => string) => void;
   disabled?: boolean;
+  rowCount: number;
+  qrCount: number;
 }
 
 const INSERT_INPUT_TYPES = new Set([
@@ -51,17 +54,29 @@ function isDeletionInput(inputType: string) {
   );
 }
 
+function notesCapacityKey(notes: string, qrCount: number, rowCount: number) {
+  return `${qrCount}:${rowCount}:${notes}`;
+}
+
 export function RamadanRichTextEditor({
   value,
   onChange,
   onLengthChange,
+  onFitChange,
   onRegisterSync,
   disabled = false,
+  rowCount,
+  qrCount,
 }: RamadanRichTextEditorProps) {
+  const capacityKey = notesCapacityKey(value, qrCount, rowCount);
   const editorRef = useRef<HTMLDivElement>(null);
   const isFocusedRef = useRef(false);
   const skipExternalSyncRef = useRef(false);
+  const lastFittingHtmlRef = useRef(value);
   const [displayLength, setDisplayLength] = useState(0);
+  const [lineCount, setLineCount] = useState(0);
+  const [maxLines, setMaxLines] = useState(0);
+  const [fitsPdf, setFitsPdf] = useState(true);
 
   const updateLength = useCallback(
     (editor: HTMLElement) => {
@@ -114,13 +129,70 @@ export function RamadanRichTextEditor({
     onLengthChange?.(plainLength);
 
     if (plainLength > RAMADAN_NOTES_MAX_LENGTH) {
-      return serialized;
+      const restored = lastFittingHtmlRef.current;
+      editor.innerHTML = prepareNotesForEditorHtml(restored);
+      const restoredLength = readNotesLengthFromEditor(editor);
+      setDisplayLength(restoredLength);
+      onLengthChange?.(restoredLength);
+      skipExternalSyncRef.current = true;
+      onChange(normalizeRamadanNotesValue(restored));
+      return restored;
     }
 
     skipExternalSyncRef.current = true;
     onChange(serialized);
     return serialized;
   }, [onChange, onLengthChange, value]);
+
+  useEffect(() => {
+    const notes = value;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      void fetch("/api/ramadan/notes-capacity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          notes,
+          qrCount,
+          rowCount: Math.max(rowCount, 1),
+        }),
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          const data = (await response.json()) as {
+            fits?: boolean;
+            lineCount?: number;
+            maxLines?: number;
+          };
+          if (!response.ok) return;
+          const fits = data.fits !== false;
+          setFitsPdf(fits);
+          setLineCount(data.lineCount ?? 0);
+          setMaxLines(data.maxLines ?? 0);
+          onFitChange?.(fits);
+          if (fits) {
+            lastFittingHtmlRef.current = notes;
+            return;
+          }
+
+          const editor = editorRef.current;
+          if (!editor) return;
+          editor.innerHTML = prepareNotesForEditorHtml(
+            lastFittingHtmlRef.current,
+          );
+          skipExternalSyncRef.current = true;
+          onChange(normalizeRamadanNotesValue(lastFittingHtmlRef.current));
+        })
+        .catch(() => {
+          // Keep the last known fit state if the capacity check is interrupted.
+        });
+    }, 180);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [capacityKey, onChange, onFitChange, qrCount, rowCount, value]);
 
   useEffect(() => {
     onRegisterSync?.(syncValue);
@@ -136,19 +208,22 @@ export function RamadanRichTextEditor({
       const inputEvent = event as InputEvent;
       const plainLength = readNotesLengthFromEditor(editor);
 
-      if (plainLength < RAMADAN_NOTES_MAX_LENGTH) return;
       if (isDeletionInput(inputEvent.inputType)) return;
-
-      if (
-        inputEvent.inputType === "insertLineBreak" ||
-        inputEvent.inputType === "insertParagraph"
-      ) {
-        if (plainLength + 1 <= RAMADAN_NOTES_MAX_LENGTH) return;
-      }
-
       if (!INSERT_INPUT_TYPES.has(inputEvent.inputType)) return;
 
-      event.preventDefault();
+      if (!fitsPdf || plainLength >= RAMADAN_NOTES_MAX_LENGTH) {
+        event.preventDefault();
+        return;
+      }
+
+      if (
+        (inputEvent.inputType === "insertLineBreak" ||
+          inputEvent.inputType === "insertParagraph") &&
+        maxLines > 0 &&
+        lineCount >= maxLines
+      ) {
+        event.preventDefault();
+      }
     };
 
     const handlePaste = (event: ClipboardEvent) => {
@@ -170,7 +245,7 @@ export function RamadanRichTextEditor({
       editor.removeEventListener("beforeinput", handleBeforeInput);
       editor.removeEventListener("paste", handlePaste);
     };
-  }, [disabled, syncValue, updateLength]);
+  }, [disabled, fitsPdf, lineCount, maxLines, syncValue, updateLength]);
 
   function handleToolbarMouseDown(event: React.MouseEvent) {
     event.preventDefault();
@@ -198,8 +273,10 @@ export function RamadanRichTextEditor({
     syncValue();
   }
 
-  const overLimit = displayLength > RAMADAN_NOTES_MAX_LENGTH;
-  const atLimit = displayLength >= RAMADAN_NOTES_MAX_LENGTH;
+  const overLimit = displayLength > RAMADAN_NOTES_MAX_LENGTH || !fitsPdf;
+  const atLimit =
+    displayLength >= RAMADAN_NOTES_MAX_LENGTH ||
+    (maxLines > 0 && lineCount >= maxLines);
 
   return (
     <div className="ramadan-rich-text-editor">
@@ -298,16 +375,21 @@ export function RamadanRichTextEditor({
             atLimit && "ramadan-notes-counter--limit",
           )}
         >
-          {displayLength} / {RAMADAN_NOTES_MAX_LENGTH}
+          {maxLines > 0
+            ? `${lineCount} / ${maxLines} lines`
+            : `${displayLength} / ${RAMADAN_NOTES_MAX_LENGTH}`}
         </span>
       </div>
       {overLimit ? (
         <p className="ramadan-notes-over-limit">
-          Remove {displayLength - RAMADAN_NOTES_MAX_LENGTH} character
-          {displayLength - RAMADAN_NOTES_MAX_LENGTH === 1 ? "" : "s"} to save.
-          Line breaks count toward the limit.
+          This message is longer than the Ramadan PDF can print. Shorten the
+          text or remove line breaks.
         </p>
-      ) : null}
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          The editor stops when the printed timetable has no more room for notes.
+        </p>
+      )}
       <div
         ref={editorRef}
         className={cn(

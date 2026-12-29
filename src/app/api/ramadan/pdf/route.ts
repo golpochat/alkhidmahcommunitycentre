@@ -14,6 +14,7 @@ import {
 } from "@/lib/timetable-pdf";
 import { parseRamadanStorageYearParam } from "@/lib/ramadan-storage-year-schema";
 import { requireTimetableAdmin } from "@/lib/timetable-api-auth";
+import { RamadanNotesOverflowError } from "@/lib/ramadan-pdf";
 
 async function buildRamadanPdfPayload(year: number) {
   const upcoming = await getUpcomingRamadanTimetablePayload();
@@ -81,7 +82,8 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "PDF generation failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const status = error instanceof RamadanNotesOverflowError ? 400 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }
 
@@ -109,6 +111,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "PDF generation failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    const status = error instanceof RamadanNotesOverflowError ? 400 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }

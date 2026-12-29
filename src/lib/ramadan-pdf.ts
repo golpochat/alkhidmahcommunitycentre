@@ -1,6 +1,7 @@
 import "server-only";
 
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { format, parseISO } from "date-fns";
+import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
 import {
   getDonationStatementBranding,
   loadStatementLogoPng,
@@ -10,28 +11,11 @@ import {
   activeRamadanPaymentQrs,
   listRamadanPaymentQrs,
 } from "@/lib/ramadan-payment-qr";
+import { BRAND_GOLD, BRAND_GREEN, PDF_PAGE } from "@/lib/donation-pdf-layout";
 import {
-  BRAND_GOLD,
-  BRAND_GREEN,
-  buildTimetableLetterheadOptions,
-  drawLetterhead,
-  drawPdfTitleSection,
-  embedStandardFonts,
-  getPdfFontVerticalMetrics,
-  LETTERHEAD_LOGO_MAX_HEIGHT,
-  PDF_LETTERHEAD_FONT_SCALE,
-  PDF_LETTERHEAD_LOGO_SCALE,
-  PDF_MARGIN,
-  PDF_PAGE,
-  PDF_SECTION_GAP,
-  PDF_TITLE_FONT_SIZE,
-  toPdfSafeText,
-  type PdfFonts,
-} from "@/lib/donation-pdf-layout";
-import {
-  formatRamadanArabicSubtitle,
   formatRamadanDayAndDate,
   formatRamadanDayNumber,
+  formatRamadanSeasonRange,
   formatRamadanTime,
   formatRamadanTimetableTitle,
   isRamadanEvenNightHighlight,
@@ -48,29 +32,42 @@ import {
   type RamadanPaymentQRItem,
   type RamadanSettingsData,
 } from "@/lib/ramadan-settings-types";
-import {
-  type RamadanDayRow,
-} from "@/lib/ramadan-timetable";
+import { type RamadanDayRow } from "@/lib/ramadan-timetable";
 import { generateQrPngBytes } from "@/lib/qr";
+import {
+  embedRamadanPdfFonts,
+  type RamadanPdfFonts,
+} from "@/lib/ramadan-pdf-fonts";
 
-const FRAME = {
-  inner: 24,
-  pad: 6,
-  rule: 0.75,
-} as const;
-
-const QR_BOX_PAD = 5;
-const TABLE_AFTER_GAP = 4;
-
-const CONTENT_LEFT = FRAME.inner + FRAME.pad;
+const PAGE_FILL = rgb(0.99, 0.98, 0.95);
+const HEADER_FILL = rgb(0.06, 0.16, 0.12);
+const HEADER_TEXT = rgb(1, 1, 1);
+const HEADER_MUTED = rgb(0.86, 0.82, 0.7);
+const TABLE_HEADER_FILL = rgb(0.08, 0.28, 0.2);
+const TABLE_ALT_FILL = rgb(0.97, 0.95, 0.9);
+const ROW_HIGHLIGHT_FILL = rgb(0.96, 0.91, 0.74);
+const NOTES_FILL = rgb(0.98, 0.97, 0.93);
+const BODY_TEXT = rgb(0.12, 0.12, 0.12);
+const FRAME_INSET = 18;
+const CONTENT_LEFT = 32;
 const CONTENT_RIGHT = PDF_PAGE.width - CONTENT_LEFT;
-const CONTENT_BOTTOM = FRAME.inner + FRAME.pad;
-const RAMADAN_HEADER_START_Y = PDF_PAGE.height - PDF_MARGIN;
 const CONTENT_WIDTH = CONTENT_RIGHT - CONTENT_LEFT;
-const TABLE_BORDER = 0.5;
-const TABLE_DATA_FONT_SCALE = 1.03;
-/** Compact QR footer vs measured layout height. */
-const RAMADAN_QR_FOOTER_HEIGHT_SCALE = 0.75;
+const FOOTER_HEIGHT = 18;
+const NOTES_PAD = 7;
+const NOTES_BODY_SIZE = 7.3;
+const NOTES_LINE_HEIGHT = 9;
+const TABLE_HEADER_HEIGHT = 15;
+const MIN_TABLE_ROW_HEIGHT = 11.1;
+const QR_SIZE_SINGLE = 50;
+const QR_SIZE_DOUBLE = 40;
+const QR_LABEL_SIZE = 7;
+const QR_TITLE_HEIGHT = 16;
+const QR_LABEL_GAP = 11;
+const QR_ROW_GAP = 8;
+const QR_BOX_PAD = 3;
+const HEADER_HEIGHT = 70;
+const TITLE_HEIGHT = 34;
+const SECTION_GAP = 6;
 
 const RAMADAN_PDF_HEADERS = [
   "Ramadan",
@@ -83,23 +80,26 @@ const RAMADAN_PDF_HEADERS = [
   "Maghrib",
   "Isha",
 ] as const;
-const RAMADAN_COLUMN_WEIGHTS = [9, 17, 6, 6, 6, 6, 6, 6, 7];
-const ROW_HIGHLIGHT_FILL = rgb(0.96, 0.92, 0.78);
+const RAMADAN_COLUMN_WEIGHTS = [8, 20, 8, 8, 8, 8, 8, 8, 8];
 
-interface RamadanPdfLayout {
-  titleSize: number;
-  subtitleSize: number;
-  tableHeaderSize: number;
-  tableBodySize: number;
-  rowHeight: number;
-  notesBodySize: number;
-  notesLineHeight: number;
-  notesMaxLines: number;
-  qrSize: number;
-  qrColumns: number;
-  qrLabelSize: number;
-  qrRowGap: number;
-  sectionGap: number;
+export class RamadanNotesOverflowError extends Error {
+  constructor(message = "Ramadan notes are too long for the timetable PDF.") {
+    super(message);
+    this.name = "RamadanNotesOverflowError";
+  }
+}
+
+type StyledWord = { word: string; bold?: boolean; italic?: boolean };
+type PdfNoteLine = {
+  words: StyledWord[];
+  justify: boolean;
+  align: RamadanPdfNoteBlock["align"];
+};
+
+function pdfText(value: string) {
+  return (value || "—")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2026/g, "...");
 }
 
 function getColumnWidths(weights: number[]) {
@@ -110,40 +110,11 @@ function getColumnWidths(weights: number[]) {
 function buildColumnPositions(colWidths: number[]) {
   const positions: number[] = [];
   let x = CONTENT_LEFT;
-
   for (const width of colWidths) {
     positions.push(x);
     x += width;
   }
-
   return positions;
-}
-
-function pdfText(value: string) {
-  return toPdfSafeText(value || "—");
-}
-
-function drawPageFrame(page: PDFPage) {
-  page.drawRectangle({
-    x: FRAME.inner,
-    y: FRAME.inner,
-    width: PDF_PAGE.width - FRAME.inner * 2,
-    height: PDF_PAGE.height - FRAME.inner * 2,
-    borderColor: BRAND_GOLD,
-    borderWidth: 2,
-  });
-}
-
-type RamadanPdfFonts = PdfFonts & {
-  fontItalic: PDFFont;
-  fontBoldItalic: PDFFont;
-};
-
-async function embedRamadanPdfFonts(pdfDoc: PDFDocument): Promise<RamadanPdfFonts> {
-  const base = await embedStandardFonts(pdfDoc);
-  const fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-  const fontBoldItalic = await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
-  return { ...base, fontItalic, fontBoldItalic };
 }
 
 function fontForStyledWord(
@@ -156,14 +127,6 @@ function fontForStyledWord(
   return fonts.font;
 }
 
-type StyledWord = { word: string; bold?: boolean; italic?: boolean };
-
-type PdfNoteLine = {
-  words: StyledWord[];
-  justify: boolean;
-  align: RamadanPdfNoteBlock["align"];
-};
-
 function lineWordsWidth(
   words: StyledWord[],
   fonts: RamadanPdfFonts,
@@ -172,33 +135,14 @@ function lineWordsWidth(
   const spaceWidth = fonts.font.widthOfTextAtSize(" ", size);
   return words.reduce((sum, word, index) => {
     const font = fontForStyledWord(word, fonts);
-    const wordWidth = font.widthOfTextAtSize(word.word, size);
-    return sum + wordWidth + (index > 0 ? spaceWidth : 0);
+    return sum + font.widthOfTextAtSize(word.word, size) + (index > 0 ? spaceWidth : 0);
   }, 0);
-}
-
-function shouldJustifyPdfNoteLine(
-  lineWords: StyledWord[],
-  fonts: RamadanPdfFonts,
-  size: number,
-  maxWidth: number,
-  lineIndex: number,
-  lineCount: number,
-  align: RamadanPdfNoteBlock["align"],
-) {
-  if (align !== "justify" || lineWords.length < 2) return false;
-  if (lineIndex === lineCount - 1) return false;
-
-  const lineWidth = lineWordsWidth(lineWords, fonts, size);
-  return lineWidth >= maxWidth * 0.92;
 }
 
 function runsToWords(runs: RamadanPdfTextRun[]): StyledWord[] {
   const words: StyledWord[] = [];
-
   for (const run of runs) {
-    const chunks = run.text.split(/(\s+)/);
-    for (const chunk of chunks) {
+    for (const chunk of run.text.split(/(\s+)/)) {
       if (!chunk || /^\s+$/.test(chunk)) continue;
       words.push({
         word: pdfText(chunk),
@@ -207,13 +151,11 @@ function runsToWords(runs: RamadanPdfTextRun[]): StyledWord[] {
       });
     }
   }
-
   return words;
 }
 
 function splitRunsOnNewlines(runs: RamadanPdfTextRun[]): RamadanPdfTextRun[][] {
   const paragraphs: RamadanPdfTextRun[][] = [[]];
-
   for (const run of runs) {
     const parts = run.text.split("\n");
     parts.forEach((part, index) => {
@@ -224,12 +166,9 @@ function splitRunsOnNewlines(runs: RamadanPdfTextRun[]): RamadanPdfTextRun[][] {
           italic: run.italic,
         });
       }
-      if (index < parts.length - 1) {
-        paragraphs.push([]);
-      }
+      if (index < parts.length - 1) paragraphs.push([]);
     });
   }
-
   return paragraphs;
 }
 
@@ -261,10 +200,7 @@ function wrapStyledWords(
     currentWidth = nextWidth;
   }
 
-  if (current.length > 0) {
-    lines.push(current);
-  }
-
+  if (current.length > 0) lines.push(current);
   return lines;
 }
 
@@ -283,45 +219,34 @@ function layoutPdfNoteBlocks(
 
     if (!hasVisibleText) {
       lines.push({ words: [], justify: false, align: block.align });
-      if (blockIndex < blocks.length - 1) {
-        lines.push({ words: [], justify: false, align: "left" });
-      }
       return;
     }
 
     const paragraphs = splitRunsOnNewlines(block.runs);
-
-    paragraphs.forEach((paragraphRuns, paragraphIndex) => {
+    paragraphs.forEach((paragraphRuns) => {
       if (paragraphRuns.length === 0) {
         lines.push({ words: [], justify: false, align: block.align });
-      } else {
-        const wrapped = wrapStyledWords(
-          runsToWords(paragraphRuns),
-          fonts,
-          size,
-          maxWidth,
-        );
+        return;
+      }
 
-        wrapped.forEach((lineWords, lineIndex) => {
-          lines.push({
-            words: lineWords,
-            align: block.align,
-            justify: shouldJustifyPdfNoteLine(
-              lineWords,
-              fonts,
-              size,
-              maxWidth,
-              lineIndex,
-              wrapped.length,
-              block.align,
-            ),
-          });
+      const wrapped = wrapStyledWords(
+        runsToWords(paragraphRuns),
+        fonts,
+        size,
+        maxWidth,
+      );
+      wrapped.forEach((lineWords, lineIndex) => {
+        const lineWidth = lineWordsWidth(lineWords, fonts, size);
+        lines.push({
+          words: lineWords,
+          align: block.align,
+          justify:
+            block.align === "justify" &&
+            lineWords.length > 1 &&
+            lineIndex < wrapped.length - 1 &&
+            lineWidth >= maxWidth * 0.92,
         });
-      }
-
-      if (paragraphIndex < paragraphs.length - 1) {
-        lines.push({ words: [], justify: false, align: block.align });
-      }
+      });
     });
 
     if (blockIndex < blocks.length - 1) {
@@ -332,49 +257,30 @@ function layoutPdfNoteBlocks(
   return lines;
 }
 
-function drawPdfNoteLine(
-  page: PDFPage,
-  line: PdfNoteLine,
-  y: number,
-  size: number,
-  fonts: RamadanPdfFonts,
-) {
-  const color = rgb(0.1, 0.1, 0.1);
-
-  if (line.words.length === 0) {
-    return;
-  }
-
-  const spaceWidth = fonts.font.widthOfTextAtSize(" ", size);
-  const wordsWidth = lineWordsWidth(line.words, fonts, size);
-
-  if (line.justify) {
-    const gaps = line.words.length - 1;
-    const gap = gaps > 0 ? (CONTENT_WIDTH - wordsWidth) / gaps : 0;
-    let x = CONTENT_LEFT;
-
-    line.words.forEach((word, index) => {
-      const font = fontForStyledWord(word, fonts);
-      page.drawText(word.word, { x, y, size, font, color });
-      x +=
-        font.widthOfTextAtSize(word.word, size) +
-        (index < line.words.length - 1 ? Math.max(gap, spaceWidth) : 0);
-    });
-    return;
-  }
-
-  let x = CONTENT_LEFT;
-  if (line.align === "center") {
-    x = CONTENT_LEFT + (CONTENT_WIDTH - wordsWidth) / 2;
-  } else if (line.align === "right") {
-    x = CONTENT_RIGHT - wordsWidth;
-  }
-
-  for (const word of line.words) {
-    const font = fontForStyledWord(word, fonts);
-    page.drawText(word.word, { x, y, size, font, color });
-    x += font.widthOfTextAtSize(word.word, size) + spaceWidth;
-  }
+function drawPageChrome(page: PDFPage) {
+  page.drawRectangle({
+    x: 0,
+    y: 0,
+    width: PDF_PAGE.width,
+    height: PDF_PAGE.height,
+    color: PAGE_FILL,
+  });
+  page.drawRectangle({
+    x: FRAME_INSET,
+    y: FRAME_INSET,
+    width: PDF_PAGE.width - FRAME_INSET * 2,
+    height: PDF_PAGE.height - FRAME_INSET * 2,
+    borderColor: BRAND_GOLD,
+    borderWidth: 1.6,
+  });
+  page.drawRectangle({
+    x: FRAME_INSET + 4,
+    y: FRAME_INSET + 4,
+    width: PDF_PAGE.width - (FRAME_INSET + 4) * 2,
+    height: PDF_PAGE.height - (FRAME_INSET + 4) * 2,
+    borderColor: BRAND_GREEN,
+    borderWidth: 0.6,
+  });
 }
 
 function drawCenteredText(
@@ -382,7 +288,7 @@ function drawCenteredText(
   text: string,
   y: number,
   size: number,
-  font: PdfFonts["font"],
+  font: RamadanPdfFonts["font"],
   color = BRAND_GREEN,
 ) {
   const safe = pdfText(text);
@@ -396,339 +302,274 @@ function drawCenteredText(
   });
 }
 
-const RAMADAN_TITLE_SUBTITLE_GAP = 4;
-const RAMADAN_TITLE_TABLE_GAP = 4;
-const RAMADAN_TABLE_HEADER_PAD = 4;
+function qrSizeForCount(qrCount: number) {
+  return qrCount > 3 ? QR_SIZE_DOUBLE : QR_SIZE_SINGLE;
+}
 
-function ramadanTableHeaderRowHeight(
-  tableHeaderSize: number,
-  font?: PdfFonts["font"],
-) {
-  const metrics = font
-    ? getPdfFontVerticalMetrics(font, tableHeaderSize)
-    : {
-        ascent: tableHeaderSize * 0.72,
-        descent: tableHeaderSize * 0.28,
-      };
+function qrRowPitch(qrSize: number) {
+  return qrSize + QR_BOX_PAD * 2 + QR_LABEL_GAP + QR_ROW_GAP;
+}
 
-  return (
-    RAMADAN_TABLE_HEADER_PAD +
-    metrics.ascent +
-    metrics.descent +
-    RAMADAN_TABLE_HEADER_PAD
+function qrSectionHeight(qrCount: number) {
+  if (qrCount <= 0) return 0;
+  const rows = qrCount > 3 ? 2 : 1;
+  return QR_TITLE_HEIGHT + rows * qrRowPitch(qrSizeForCount(qrCount));
+}
+
+function notesBlockHeight(lineCount: number) {
+  if (lineCount <= 0) return 0;
+  return lineCount * NOTES_LINE_HEIGHT + NOTES_PAD * 2 + 2;
+}
+
+function notesCapacityLines(rowCount: number) {
+  const tableHeight = TABLE_HEADER_HEIGHT + rowCount * MIN_TABLE_ROW_HEIGHT;
+  const used =
+    FRAME_INSET +
+    8 +
+    HEADER_HEIGHT +
+    8 +
+    TITLE_HEIGHT +
+    tableHeight +
+    SECTION_GAP +
+    qrSectionHeight(RAMADAN_QR_MAX_SLOTS) +
+    SECTION_GAP +
+    FOOTER_HEIGHT +
+    FRAME_INSET;
+  const available = PDF_PAGE.height - used - NOTES_PAD * 2;
+  return Math.max(4, Math.floor(available / NOTES_LINE_HEIGHT));
+}
+
+export async function measureRamadanNotesCapacity(input: {
+  notes: string;
+  qrCount: number;
+  rowCount: number;
+}) {
+  const pdfDoc = await PDFDocument.create();
+  const fonts = await embedRamadanPdfFonts(pdfDoc);
+  const maxLines = notesCapacityLines(input.rowCount);
+  const lines = layoutPdfNoteBlocks(
+    parseRamadanNotesForPdf(input.notes),
+    fonts,
+    NOTES_BODY_SIZE,
+    CONTENT_WIDTH - NOTES_PAD * 2,
   );
-}
-
-function measureHeaderHeight(
-  hasLogo: boolean,
-  layout: RamadanPdfLayout,
-  fonts: PdfFonts,
-) {
-  const fontScale = PDF_LETTERHEAD_FONT_SCALE;
-  const siteNameLineHeight = 16 * fontScale;
-  const contactLineHeight = 10 * fontScale;
-  const logoHeight = hasLogo
-    ? LETTERHEAD_LOGO_MAX_HEIGHT * PDF_LETTERHEAD_LOGO_SCALE
-    : 0;
-  const contactHeight = siteNameLineHeight + contactLineHeight * 3;
-  const blockHeight = Math.max(logoHeight, contactHeight);
-  const titleMetrics = getPdfFontVerticalMetrics(
-    fonts.fontBold,
-    PDF_TITLE_FONT_SIZE,
-  );
-  const subtitleMetrics = getPdfFontVerticalMetrics(
-    fonts.fontBold,
-    layout.subtitleSize,
-  );
-  const titleBetweenRulesHeight = titleMetrics.ascent + titleMetrics.descent;
-  const subtitleBlockHeight = subtitleMetrics.ascent + subtitleMetrics.descent;
-
-  return (
-    PDF_SECTION_GAP +
-    blockHeight +
-    PDF_SECTION_GAP * 2 +
-    titleBetweenRulesHeight +
-    RAMADAN_TITLE_SUBTITLE_GAP +
-    subtitleBlockHeight +
-    RAMADAN_TITLE_TABLE_GAP
-  );
-}
-
-function measureQrRowSetsHeight(qrCount: number, layout: RamadanPdfLayout) {
-  const qrBoxHeight = layout.qrSize + QR_BOX_PAD * 2;
-  const labelGap = 4 * RAMADAN_QR_FOOTER_HEIGHT_SCALE;
-  return qrBoxHeight + labelGap + layout.qrLabelSize;
-}
-
-function measureQrSectionHeight(qrCount: number, layout: RamadanPdfLayout) {
-  if (qrCount === 0) return 0;
-
-  const gap = layout.sectionGap;
-  const headingRuleHeight = FRAME.rule + gap;
-
-  const baseHeight =
-    gap +
-    layout.qrLabelSize +
-    gap +
-    headingRuleHeight +
-    measureQrRowSetsHeight(qrCount, layout) +
-    gap;
-
-  return baseHeight * RAMADAN_QR_FOOTER_HEIGHT_SCALE;
-}
-
-function measureNotesLines(
-  notes: string,
-  layout: RamadanPdfLayout,
-  fonts: RamadanPdfFonts,
-) {
-  const blocks = parseRamadanNotesForPdf(notes);
-  if (blocks.length === 0) return [];
-
-  return layoutPdfNoteBlocks(blocks, fonts, layout.notesBodySize, CONTENT_WIDTH);
-}
-
-function measureTableAfterRuleHeight(layout: RamadanPdfLayout) {
-  return TABLE_AFTER_GAP + layout.sectionGap;
-}
-
-function measureNotesHeight(lineCount: number, layout: RamadanPdfLayout) {
-  if (lineCount === 0) return 0;
-
-  return layout.sectionGap + lineCount * layout.notesLineHeight + 4;
-}
-
-function syncRamadanNotesMetrics(layout: RamadanPdfLayout) {
-  layout.notesLineHeight = Math.max(8, layout.notesBodySize * 1.12);
-}
-
-function applyRamadanTableMetrics(layout: RamadanPdfLayout, rowHeight: number) {
-  layout.rowHeight = Math.max(9.5, rowHeight);
-  layout.tableBodySize = Math.min(
-    11.5,
-    Math.max(9, layout.rowHeight * 0.82),
-  );
-  layout.tableHeaderSize = Math.min(11.5, layout.tableBodySize + 0.5);
-  layout.notesBodySize = Math.min(
-    10,
-    Math.max(7.5, layout.tableBodySize - 0.75),
-  );
-  syncRamadanNotesMetrics(layout);
-}
-
-function buildLayout(qrCount: number): RamadanPdfLayout {
+  const lineCount = lines.length;
   return {
-    titleSize: PDF_TITLE_FONT_SIZE,
-    subtitleSize: 13,
-    tableHeaderSize: 11,
-    tableBodySize: 10.5,
-    rowHeight: 10.5,
-    notesBodySize: 9.5,
-    notesLineHeight: 11,
-    notesMaxLines: 999,
-    qrSize: 38,
-    qrColumns: Math.min(qrCount, RAMADAN_QR_MAX_SLOTS) || RAMADAN_QR_MAX_SLOTS,
-    qrLabelSize: 8.5,
-    qrRowGap: 3,
-    sectionGap: PDF_SECTION_GAP,
+    fits: lineCount <= maxLines,
+    lineCount,
+    maxLines,
+    remainingLines: Math.max(0, maxLines - lineCount),
   };
 }
 
-function fitLayoutToPage(
-  layout: RamadanPdfLayout,
-  input: {
-    rowCount: number;
-    notes: string;
-    qrCount: number;
-    hasLogo: boolean;
-    fonts: RamadanPdfFonts;
-  },
-) {
-  const allNoteLines = measureNotesLines(input.notes, layout, input.fonts);
-  const qrHeight = measureQrSectionHeight(input.qrCount, layout);
-  const headerHeight = measureHeaderHeight(input.hasLogo, layout, input.fonts);
-  const tableAfterRuleHeight = measureTableAfterRuleHeight(layout);
-  const pageContentHeight = RAMADAN_HEADER_START_Y - CONTENT_BOTTOM;
-  const contentMargin = layout.sectionGap;
-
-  let notesLines = allNoteLines.length;
-
-  for (let attempt = 0; attempt < 48; attempt += 1) {
-    syncRamadanNotesMetrics(layout);
-    const tableHeaderSpace = ramadanTableHeaderRowHeight(
-      layout.tableHeaderSize,
-      input.fonts.fontBold,
-    );
-    const notesHeight = measureNotesHeight(notesLines, layout);
-    const tableDataHeight =
-      pageContentHeight -
-      headerHeight -
-      tableHeaderSpace -
-      tableAfterRuleHeight -
-      notesHeight -
-      qrHeight -
-      contentMargin;
-    const rowHeight = tableDataHeight / Math.max(input.rowCount, 1);
-
-    applyRamadanTableMetrics(layout, rowHeight);
-
-    const usedHeight =
-      headerHeight +
-      tableHeaderSpace +
-      input.rowCount * layout.rowHeight +
-      tableAfterRuleHeight +
-      measureNotesHeight(notesLines, layout) +
-      qrHeight +
-      contentMargin;
-
-    if (usedHeight <= pageContentHeight && rowHeight >= 9.5) {
-      layout.notesMaxLines = notesLines;
-      const slack = pageContentHeight - usedHeight;
-      if (slack > 0.5) {
-        layout.rowHeight += slack / Math.max(input.rowCount, 1);
-        layout.tableBodySize = Math.min(
-          11.5,
-          Math.max(9, layout.rowHeight * 0.82),
-        );
-        layout.tableHeaderSize = Math.min(11.5, layout.tableBodySize + 0.5);
-      }
-      return layout;
-    }
-
-    if (layout.notesBodySize > 7.5) {
-      layout.notesBodySize -= 0.25;
-      continue;
-    }
-
-    if (notesLines > 2 && allNoteLines.length > 2) {
-      notesLines -= 1;
-      continue;
-    }
-
-    if (layout.qrSize > 32) {
-      layout.qrSize -= 2;
-      layout.qrLabelSize = Math.max(7, layout.qrLabelSize - 0.25);
-      continue;
-    }
-
-    layout.notesMaxLines = Math.max(2, notesLines);
-    return layout;
-  }
-
-  layout.notesMaxLines = Math.max(2, notesLines);
-  return layout;
-}
-
-async function drawRamadanPdfHeader(
+async function drawHeader(
   pdfDoc: PDFDocument,
   page: PDFPage,
-  yStart: number,
-  logoPng: Uint8Array | null,
-  fonts: PdfFonts,
   branding: DonationStatementBranding,
-  year: number,
-  hijriYear: number | null | undefined,
-  layout: RamadanPdfLayout,
+  fonts: RamadanPdfFonts,
+  logoPng: Uint8Array | null,
 ) {
-  const { fontBold } = fonts;
-  const subtitleMetrics = getPdfFontVerticalMetrics(
-    fontBold,
-    layout.subtitleSize,
-  );
+  const headerTop = PDF_PAGE.height - FRAME_INSET - 8;
+  const headerHeight = HEADER_HEIGHT;
+  const headerBottom = headerTop - headerHeight;
 
-  let y = await drawLetterhead(
-    pdfDoc,
-    page,
-    yStart - PDF_SECTION_GAP,
-    branding,
-    fonts,
-    logoPng,
-    buildTimetableLetterheadOptions({
-      pageWidth: PDF_PAGE.width,
-      margin: CONTENT_LEFT,
-    }),
-  );
+  page.drawRectangle({
+    x: CONTENT_LEFT,
+    y: headerBottom,
+    width: CONTENT_WIDTH,
+    height: headerHeight,
+    color: HEADER_FILL,
+  });
 
-  y = drawPdfTitleSection(
-    page,
-    formatRamadanTimetableTitle(year),
-    y,
-    fonts,
-    {
-      pageWidth: PDF_PAGE.width,
-      margin: CONTENT_LEFT,
-      titleSize: PDF_TITLE_FONT_SIZE,
-      sectionGap: PDF_SECTION_GAP,
-      align: "left",
-      drawBottomRule: false,
-    },
-  );
+  let textLeft = CONTENT_LEFT + 12;
+  if (logoPng) {
+    const logo = await pdfDoc.embedPng(logoPng);
+    const logoHeight = 46;
+    const logoWidth = Math.min(78, (logo.width / logo.height) * logoHeight);
+    page.drawImage(logo, {
+      x: CONTENT_LEFT + 10,
+      y: headerBottom + (headerHeight - logoHeight) / 2,
+      width: logoWidth,
+      height: logoHeight,
+    });
+    textLeft = CONTENT_LEFT + 18 + logoWidth;
+  }
 
-  const subtitleBaseline =
-    y - RAMADAN_TITLE_SUBTITLE_GAP - subtitleMetrics.ascent;
-  drawCenteredText(
-    page,
-    formatRamadanArabicSubtitle(hijriYear),
-    subtitleBaseline,
-    layout.subtitleSize,
-    fontBold,
-    BRAND_GOLD,
-  );
+  page.drawText(pdfText(branding.siteName), {
+    x: textLeft,
+    y: headerBottom + 48,
+    size: 11.5,
+    font: fonts.fontBold,
+    color: BRAND_GOLD,
+  });
+  page.drawText(pdfText(branding.address), {
+    x: textLeft,
+    y: headerBottom + 34,
+    size: 7.6,
+    font: fonts.font,
+    color: HEADER_TEXT,
+  });
+  page.drawText(pdfText(`Tel: ${branding.phone}`), {
+    x: textLeft,
+    y: headerBottom + 22,
+    size: 7.6,
+    font: fonts.font,
+    color: HEADER_MUTED,
+  });
+  page.drawText(pdfText(branding.email), {
+    x: textLeft,
+    y: headerBottom + 10,
+    size: 7.6,
+    font: fonts.font,
+    color: HEADER_MUTED,
+  });
 
-  return subtitleBaseline - subtitleMetrics.descent - RAMADAN_TITLE_TABLE_GAP;
+  const website = pdfText(branding.website.replace(/^https?:\/\//, ""));
+  const websiteWidth = fonts.font.widthOfTextAtSize(website, 7.6);
+  page.drawText(website, {
+    x: CONTENT_RIGHT - 12 - websiteWidth,
+    y: headerBottom + 48,
+    size: 7.6,
+    font: fonts.font,
+    color: HEADER_MUTED,
+  });
+  const charity = branding.charityNumber
+    ? pdfText(branding.charityNumber)
+    : "";
+  if (charity) {
+    const charityWidth = fonts.font.widthOfTextAtSize(charity, 7.6);
+    page.drawText(charity, {
+      x: CONTENT_RIGHT - 12 - charityWidth,
+      y: headerBottom + 34,
+      size: 7.6,
+      font: fonts.font,
+      color: HEADER_MUTED,
+    });
+  }
+
+  return headerBottom - 12;
 }
 
-function drawHighlightedTableRows(
+function drawTitleBlock(
+  page: PDFPage,
+  y: number,
+  fonts: RamadanPdfFonts,
+  titleYear: number,
+  hijriYear: number | null,
+  startDate: string,
+  endDate: string,
+) {
+  drawCenteredText(
+    page,
+    formatRamadanTimetableTitle(titleYear),
+    y - 14,
+    16,
+    fonts.fontBold,
+    BRAND_GREEN,
+  );
+
+  const season = formatRamadanSeasonRange(startDate, endDate);
+  const hijri = hijriYear ? `${hijriYear} AH` : "";
+  const subtitle = [season, hijri].filter(Boolean).join("  ·  ");
+  if (subtitle) {
+    drawCenteredText(page, subtitle, y - 30, 9, fonts.font, BRAND_GOLD);
+  }
+
+  return y - 40;
+}
+
+function drawTable(
   page: PDFPage,
   rows: RamadanDayRow[],
-  headerBottomY: number,
+  topY: number,
   rowHeight: number,
+  fonts: RamadanPdfFonts,
 ) {
-  rows.forEach((row, index) => {
-    if (!isRamadanEvenNightHighlight(row.hijriDay)) return;
+  const colWidths = getColumnWidths(RAMADAN_COLUMN_WEIGHTS);
+  const colX = buildColumnPositions(colWidths);
+  const headerBottomY = topY - TABLE_HEADER_HEIGHT;
+  const tableBottomY = headerBottomY - rows.length * rowHeight;
 
+  page.drawRectangle({
+    x: CONTENT_LEFT,
+    y: headerBottomY,
+    width: CONTENT_WIDTH,
+    height: TABLE_HEADER_HEIGHT,
+    color: TABLE_HEADER_FILL,
+  });
+
+  RAMADAN_PDF_HEADERS.forEach((header, index) => {
+    const label = pdfText(header);
+    const width = fonts.fontBold.widthOfTextAtSize(label, 7.4);
+    page.drawText(label, {
+      x: colX[index] + (colWidths[index] - width) / 2,
+      y: headerBottomY + 4.4,
+      size: 7.4,
+      font: fonts.fontBold,
+      color: BRAND_GOLD,
+    });
+  });
+
+  rows.forEach((row, index) => {
     const rowTop = headerBottomY - index * rowHeight;
     const rowBottom = rowTop - rowHeight;
-
+    const highlight = isRamadanEvenNightHighlight(row.hijriDay);
     page.drawRectangle({
       x: CONTENT_LEFT,
       y: rowBottom,
       width: CONTENT_WIDTH,
       height: rowHeight,
-      color: ROW_HIGHLIGHT_FILL,
+      color: highlight
+        ? ROW_HIGHLIGHT_FILL
+        : index % 2 === 1
+          ? TABLE_ALT_FILL
+          : PAGE_FILL,
+    });
+
+    const values = [
+      formatRamadanDayNumber(row.hijriDay, row.hijriDate),
+      formatRamadanDayAndDate(row.dayName, row.date),
+      formatRamadanTime(row.suhoorEnd),
+      formatRamadanTime(row.fajr),
+      formatRamadanTime(row.sunrise),
+      formatRamadanTime(row.dhuhr),
+      formatRamadanTime(row.asr),
+      formatRamadanTime(row.maghrib),
+      formatRamadanTime(row.isha),
+    ];
+    const font = row.isFriday ? fonts.fontBold : fonts.font;
+    const size = 7.3;
+    const textY = rowBottom + (rowHeight - size) / 2 + 0.6;
+
+    values.forEach((value, columnIndex) => {
+      const label = pdfText(value);
+      const width = font.widthOfTextAtSize(label, size);
+      page.drawText(label, {
+        x: colX[columnIndex] + (colWidths[columnIndex] - width) / 2,
+        y: textY,
+        size,
+        font,
+        color: BODY_TEXT,
+      });
     });
   });
-}
 
-function tableDataFontSize(layout: RamadanPdfLayout) {
-  return layout.tableBodySize * TABLE_DATA_FONT_SCALE;
-}
-
-function drawTableGrid(
-  page: PDFPage,
-  topY: number,
-  headerBottomY: number,
-  bottomY: number,
-  colWidths: number[],
-  rowCount: number,
-  rowHeight: number,
-) {
   page.drawRectangle({
     x: CONTENT_LEFT,
-    y: bottomY,
+    y: tableBottomY,
     width: CONTENT_WIDTH,
-    height: topY - bottomY,
+    height: topY - tableBottomY,
     borderColor: BRAND_GOLD,
-    borderWidth: TABLE_BORDER,
+    borderWidth: 0.7,
   });
 
   let x = CONTENT_LEFT;
   for (let index = 0; index < colWidths.length - 1; index += 1) {
     x += colWidths[index];
     page.drawLine({
-      start: { x, y: bottomY },
+      start: { x, y: tableBottomY },
       end: { x, y: topY },
-      thickness: TABLE_BORDER,
+      thickness: 0.4,
       color: BRAND_GOLD,
     });
   }
@@ -736,82 +577,108 @@ function drawTableGrid(
   page.drawLine({
     start: { x: CONTENT_LEFT, y: headerBottomY },
     end: { x: CONTENT_RIGHT, y: headerBottomY },
-    thickness: TABLE_BORDER,
+    thickness: 0.6,
     color: BRAND_GOLD,
   });
 
-  for (let rowIndex = 1; rowIndex < rowCount; rowIndex += 1) {
-    const y = headerBottomY - rowIndex * rowHeight;
-    page.drawLine({
-      start: { x: CONTENT_LEFT, y },
-      end: { x: CONTENT_RIGHT, y },
-      thickness: TABLE_BORDER,
-      color: BRAND_GOLD,
-    });
-  }
+  return tableBottomY;
 }
 
-function drawTableHeaders(
+function drawPdfNoteLine(
   page: PDFPage,
+  line: PdfNoteLine,
   y: number,
-  colX: number[],
-  fonts: PdfFonts,
-  fontSize: number,
-) {
-  const { fontBold } = fonts;
-  RAMADAN_PDF_HEADERS.forEach((header, index) => {
-    page.drawText(pdfText(header), {
-      x: colX[index] + 2,
-      y,
-      size: fontSize,
-      font: fontBold,
-      color: BRAND_GOLD,
-    });
-  });
-}
-
-function drawTableRow(
-  page: PDFPage,
-  y: number,
-  values: string[],
-  colX: number[],
-  font: PdfFonts["font"],
-  fontSize: number,
-) {
-  values.forEach((value, index) => {
-    page.drawText(pdfText(value), {
-      x: colX[index] + 2,
-      y,
-      size: fontSize,
-      font,
-      color: rgb(0.1, 0.1, 0.1),
-    });
-  });
-}
-
-function drawNotesSection(
-  page: PDFPage,
-  yTop: number,
-  body: string,
   fonts: RamadanPdfFonts,
-  layout: RamadanPdfLayout,
+  left: number,
+  width: number,
 ) {
-  let y = yTop;
-  const blocks = parseRamadanNotesForPdf(body);
-  const lines = layoutPdfNoteBlocks(
-    blocks,
-    fonts,
-    layout.notesBodySize,
-    CONTENT_WIDTH,
-  );
-  const visibleLines = lines.slice(0, layout.notesMaxLines);
+  if (line.words.length === 0) return;
 
-  for (const line of visibleLines) {
-    drawPdfNoteLine(page, line, y, layout.notesBodySize, fonts);
-    y -= layout.notesLineHeight;
+  const spaceWidth = fonts.font.widthOfTextAtSize(" ", NOTES_BODY_SIZE);
+  const wordsWidth = lineWordsWidth(line.words, fonts, NOTES_BODY_SIZE);
+
+  if (line.justify) {
+    const gaps = line.words.length - 1;
+    const gap = gaps > 0 ? (width - wordsWidth) / gaps : 0;
+    let x = left;
+    line.words.forEach((word, index) => {
+      const font = fontForStyledWord(word, fonts);
+      page.drawText(word.word, {
+        x,
+        y,
+        size: NOTES_BODY_SIZE,
+        font,
+        color: BODY_TEXT,
+      });
+      x +=
+        font.widthOfTextAtSize(word.word, NOTES_BODY_SIZE) +
+        (index < line.words.length - 1 ? Math.max(gap, spaceWidth) : 0);
+    });
+    return;
   }
 
-  return y;
+  let x = left;
+  if (line.align === "center") x = left + (width - wordsWidth) / 2;
+  if (line.align === "right") x = left + width - wordsWidth;
+
+  for (const word of line.words) {
+    const font = fontForStyledWord(word, fonts);
+    page.drawText(word.word, {
+      x,
+      y,
+      size: NOTES_BODY_SIZE,
+      font,
+      color: BODY_TEXT,
+    });
+    x += font.widthOfTextAtSize(word.word, NOTES_BODY_SIZE) + spaceWidth;
+  }
+}
+
+function drawNotes(
+  page: PDFPage,
+  topY: number,
+  bottomY: number,
+  notes: string,
+  fonts: RamadanPdfFonts,
+  maxLines: number,
+) {
+  if (!notes.trim()) return topY;
+
+  const boxHeight = topY - bottomY;
+  page.drawRectangle({
+    x: CONTENT_LEFT,
+    y: bottomY,
+    width: CONTENT_WIDTH,
+    height: boxHeight,
+    color: NOTES_FILL,
+    borderColor: BRAND_GOLD,
+    borderWidth: 0.6,
+  });
+
+  const lines = layoutPdfNoteBlocks(
+    parseRamadanNotesForPdf(notes),
+    fonts,
+    NOTES_BODY_SIZE,
+    CONTENT_WIDTH - NOTES_PAD * 2,
+  );
+  if (lines.length > maxLines) {
+    throw new RamadanNotesOverflowError();
+  }
+
+  let y = topY - NOTES_PAD - NOTES_BODY_SIZE;
+  for (const line of lines) {
+    drawPdfNoteLine(
+      page,
+      line,
+      y,
+      fonts,
+      CONTENT_LEFT + NOTES_PAD,
+      CONTENT_WIDTH - NOTES_PAD * 2,
+    );
+    y -= NOTES_LINE_HEIGHT;
+  }
+
+  return bottomY;
 }
 
 async function embedPaymentQrImage(
@@ -826,84 +693,65 @@ async function embedPaymentQrImage(
   return pdfDoc.embedPng(qrBytes);
 }
 
-async function drawQrDonationSectionAtBottom(
+async function drawQrSection(
   pdfDoc: PDFDocument,
   page: PDFPage,
   items: RamadanPaymentQRItem[],
+  topY: number,
   fonts: RamadanPdfFonts,
-  layout: RamadanPdfLayout,
 ) {
-  const { fontBold } = fonts;
-  if (items.length === 0) return;
+  if (items.length === 0) return topY;
 
-  const gap = layout.sectionGap * RAMADAN_QR_FOOTER_HEIGHT_SCALE;
-  const sectionHeight = measureQrSectionHeight(items.length, layout);
-  let y = CONTENT_BOTTOM + sectionHeight;
+  const qrItems = items.slice(0, RAMADAN_QR_MAX_SLOTS);
+  const columns = Math.min(3, Math.max(qrItems.length, 1));
+  const qrSize = qrSizeForCount(qrItems.length);
+  const columnWidth = CONTENT_WIDTH / columns;
 
   drawCenteredText(
     page,
     "Donate by QR Code",
-    y,
-    layout.qrLabelSize + 1,
-    fontBold,
+    topY - 12,
+    9,
+    fonts.fontBold,
     BRAND_GREEN,
   );
-  y -= layout.qrLabelSize + gap / 2;
 
-  page.drawLine({
-    start: { x: CONTENT_LEFT, y },
-    end: { x: CONTENT_RIGHT, y },
-    thickness: FRAME.rule,
-    color: BRAND_GOLD,
-  });
-  y -= gap / 2 + FRAME.rule;
-
-  const columnWidth = CONTENT_WIDTH / layout.qrColumns;
-    const labelGap = 4 * RAMADAN_QR_FOOTER_HEIGHT_SCALE;
-  const boxWidth = layout.qrSize + QR_BOX_PAD * 2;
-  const boxHeight = layout.qrSize + QR_BOX_PAD * 2;
-  const rowTopY = y;
-
-  for (let columnIndex = 0; columnIndex < layout.qrColumns; columnIndex += 1) {
-    const item = items[columnIndex];
-    if (!item) continue;
-
-    const slotCenterX =
-      CONTENT_LEFT + columnWidth * columnIndex + columnWidth / 2;
-    const boxX = slotCenterX - boxWidth / 2;
-    const boxTopY = rowTopY;
-    const boxBottomY = boxTopY - boxHeight;
+  for (let index = 0; index < qrItems.length; index += 1) {
+    const item = qrItems[index];
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const centerX = CONTENT_LEFT + columnWidth * column + columnWidth / 2;
+    const boxTop = topY - QR_TITLE_HEIGHT - row * qrRowPitch(qrSize);
+    const qrImage = await embedPaymentQrImage(pdfDoc, item);
 
     page.drawRectangle({
-      x: boxX,
-      y: boxBottomY,
-      width: boxWidth,
-      height: boxHeight,
+      x: centerX - qrSize / 2 - QR_BOX_PAD,
+      y: boxTop - qrSize - QR_BOX_PAD * 2,
+      width: qrSize + QR_BOX_PAD * 2,
+      height: qrSize + QR_BOX_PAD * 2,
       borderColor: BRAND_GOLD,
-      borderWidth: 1,
+      borderWidth: 0.8,
+      color: rgb(1, 1, 1),
     });
-
-    const qrX = slotCenterX - layout.qrSize / 2;
-    const qrY = boxTopY - QR_BOX_PAD - layout.qrSize;
-
-    const qrImage = await embedPaymentQrImage(pdfDoc, item);
     page.drawImage(qrImage, {
-      x: qrX,
-      y: qrY,
-      width: layout.qrSize,
-      height: layout.qrSize,
+      x: centerX - qrSize / 2,
+      y: boxTop - qrSize - QR_BOX_PAD,
+      width: qrSize,
+      height: qrSize,
     });
 
     const label = pdfText(item.category);
-    const labelWidth = fontBold.widthOfTextAtSize(label, layout.qrLabelSize);
+    const labelWidth = fonts.fontBold.widthOfTextAtSize(label, QR_LABEL_SIZE);
     page.drawText(label, {
-      x: slotCenterX - labelWidth / 2,
-      y: boxBottomY - labelGap - layout.qrLabelSize,
-      size: layout.qrLabelSize,
-      font: fontBold,
+      x: centerX - labelWidth / 2,
+      y: boxTop - qrSize - QR_BOX_PAD * 2 - QR_LABEL_GAP + 2,
+      size: QR_LABEL_SIZE,
+      font: fonts.fontBold,
       color: BRAND_GREEN,
     });
   }
+
+  return topY - qrSectionHeight(qrItems.length);
 }
 
 export async function renderRamadanTimetablePdf(input: {
@@ -924,107 +772,84 @@ export async function renderRamadanTimetablePdf(input: {
       await listRamadanPaymentQrs(input.year, input.settings.qrSlotCount),
       input.settings.qrSlotCount,
     );
-  const pdfDoc = await PDFDocument.create();
-  const fonts = await embedRamadanPdfFonts(pdfDoc);
-  const { font, fontBold } = fonts;
   const notes = input.settings.notesMessage.trim();
-  const baseLayout = buildLayout(paymentItems.length);
-  const layout = fitLayoutToPage(baseLayout, {
-    rowCount: rows.length,
+  const capacity = await measureRamadanNotesCapacity({
     notes,
     qrCount: paymentItems.length,
-    hasLogo: Boolean(logoPng),
-    fonts,
+    rowCount: rows.length,
   });
-  const colWidths = getColumnWidths(RAMADAN_COLUMN_WEIGHTS);
-  const colX = buildColumnPositions(colWidths);
+  if (notes && !capacity.fits) {
+    throw new RamadanNotesOverflowError(
+      `Ramadan notes need ${capacity.lineCount} lines, but the PDF can show ${capacity.maxLines}. Shorten the message and try again.`,
+    );
+  }
+
+  const pdfDoc = await PDFDocument.create();
+  const fonts = await embedRamadanPdfFonts(pdfDoc);
   const titleGregorianYear = isHijriRamadanStorageYear(input.year)
     ? getRamadanPdfDisplayYear(input.year, {
         startDate: input.startDate,
         endDate: input.endDate,
       })
     : input.year;
+  const hijriYear =
+    input.hijriYear ??
+    (isHijriRamadanStorageYear(input.year) ? input.year : null);
 
   const page = pdfDoc.addPage([PDF_PAGE.width, PDF_PAGE.height]);
-  drawPageFrame(page);
+  drawPageChrome(page);
 
-  let y = RAMADAN_HEADER_START_Y;
-  y = await drawRamadanPdfHeader(
-    pdfDoc,
+  let y = await drawHeader(pdfDoc, page, branding, fonts, logoPng);
+  y = drawTitleBlock(
     page,
     y,
-    logoPng,
     fonts,
-    branding,
     titleGregorianYear,
-    input.hijriYear ?? (isHijriRamadanStorageYear(input.year) ? input.year : null),
-    layout,
+    hijriYear,
+    input.startDate,
+    input.endDate,
   );
 
-  const tableTopY = y;
-  const headerRowHeight = ramadanTableHeaderRowHeight(
-    layout.tableHeaderSize,
-    fontBold,
-  );
-  const headerMetrics = getPdfFontVerticalMetrics(
-    fontBold,
-    layout.tableHeaderSize,
-  );
-  const gridTopY = tableTopY;
-  const headerBottomY = gridTopY - headerRowHeight;
-  const headerTextY = gridTopY - RAMADAN_TABLE_HEADER_PAD - headerMetrics.ascent;
-  drawTableHeaders(page, headerTextY, colX, fonts, layout.tableHeaderSize);
-  const tableBottomY = headerBottomY - rows.length * layout.rowHeight;
+  const qrHeight = qrSectionHeight(paymentItems.length);
+  const notesHeight = notes ? notesBlockHeight(capacity.lineCount) : 0;
+  const footerTop = FRAME_INSET + FOOTER_HEIGHT;
+  const qrBottom = footerTop + SECTION_GAP;
+  const qrTop = qrBottom + qrHeight;
+  const notesBottom = qrTop + (notes || paymentItems.length ? SECTION_GAP : 0);
+  const notesTop = notesBottom + notesHeight;
+  const tableBottomTarget = notesTop + SECTION_GAP;
+  const availableTableHeight = y - tableBottomTarget;
+  const rowHeight =
+    (availableTableHeight - TABLE_HEADER_HEIGHT) / Math.max(rows.length, 1);
 
-  drawHighlightedTableRows(page, rows, headerBottomY, layout.rowHeight);
-
-  rows.forEach((row, index) => {
-    const dataFontSize = tableDataFontSize(layout);
-    const rowY =
-      headerBottomY -
-      (index + 1) * layout.rowHeight +
-      dataFontSize * 0.35;
-    drawTableRow(
-      page,
-      rowY,
-      [
-        formatRamadanDayNumber(row.hijriDay, row.hijriDate),
-        formatRamadanDayAndDate(row.dayName, row.date),
-        formatRamadanTime(row.suhoorEnd),
-        formatRamadanTime(row.fajr),
-        formatRamadanTime(row.sunrise),
-        formatRamadanTime(row.dhuhr),
-        formatRamadanTime(row.asr),
-        formatRamadanTime(row.maghrib),
-        formatRamadanTime(row.isha),
-      ],
-      colX,
-      row.isFriday ? fontBold : font,
-      dataFontSize,
+  if (rowHeight < MIN_TABLE_ROW_HEIGHT) {
+    throw new RamadanNotesOverflowError(
+      "Ramadan notes leave too little room for the prayer table. Shorten the message and try again.",
     );
-  });
-
-  drawTableGrid(
-    page,
-    gridTopY,
-    headerBottomY,
-    tableBottomY,
-    colWidths,
-    rows.length,
-    layout.rowHeight,
-  );
-
-  if (notes) {
-    const notesTop = tableBottomY - TABLE_AFTER_GAP - layout.sectionGap;
-    drawNotesSection(page, notesTop, notes, fonts, layout);
   }
 
-  await drawQrDonationSectionAtBottom(
-    pdfDoc,
+  drawTable(page, rows, y, rowHeight, fonts);
+
+  if (notes) {
+    drawNotes(page, notesTop, notesBottom, notes, fonts, capacity.maxLines);
+  }
+
+  await drawQrSection(pdfDoc, page, paymentItems, qrTop, fonts);
+
+  const footer = [
+    branding.charityNumber,
+    branding.website.replace(/^https?:\/\//, ""),
+    format(parseISO(input.startDate), "yyyy"),
+  ]
+    .filter(Boolean)
+    .join("  ·  ");
+  drawCenteredText(
     page,
-    paymentItems,
-    fonts,
-    layout,
+    footer,
+    FRAME_INSET + 8,
+    7,
+    fonts.font,
+    BRAND_GREEN,
   );
 
   return pdfDoc.save();

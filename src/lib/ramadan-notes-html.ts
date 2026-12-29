@@ -18,19 +18,34 @@ const ALLOWED_TAGS = new Set([
   "SPAN",
 ]);
 
+function decodeHtmlEntities(text: string): string {
+  let current = text;
+  for (let index = 0; index < 6; index += 1) {
+    const next = current
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&#160;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&euro;/gi, "€");
+    if (next === current) break;
+    current = next;
+  }
+  return current;
+}
+
 function htmlToPlainText(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n")
-    .replace(/<\/div>/gi, "\n")
-    .replace(/<li>/gi, "• ")
-    .replace(/<\/li>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/\n{3,}/g, "\n\n");
+  return decodeHtmlEntities(
+    html
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n")
+      .replace(/<\/div>/gi, "\n")
+      .replace(/<li>/gi, "• ")
+      .replace(/<\/li>/gi, "\n")
+      .replace(/<[^>]+>/g, ""),
+  ).replace(/\n{3,}/g, "\n\n");
 }
 
 export function stripHtmlToPlainText(html: string): string {
@@ -133,7 +148,8 @@ export function isHtmlNotes(value: string): boolean {
 
 export function normalizeRamadanNotesValue(value: string): string {
   if (!value.trim()) return "";
-  return isHtmlNotes(value) ? sanitizeRamadanNotesHtml(value) : value;
+  const decoded = decodeHtmlEntities(value);
+  return isHtmlNotes(decoded) ? sanitizeRamadanNotesHtml(decoded) : decoded;
 }
 
 function escapeHtmlText(value: string) {
@@ -201,16 +217,6 @@ export type RamadanPdfNoteBlock = {
   runs: RamadanPdfTextRun[];
   align: RamadanPdfNoteAlign;
 };
-
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'");
-}
 
 function parseInlineRuns(html: string): RamadanPdfTextRun[] {
   const runs: RamadanPdfTextRun[] = [];
