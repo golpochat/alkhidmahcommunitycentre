@@ -27,7 +27,7 @@ export function JumuahCard({ slots, isNext, isActive }: JumuahCardProps) {
         </span>
       ) : null}
       <h3 className="display-jumuah-card-heading">
-        {slots.length > 1 ? "Jumu'ah Prayers" : "Jumu'ah Prayer"}
+        Jumu&apos;ah
       </h3>
       <ul className="display-jumuah-card-list">
         {slots.map((slot) => (

@@ -88,9 +88,11 @@ export function JumuahFridayRow({
                   isActive && "jumuah-friday-adhan-line-active"
                 )}
               >
-                <span className="jumuah-friday-adhan-label">
-                  {getJumuahOrdinalLabel(slot.index, sorted.length)}:
-                </span>
+                {sorted.length > 1 ? (
+                  <span className="jumuah-friday-adhan-label">
+                    {getJumuahOrdinalLabel(slot.index, sorted.length)}:
+                  </span>
+                ) : null}
                 <span className="jumuah-friday-adhan-time">
                   {formatPrayerTime24h(slot.adhan)}
                 </span>

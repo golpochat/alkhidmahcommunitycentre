@@ -87,12 +87,15 @@ export function HomePrayerCards({
         .join(" / "),
       isActive: activeJumuahIndex !== null,
       isNext: jumuahIsNext,
-      note: schedule.jumuah
-        .map(
-          (slot) =>
-            `${getJumuahOrdinalLabel(slot.index, schedule.jumuah.length)} ${formatPrayerTime24h(slot.iqama ?? slot.adhan)}`,
-        )
-        .join(" · "),
+      note:
+        schedule.jumuah.length > 1
+          ? schedule.jumuah
+              .map(
+                (slot) =>
+                  `${getJumuahOrdinalLabel(slot.index, schedule.jumuah.length)} ${formatPrayerTime24h(slot.iqama ?? slot.adhan)}`,
+              )
+              .join(" · ")
+          : null,
     });
   } else if (schedule.prayers.dhuhr) {
     cards.push({

@@ -10,7 +10,7 @@ import {
 
 describe("Jumu'ah and Eid prayer labels", () => {
   it("omits the number when there is only one prayer", () => {
-    expect(getJumuahPrayerLabel(1, 1)).toBe("Jumu'ah Prayer");
+    expect(getJumuahPrayerLabel(1, 1)).toBe("Jumu'ah");
     expect(getJumuahOrdinalLabel(1, 1)).toBe("Jumu'ah");
     expect(formatJamaahLabel(1, 1)).toBe("Jama'ah");
     expect(getEidPrayerLabel(1, 1)).toBe("Eid prayer");
@@ -20,7 +20,7 @@ describe("Jumu'ah and Eid prayer labels", () => {
     expect(
       formatNextPrayerCountdownLabel({
         type: "jumuah",
-        name: "Jumu'ah Prayer",
+        name: "Jumu'ah",
         timeType: "adhan",
         time: "13:30",
       }),
@@ -28,8 +28,16 @@ describe("Jumu'ah and Eid prayer labels", () => {
   });
 
   it("keeps numbering when there is more than one prayer", () => {
-    expect(getJumuahPrayerLabel(2, 2)).toBe("Jumu'ah Prayer 2");
+    expect(getJumuahPrayerLabel(2, 2)).toBe("2nd Jumu'ah");
     expect(getJumuahOrdinalLabel(1, 2)).toBe("1st Jumu'ah");
+    expect(
+      formatNextPrayerCountdownLabel({
+        type: "jumuah",
+        name: "1st Jumu'ah",
+        timeType: "adhan",
+        time: "13:30",
+      }),
+    ).toBe("1st Jumu'ah in");
     expect(formatJamaahLabel(2, 2)).toBe("2nd Jama'ah");
     expect(getEidPrayerLabel(1, 2)).toBe("Eid prayer 1");
     expect(

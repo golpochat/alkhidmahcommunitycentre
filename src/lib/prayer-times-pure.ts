@@ -282,10 +282,6 @@ export function getEidPrayerLabel(index: number, total: number) {
   return total > 1 ? `Eid prayer ${index}` : "Eid prayer";
 }
 
-export function getJumuahPrayerLabel(index: number, total: number) {
-  return total > 1 ? `Jumu'ah Prayer ${index}` : "Jumu'ah Prayer";
-}
-
 export function formatJumuahOrdinal(index: number) {
   const suffix =
     index % 10 === 1 && index % 100 !== 11
@@ -301,6 +297,10 @@ export function formatJumuahOrdinal(index: number) {
 
 export function getJumuahOrdinalLabel(index: number, total: number) {
   return total > 1 ? `${formatJumuahOrdinal(index)} Jumu'ah` : "Jumu'ah";
+}
+
+export function getJumuahPrayerLabel(index: number, total: number) {
+  return getJumuahOrdinalLabel(index, total);
 }
 
 export function formatJamaahLabel(index: number, total: number) {
@@ -337,12 +337,6 @@ export function isCombinedMaghribIsha(schedule: PrayerTimesResponse): boolean {
 }
 
 export function formatNextPrayerCountdownLabel(nextPrayer: NextPrayer) {
-  if (nextPrayer.type === "jumuah") {
-    const match = nextPrayer.name.match(/(\d+)\s*$/);
-    if (!match) return "Jumu'ah in";
-    return `${formatJumuahOrdinal(Number(match[1]))} Jumu'ah in`;
-  }
-
   return `${nextPrayer.name} in`;
 }
 

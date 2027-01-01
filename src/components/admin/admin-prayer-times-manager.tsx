@@ -617,7 +617,7 @@ export function AdminPrayerTimesManager() {
             className="admin-prayer-times-inner-tabs-list"
           >
             <TabsTrigger value="daily">Daily Prayer Times</TabsTrigger>
-            <TabsTrigger value="jumuah">Jumu&apos;ah Prayer</TabsTrigger>
+            <TabsTrigger value="jumuah">Jumu&apos;ah</TabsTrigger>
             <TabsTrigger value="eid">Eid Prayer</TabsTrigger>
           </TabsList>
 
@@ -778,7 +778,7 @@ export function AdminPrayerTimesManager() {
               <div className="admin-prayer-times-tab-header sm:justify-end">
                 <Button type="button" variant="outline" onClick={addJumuah}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Jumu&apos;ah Prayer
+                  Add Jumu&apos;ah
                 </Button>
               </div>
               <div className="admin-prayer-times-tab-body">
