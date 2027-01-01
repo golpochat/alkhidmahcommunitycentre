@@ -19,7 +19,7 @@ const WHITE = "#F7F7F7";
 const ROW = "#1A1A1A";
 
 function shareImageHeight(rowCount: number, hasNotice: boolean) {
-  return 292 + rowCount * 92 + (hasNotice ? 48 : 0) + 140;
+  return 292 + rowCount * 92 + (hasNotice ? 48 : 0) + 176;
 }
 
 function ShareRow({
@@ -129,7 +129,7 @@ export async function renderPrayerTimesShareImage({
           border: `2px solid ${GOLD}`,
           borderRadius: 28,
           backgroundColor: CARD,
-          padding: "36px 32px 36px",
+          padding: "36px 32px 40px",
         }}
       >
         <div
@@ -209,8 +209,8 @@ export async function renderPrayerTimesShareImage({
             display: "flex",
             marginTop: "auto",
             justifyContent: "center",
-            paddingTop: 22,
-            paddingBottom: 6,
+            paddingTop: 28,
+            paddingBottom: 20,
             color: GOLD,
             fontSize: 28,
             fontWeight: 600,
