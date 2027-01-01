@@ -25,6 +25,7 @@ export function DisplayPrayerTimetable({
       <PrayerTimesClockHeader
         englishDate={schedule.englishDate}
         hijriDate={schedule.hijriDate}
+        schedule={schedule}
       />
       <PrayerTimesDisplay
         schedule={schedule}

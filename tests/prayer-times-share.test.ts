@@ -80,13 +80,13 @@ function dublinDate(isoLocal: string) {
 }
 
 describe("prayer times share", () => {
-  it("uses the after-Maghrib date on the share image", () => {
+  it("keeps the English date and advances Hijri after Maghrib", () => {
     expect(
       buildPrayerTimesShareDateLine(
         schedule(),
         dublinDate("2026-12-27T17:00:00"),
       ),
-    ).toBe("Monday 28 December 2026  ·  19 Rajab 1448");
+    ).toBe("Sunday 27 December 2026  ·  19 Rajab 1448");
   });
 
   it("keeps the daytime date before Maghrib", () => {

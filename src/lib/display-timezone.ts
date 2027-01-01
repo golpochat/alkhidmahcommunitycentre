@@ -20,15 +20,17 @@ export function resolveDisplayCalendarDates(
   schedule: PrayerTimesResponse,
   now: Date | null
 ): { englishDate: string | null; hijriDate: string | null } {
+  const englishDate = schedule.englishDate;
+
   if (!now || !isAfterMaghrib(schedule, now) || !schedule.tomorrow) {
     return {
-      englishDate: schedule.englishDate,
+      englishDate,
       hijriDate: schedule.hijriDate,
     };
   }
 
   return {
-    englishDate: schedule.tomorrow.englishDate ?? schedule.englishDate,
+    englishDate,
     hijriDate: schedule.tomorrow.hijriDate ?? schedule.hijriDate,
   };
 }
